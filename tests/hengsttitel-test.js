@@ -35,7 +35,7 @@ const { chromium } = require('playwright'); const path = require('path');
     const no = mk('noriker', 'Nero', 4 * 8); no.hb = { s: 'end', noten, gesamt: 7.8, lp: 7.2, tag: spiel.tag };
     no.kinder = Array.from({ length: 14 }, (_, i) => nach('noriker', 'N' + i)); o.no14 = hengstEhren(no).find(x => x.k === 'praemh').ok; no.kinder.push(nach('noriker', 'N15')); o.no15 = hengstEhren(no).find(x => x.k === 'praemh').ok;
     // Friese: Stern ab Prüfung 7,0
-    const fr = mk('friese', 'Fritz', 4 * 8); fr.hb = { s: 'end', noten, gesamt: 7.8, lp: 6.9, tag: spiel.tag }; o.fr69 = hengstEhren(fr).find(x => x.k === 'stern').ok; fr.hb.lp = 7.1; o.fr71 = hengstEhren(fr).find(x => x.k === 'stern').ok;
+    const fr = mk('friese', 'Fritz', 8); fr.stockmass = fr.zielStockmass = 160; fr.hb = { s: 'end', noten, gesamt: 6.9, lp: 6.9, tag: spiel.tag }; o.fr69 = hengstEhren(fr).find(x => x.k === 'stern').ok; fr.hb.gesamt = 7.8; o.fr71 = hengstEhren(fr).find(x => x.k === 'stern').ok; fr.stockmass = fr.zielStockmass = 150; o.fr150 = hengstEhren(fr).find(x => x.k === 'stern').ok;   /* 28.11.2026: Ster nach KFPS (2. Prämie ab 7,0, 158 cm, ab 3 J.) */
     // keine Titel für Rassen ohne belegte Hengst-Titel
     const ar = mk('araber', 'Ali', 4 * 8); ar.hb = { s: 'end', noten, gesamt: 7.8, tag: spiel.tag }; o.araber = hengstEhren(ar).length;
     o.wapGold = /<svg/.test(hengstWappen(h)); h.hb.s = 'vorl'; o.wapSilber = /<svg/.test(hengstWappen(h)); h.hb.s = 'end'; const un = mk('hannoveraner', 'Ungekoert', 10); o.wapNein = hengstWappen(un) === ''; o.stAbz = /<svg/.test(stutenTitelAbz('Elitestute')) && stutenTitelAbz('') === '';
@@ -69,7 +69,7 @@ const { chromium } = require('playwright'); const path = require('path');
   ok('Oldenburger Hauptprämiensieger: 7 Fohlen nein, 8 ja', r.ol7 === false && r.ol8 === true, [r.ol7, r.ol8].join());
   ok('Island: Prämienbuch erst ab 6 J. und FIZO 8,2', r.is5 === false && r.is81 === false && r.is82 === true, [r.is5, r.is81, r.is82].join());
   ok('Noriker: Prämienhengstbuch ab 15 Nachkommen', r.no14 === false && r.no15 === true, [r.no14, r.no15].join());
-  ok('Friese: Stern-Hengst ab Prüfung 7,0', r.fr69 === false && r.fr71 === true, [r.fr69, r.fr71].join());
+  ok('Friese: Ster-Hengst ab Note 7,0 und 158 cm', r.fr69 === false && r.fr71 === true && r.fr150 === false, [r.fr69, r.fr71, r.fr150].join());
   ok('Araber: keine eigenen Hengst-Titel', r.araber === 0);
   ok('Fenster zeigt Titel; Knöpfe zum Beantragen vorhanden', r.dlgHatTitel === true && r.knoepfe >= 1, r.knoepfe);
   ok('Wappen: gekörter Hengst ja (gold/silber), ungekörter nein, Stuten-Titel-Abzeichen', r.wapGold && r.wapSilber && r.wapNein && r.stAbz, JSON.stringify([r.wapGold, r.wapSilber, r.wapNein, r.stAbz]));

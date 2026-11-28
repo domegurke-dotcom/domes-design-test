@@ -159,6 +159,31 @@ const RASSEN = [
     text: "Vielseitiges Sportpferd aus Westfalen, einem der größten Warmblut-Zuchtgebiete der Welt – im Springen und in der Dressur erfolgreich, kräftig gebaut und leistungsbereit. Erkennbar am Brand „W“ im gekrönten Schild.",
     farben: ["brauner", "dunkelbrauner", "fuchs", "dfuchs", "rappe", "schimmel", "palomino", "buckskin", "russbuckskin"],
     k: { nk: 0.4, len: 1.025, depth: .455, legT: .09, neck: .59, nAng: 52, crest: .055, head: .44, hAng: 55, profile: 0, hw: 1, jw: 1.01, muz: 1, ear: .1, mane: "kurz", maneLen: .05, vol: .7, fore: .3, tail: .65, tvol: .8, tset: .3, feather: 0, croup: .42, hq: 1.03, eye: 1 } },
+  // Deutsches Reitpony (Etappe H, 28.11.2026) – Spielkopf wie die Ponys/Warmblüter, bis Dome eigene Köpfe zeichnet
+  { id: "reitpony", name: "Deutsches Reitpony", herkunft: "Deutschland", h: [138, 148],
+    text: "Das „Miniatur-Warmblut“ unter den Ponys: seit den 1960er-Jahren in Deutschland aus Welsh-Ponys, Arabern, Anglo-Arabern und Vollblütern gezüchtet – ein elegantes, vielseitiges Turnierpony für Kinder und Jugendliche in Dressur, Springen und Vielseitigkeit, bis 148 cm Stockmaß. Alle Farben sind erlaubt, am häufigsten Braune, Rappen, Füchse und Schimmel.",
+    farben: ["brauner", "dunkelbrauner", "fuchs", "dfuchs", "rappe", "schimmel", "palomino", "buckskin", "braunfalbe", "gelbfalbe", "isabell", "rotschimmel", "bayroan"],
+    k: { nk: .6, len: 1.0, depth: .47, legT: .09, neck: .55, nAng: 55, crest: .05, head: .42, hAng: 55, profile: -.15, hw: 1, jw: 1.02, muz: .95, ear: .09, mane: "lang", maneLen: .12, vol: .85, fore: .45, tail: .7, tvol: .9, tset: .4, feather: .02, croup: .42, hq: 1.03, eye: 1.1 } },
+  // Orlow-Traber (Etappe H, 28.11.2026) – Spielkopf wie die anderen Traber, bis Dome eigene Köpfe zeichnet
+  { id: "orlow", name: "Orlow-Traber", herkunft: "Russland", h: [157, 170],
+    text: "Russischer Traber aus dem Gestüt des Grafen Orlow (1776): schnell, groß und kräftig im Knochen, mit hoch getragenem „Schwanenhals“ und meist grauem Fell. Läuft im Rennen nur im Trab vor dem Sulky, ist aber ausgeglichen genug für Kutsche, Freizeit und sogar Dressur. Seit der Zeit der Sowjetunion eine bedrohte Rasse mit wenigen Zuchtstuten.",
+    farben: ["schimmel", "brauner", "dunkelbrauner", "rappe", "fuchs"],
+    k: { len: 1.05, depth: .43, legT: .08, neck: .6, nAng: 52, crest: .05, head: .43, hAng: 50, profile: .1, hw: .95, jw: 1, muz: .95, ear: .11, mane: "kurz", maneLen: .1, vol: .7, fore: .35, tail: .65, tvol: .7, tset: .38, feather: 0, croup: .34, hq: 1.04, eye: 1.05 } },
+  // KWPN (Etappe H, 28.11.2026) – Spielkopf wie die anderen Warmblüter, bis Dome eigene Köpfe zeichnet
+  { id: "kwpn", name: "KWPN (Holländisches Warmblut)", herkunft: "Niederlande", h: [161, 176],
+    text: "Sportpferd aus den Niederlanden (Koninklijk Warmbloed Paardenstamboek, 1970 aus zwei Stammbüchern entstanden) – für Dressur und Springen gezüchtet, langbeinig und im Gang sehr ausdrucksstark. Strenge Auswahl der Hengste mit Röntgen, Atemwegs- und Leistungsprüfung; erkennbar am früheren Brand mit dem steigenden Löwen. Gelderländer und Wagenpferde (Tuigpaard) gehören im Verband zu eigenen Zuchtrichtungen.",
+    farben: ["brauner", "dunkelbrauner", "fuchs", "dfuchs", "rappe", "schimmel", "palomino", "buckskin"],
+    k: { nk: 0.38, len: 1.03, depth: .45, legT: .088, neck: .6, nAng: 53, crest: .05, head: .44, hAng: 55, profile: 0, hw: .99, jw: 1, muz: 1, ear: .1, mane: "kurz", maneLen: .05, vol: .7, fore: .3, tail: .65, tvol: .8, tset: .32, feather: 0, croup: .4, hq: 1.03, eye: 1 } },
+  // Selle Français (Etappe H, 28.11.2026) – Spielkopf wie die anderen Warmblüter, bis Dome eigene Köpfe zeichnet
+  { id: "selle", name: "Selle Français", herkunft: "Frankreich (Normandie)", h: [160, 175],
+    text: "Das französische Springpferd schlechthin: 1958 aus den Halbblut-Schlägen der Normandie, des Limousin und der Vendée zusammengelegt, mit viel Vollblut, Anglo-Araber und Traber im Pedigree – sportlich, rittig und leichtfüßig, häufig Braune und Füchse mit weißen Abzeichen.",
+    farben: ["brauner", "dunkelbrauner", "fuchs", "dfuchs", "rappe", "schimmel", "palomino", "buckskin"],
+    k: { nk: 0.38, len: 1.01, depth: .44, legT: .088, neck: .59, nAng: 52, crest: .05, head: .42, hAng: 54, profile: -.05, hw: .98, jw: 1.02, muz: .98, ear: .1, mane: "kurz", maneLen: .05, vol: .65, fore: .3, tail: .62, tvol: .75, tset: .35, feather: 0, croup: .4, hq: 1.04, eye: 1.04 } },
+  // Lusitano (Etappe H, 28.11.2026) – Spielkopf wie der Andalusier (Barock), bis Dome eigene Köpfe zeichnet
+  { id: "lusitano", name: "Lusitano (PSL)", herkunft: "Portugal", h: [150, 166],
+    text: "Das portugiesische Reitpferd mit leicht gewölbtem Profil, rundlicher Kruppe und beweglichem, bequemem Gang – seit Jahrhunderten Stierkampf-, Kriegs- und Hofreitpferd, heute in Dressur und Working Equitation zu Hause.",
+    farben: ["schimmel", "apfelschimmel", "fliegenschimmel", "brauner", "dunkelbrauner", "rappe", "fuchs"],
+    k: { nk: .85, len: .97, depth: .46, legT: .085, neck: .55, nAng: 60, crest: .08, head: .42, hAng: 60, profile: .35, hw: 1, jw: 1, muz: 1, ear: .1, mane: "lang", maneLen: .3, vol: 1.05, fore: .9, tail: .85, tvol: 1.1, tset: .2, feather: .05, croup: .65, hq: 1, eye: 1 } },
   { id: "isi", name: "Islandpferd", herkunft: "Island", h: [125, 145],
     text: "Robustes Gangpferd (Tölt!) mit dichter Doppelmähne und fast allen Farben der Pferdewelt.",
     farben: ["fuchs", "dfuchs", "brauner", "rappe", "schimmel", "braunfalbe", "mausfalbe", "palomino", "windfarben", "isabell", "fuchsschecke", "braunschecke"],
@@ -254,7 +279,7 @@ const RASSEN = [
 // Spiel-Kopflänge k.head = KOPF_REAL × KOPF_STIL (Cartoon-Faktor, für alle Rassen gleich). Bei Änderungen am Körper NUR diese Tabelle/den Faktor anpassen,
 // nicht k.head einzeln – so bleiben die Rassen untereinander proportional. Neue Rassen hier mit eintragen.
 const KOPF_STIL = 1.2;
-const KOPF_REAL = { araber: .35, shagya: .35, angloaraber: .355, tekke: .36, vollblut: .36, traber: .37, franztraber: .37, standardbred: .38, quarter: .36, marwari: .36, trakehner: .365, hannoveraner: .37, holsteiner: .37, oldenburger: .37, andalusier: .37, lipizzaner: .37,
+const KOPF_REAL = { reitpony: .375, orlow: .37, lusitano: .37, selle: .375, kwpn: .37, araber: .35, shagya: .35, angloaraber: .355, tekke: .36, vollblut: .36, traber: .37, franztraber: .37, standardbred: .38, quarter: .36, marwari: .36, trakehner: .365, hannoveraner: .37, holsteiner: .37, oldenburger: .37, andalusier: .37, lipizzaner: .37,
   knabstrupper: .37, appaloosa: .365, paint: .36, lewitzer: .39, barockpinto: .38, noriker: .40, friese: .38, welshcob: .38, haflinger: .39, fjord: .39, isi: .39, fell: .39, dales: .39, tinker: .39, shire: .40, clydesdale: .40, shetty: .45, westfale: .37, connemara: .385, welshpony: .37, welsha: .38, welshc: .385 };
 RASSEN.forEach(r => { if (KOPF_REAL[r.id]) r.k.head = Math.round(KOPF_REAL[r.id] * KOPF_STIL * 1000) / 1000; });
 const rasseById = id => RASSEN.find(r => r.id === id);
@@ -787,9 +812,9 @@ function zeichnePferd(rasseId, farbId, opt = {}) {
     if (C.pattern === "leopard" && !ganzWeiss) for (let i = 0; i < 9; i++) g += `<ellipse cx="${f(sMinX + rnd() * (maxX - sMinX))}" cy="${f(-rnd() * Lg)}" rx="${f(1.6 + rnd() * 1.8)}" ry="${f(1.4 + rnd() * 1.5)}" fill="${dunkel(spotFarbe)}"/>`;
     g += `</g>`;
   }
-  if (!liegt && opt.pangareK && PANGARE_NEU) { const ps = opt.pangareK === true ? 2 : opt.pangareK, pl = mix(C.body, "#efe3d0", [.55, .72, .88][ps - 1]), pa = [.55, .8, .95][ps - 1] * 0.85, pe = [0.55, 0.9, 1.0][ps - 1], rotB = !C.points, pl2 = rotB ? mix(pl, "#f6ecd8", .4) : pl;   /* Dome 21.11.2026: Pangaré auch auf der Innenseite der fernen Beine (etwas schattiger) */
+  if (!liegt && opt.pangareK && PANGARE_NEU) { const ps = opt.pangareK === true ? 2 : opt.pangareK, pl = mix(C.body, "#efe3d0", [.55, .72, .88][ps - 1]), pa = [.55, .8, .95][ps - 1] * 0.85, pe = [0.55, 0.9, 1.0][ps - 1] * (C.points ? 0.82 : 1) /* Dome 28.11.2026: Fell mit dunklen Beinen (Brauner usw.) – Fessel und unteres Bein bleiben dunkel, die Tönung läuft früher aus */, rotB = !C.points, pl2 = rotB ? mix(pl, "#f6ecd8", .4) : pl;   /* Dome 21.11.2026: Pangaré auch auf der Innenseite der fernen Beine (etwas schattiger) */
     g += `<defs><linearGradient id="pgf-${uid}" gradientUnits="userSpaceOnUse" x1="0" y1="${f(bottom - 0.05 * D)}" x2="0" y2="${f(bottom + pe * Lg)}"><stop offset="0" stop-color="${pl}" stop-opacity="${f(pa)}"/><stop offset=".6" stop-color="${pl}" stop-opacity="${f(pa * .95)}"/><stop offset="1" stop-color="${pl2}" stop-opacity="${rotB ? f(pa * .85) : 0}"/></linearGradient></defs><g clip-path="url(#cf-${uid})"><rect ${bx} fill="url(#pgf-${uid})"/></g>`; }
-  if (!liegt) { const sf = dunkel(C.stripe || C.points || body), wf = "#f6f4ee";   // v998 (Dome): das Weiß der fernen Beine (Abzeichen) blieb sonst grau – jetzt weiß wie bei den nahen Beinen
+  if (!liegt) { const sf = dunkel(C.stripe || C.points || body), wf = "#fbfaf6";   // v998 (Dome): das Weiß der fernen Beine (Abzeichen) blieb sonst grau – jetzt weiß wie bei den nahen Beinen
     g += zebraStreifen(fx2, "vf", sf) + zebraStreifen(hx2, "hf", sf) + beinWeiss(BA.vf, fx2, "vf", wf) + beinWeiss(BA.hf, hx2, "hf", wf); }
   g += `<g stroke="${INK}" stroke-width="1.6" vector-effect="non-scaling-stroke">` +
     (liegt ? [] : [[huf(fx2), BA.vf], [huf(hx2), BA.hf]]).map(([h, st]) => `<path d="${eckig(h)}" fill="${hufFill(st, true)}" vector-effect="non-scaling-stroke"/>`).join("") + "</g></g>";
@@ -1033,7 +1058,9 @@ function zeichnePferd(rasseId, farbId, opt = {}) {
       `<g clip-path="url(#cr-${uid})"><rect ${bx} fill="url(#ga-${uid})" opacity=".6" mask="url(#gamk-${uid})"/></g>`; }   // v487 (Dome): Äpfel laufen zum Hals/Kopf hin weich aus
   if (MG > 0) g += `<rect ${bx} fill="url(#mt-${uid})"/>`;
   // Weiche Schattierung (Airbrush-Look): Schattenformen werden weichgezeichnet
-  g += `<rect ${bx} fill="url(#sh-${uid})" opacity=".8"/><g filter="url(#wb-${uid})">`;
+  /* Dome 28.11.2026: weiße Beinabzeichen der nahen Beine bleiben weiß – Bauchschatten und Pangaré-Tönung laufen nicht darüber (vorher grauer Verlauf bzw. rosa-beiges Weiß) */
+  const bwOffen = !liegt && opt.beinAbz && (BA.vn || BA.hn), bwA = bwOffen ? `<defs><mask id="bwm-${uid}" maskUnits="userSpaceOnUse" ${bx}><rect ${bx} fill="#fff"/>${beinWeiss(BA.vn, fx, "vn", "#000")}${beinWeiss(BA.hn, hx, "hn", "#000")}</mask></defs><g mask="url(#bwm-${uid})">` : "", bwZ = bwOffen ? "</g>" : "", bwG = bwOffen ? `<g mask="url(#bwm-${uid})">` : "";
+  g += bwA + `<rect ${bx} fill="url(#sh-${uid})" opacity=".8"/>` + bwZ + `<g filter="url(#wb-${uid})">`;
   g += `<g clip-path="url(#cr-${uid})"><path d="${glatt([P(-0.12 * H, top + 0.75 * D), P(0.15 * L, bottom - 0.2 * D), P(0.4 * L, bottom - 0.18 * D), P(0.65 * L, bottom - 0.3 * D), P(0.8 * L, bottom - 0.2 * D), P(L + 0.1 * H, top + 0.7 * D), P(L + 0.1 * H, 5), P(-0.12 * H, 5)])}" fill="${schatten}" opacity=".55"/></g>`;
   const kehleD = glatt([T, add(mid(T, Cn), mul(nOut, -2)), Cn, add(Cn, P(8, 6)), add(mid(T, Cn), mul(nOut, 5)), add(T, mul(nOut, 4))]);
   g += `<path d="${kehleD}" fill="${schatten}" opacity="${eigenKopf ? ".18" : ".45"}"/>`;   // v470 (Dome): bei Domes Köpfen schwächer – sonst dunkle Bahn direkt hinter dem Kopf
@@ -1067,10 +1094,10 @@ function zeichnePferd(rasseId, farbId, opt = {}) {
   // v464 (Dome): Bauchschatten läuft weich in die nahen Beine aus (vorher harte Kante an der Rumpflinie) – nur unterhalb des Rumpfs, oben so dunkel wie der Schatten dort
   if (!liegt) g += `<defs><linearGradient id="bs-${uid}" gradientUnits="userSpaceOnUse" x1="0" y1="${f(bottom - 0.05 * D)}" x2="0" y2="${f(bottom * 0.55)}"><stop offset="0" stop-color="${schatten}" stop-opacity=".55"/><stop offset="1" stop-color="${schatten}" stop-opacity="0"/></linearGradient>` +
     `<mask id="bm-${uid}" maskUnits="userSpaceOnUse" ${bx}><g filter="url(#bf-${uid})"><path d="${glatt(vorderN)}" fill="#fff"/><path d="${glatt(hinterN)}" fill="#fff"/><path d="${glatt(rumpf)}" fill="#000"/></g></mask><filter id="bf-${uid}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="${f(0.06 * D)}"/></filter></defs>` +
-    `<g mask="url(#bm-${uid})"><rect ${bx} fill="url(#bs-${uid})"/></g>`;
-  if (!liegt && opt.pangareK && PANGARE_NEU) { const ps = opt.pangareK === true ? 2 : opt.pangareK, pl = mix(C.body, "#efe3d0", [.55, .72, .88][ps - 1]), pa = [.55, .8, .95][ps - 1], p0 = [0.62, 0.35, 0.12][ps - 1], pe = [0.55, 0.9, 1.0][ps - 1], rotB = !C.points, pl2 = rotB ? mix(pl, "#f6ecd8", .4) : pl;   // Dome 30.10.: Pangaré in 3 Stufen (leicht = nur Bauch, mittel = Bauch und Flanken, stark = auch Brust und Rumpfseiten, Beine fast bis zum Huf), Fesseln/Hufe bleiben dunkel
+    bwG + `<g mask="url(#bm-${uid})"><rect ${bx} fill="url(#bs-${uid})"/></g>` + bwZ;
+  if (!liegt && opt.pangareK && PANGARE_NEU) { const ps = opt.pangareK === true ? 2 : opt.pangareK, pl = mix(C.body, "#efe3d0", [.55, .72, .88][ps - 1]), pa = [.55, .8, .95][ps - 1], p0 = [0.62, 0.35, 0.12][ps - 1], pe = [0.55, 0.9, 1.0][ps - 1] * (C.points ? 0.82 : 1) /* Dome 28.11.2026: Fell mit dunklen Beinen (Brauner usw.) – Fessel und unteres Bein bleiben dunkel, die Tönung läuft früher aus */, rotB = !C.points, pl2 = rotB ? mix(pl, "#f6ecd8", .4) : pl;   // Dome 30.10.: Pangaré in 3 Stufen (leicht = nur Bauch, mittel = Bauch und Flanken, stark = auch Brust und Rumpfseiten, Beine fast bis zum Huf), Fesseln/Hufe bleiben dunkel
     g += `<defs><linearGradient id="pg-${uid}" gradientUnits="userSpaceOnUse" x1="0" y1="${f(top + p0 * D)}" x2="0" y2="${f(bottom + pe * Lg)}"><stop offset="0" stop-color="${pl}" stop-opacity="0"/><stop offset=".4" stop-color="${pl}" stop-opacity="${pa}"/><stop offset=".75" stop-color="${pl}" stop-opacity="${f(pa * .95)}"/><stop offset="1" stop-color="${pl2}" stop-opacity="${rotB ? f(pa * .85) : 0}"/></linearGradient>` +
-      `<clipPath id="pgc-${uid}"><path d="${glatt(rumpf)}"/><path d="${glatt(vorderN)}"/><path d="${glatt(hinterN)}"/><path d="${glatt(vorderF)}"/><path d="${glatt(hinterF)}"/></clipPath></defs><g clip-path="url(#pgc-${uid})"><rect ${bx} fill="url(#pg-${uid})"/></g>`; }
+      `<clipPath id="pgc-${uid}"><path d="${glatt(rumpf)}"/><path d="${glatt(vorderN)}"/><path d="${glatt(hinterN)}"/><path d="${glatt(vorderF)}"/><path d="${glatt(hinterF)}"/></clipPath></defs>${bwG}<g clip-path="url(#pgc-${uid})"><rect ${bx} fill="url(#pg-${uid})"/></g>${bwZ}`; }
   g += `</g>`;
   // v688 (Dome 23.10.): gewaschenes Pferd (Shampoo, Öl) glänzt – weiche Lichtflächen auf Rücken, Schulter, Kruppe und Bauchlinie, nur wenn kaum Schmutz drauf ist
   if (opt.fellGlanz && !(opt.dreck > 20)) {
@@ -1242,7 +1269,7 @@ function zeichnePferd(rasseId, farbId, opt = {}) {
     ohrL = {};   // v492 (Dome): nahes Ohr erst nach der Mähne zeichnen – sonst verdeckt die Mähne das Ohr, wenn es nach hinten zeigt oder angelegt ist
     g += `<g transform="matrix(${ekMatrix})">${kopfNeuSVG(eigenKopf, "ek" + uid, { fell: C.russ ? head : head, muschel,   /* v492 (Dome): Rußanflug direkt in der Kopffarbe – als eigene Schicht gab er am Rand der Kopffläche einen hellen Haarstrich */ maehne: schopfFarbe, ink: INK, statisch: opt.statisch, augenZu: opt.augenZu, schattierung: schatt, schattOhr, ohrLAussen: ohrL, uebMaske, alter: kopfAlter,
       marwari: !!k.curl, wimper: opt.wimper != null ? opt.wimper : (opt.geschlecht === "Stute" || stufe === "fohlen"), ohrR: OS.R, ohrL: OS.L, ohrSpiel: OS.spiel !== false, seed: opt.seed || rasseId,
-      ohneUeb: !schopfL || rasseId === "tekke" || /^schwein/.test(eigenKopf), abz: opt.kopfAbz, abzUeber: !!C.russ, maul: opt.maul || (C.grau > .3 || (C.muzzle && C.grau > 0) ? "dunkel" : undefined), ohrGr: opt.ohrGr || OHR_RASSE[rasseId] || 1, augenRing: opt.grauFohlen ? { farbe: "#ece7de", st: .75 } : C.grau > .3 && !opt.maul ? { farbe: C.muzzle, st: C.grau } : /schwarzbrauner/.test(farbId) ? { farbe: "#a8643a", st: .5 } : null, /* v481 (Dome): Schwarzbraune – kupferfarben ums Auge (Platzhalter) */ lpHaut: !!(LP && LP.haut) || !!opt.vitiligo || !!opt.kroete || !!opt.champ || /champagne/.test(farbId), kroeteHell: !LP && (!!opt.kroete || !!opt.champ || /champagne/.test(farbId)), sklera: !!(LP && LP.sklera), augeAmber: !!opt.champ || /champagne/.test(farbId), augeBlau: opt.augeBlau != null ? opt.augeBlau : /isabell/.test(farbId) })}</g>`;
+      ohneUeb: true /* 28.11.2026 (Dome): Ebene schopf-maehne-uebergang liegt bei manchen Kopfformen als schwarzer Strich ueber dem Kopf – ueberall ausgeblendet, siehe BEI-INKSCAPE-BEARBEITEN.md 1g */, abz: opt.kopfAbz, abzUeber: !!C.russ, maul: opt.maul || (C.grau > .3 || (C.muzzle && C.grau > 0) ? "dunkel" : undefined), ohrGr: opt.ohrGr || OHR_RASSE[rasseId] || 1, augenRing: opt.grauFohlen ? { farbe: "#ece7de", st: .75 } : C.grau > .3 && !opt.maul ? { farbe: C.muzzle, st: C.grau } : /schwarzbrauner/.test(farbId) ? { farbe: "#a8643a", st: .5 } : null, /* v481 (Dome): Schwarzbraune – kupferfarben ums Auge (Platzhalter) */ lpHaut: !!(LP && LP.haut) || !!opt.vitiligo || !!opt.kroete || !!opt.champ || /champagne/.test(farbId), kroeteHell: !LP && (!!opt.kroete || !!opt.champ || /champagne/.test(farbId)), sklera: !!(LP && LP.sklera), augeAmber: !!opt.champ || /champagne/.test(farbId), augeBlau: opt.augeBlau != null ? opt.augeBlau : /isabell/.test(farbId) })}</g>`;
   }
   // Mähne
   if (maehneD) g += `<path class="maehnePfad" d="${maehneD}" fill="${maneOuter}" stroke="${INK}" stroke-width="2.2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`;
@@ -1291,8 +1318,8 @@ function zeichnePferd(rasseId, farbId, opt = {}) {
     (opt.statisch || opt.augenZu ? "" : `<animate attributeName="opacity" values="1;0;1" keyTimes="0;.93;.97" calcMode="discrete" dur="4.5s" repeatCount="indefinite"/>`) +
     `<path d="${lid}Q${f(ex * 0.1)},${f(ey * 1.25)} ${f(-ex)},${f(ey * 0.15)}Z" fill="#fbf7f0"/>` +
     `<clipPath id="ea-${uid}"><path d="${lid}Q${f(ex * 0.1)},${f(ey * 1.25)} ${f(-ex)},${f(ey * 0.15)}Z"/></clipPath>` +
-    `<g clip-path="url(#ea-${uid})"><circle cx="${f(-ex * 0.12)}" cy="${f(ey * 0.05)}" r="${f(ey * 1.08)}" fill="${iris}"/>` +
-    `<circle cx="${f(-ex * 0.15)}" cy="${f(ey * 0.1)}" r="${f(ey * 0.7)}" fill="#0a0605"/>` +
+    `<g clip-path="url(#ea-${uid})"><circle cx="${f(-ex * 0.12)}" cy="${f(ey * 0.05)}" r="${f(ey * 0.82)}" fill="${iris}"/>` +
+    `<circle cx="${f(-ex * 0.15)}" cy="${f(ey * 0.1)}" r="${f(ey * 0.55)}" fill="#0a0605"/>` +
     `<circle cx="${f(-ex * 0.34)}" cy="${f(-ey * 0.32)}" r="${f(ey * 0.36)}" fill="#fff"/>` +
     `<circle cx="${f(ex * 0.12)}" cy="${f(ey * 0.4)}" r="${f(ey * 0.13)}" fill="#fff" opacity=".8"/></g>` +
     `<path d="M${f(-ex * 0.75)},${f(ey * 0.55)}Q${f(ex * 0.1)},${f(ey * 1.25)} ${f(ex * 0.85)},${f(ey * 0.25)}" fill="none" stroke="${INK}" stroke-width="${f(er * 0.18)}" stroke-linecap="round" opacity=".6"/>` +
@@ -1350,6 +1377,11 @@ function zeichnePferd(rasseId, farbId, opt = {}) {
 // dress: Eignung für die Dressurausbildung (beeinflusst Schwung, Geraderichtung, Versammlung)
 // koerper: Rassen-Grundwerte der Anlagen (Reihenfolge wie WERTE_KOERPER) · kopf: Lernfähigkeit, Konzentration, Reaktionsfähigkeit
 const PROFIL = {
+  lusitano: { gang: [6.2, 6, 6], char: [60, 65, 75, 80, 80, 65, 70], dress: .95, koerper: [75, 65, 55, 60, 75, 80, 75, 65, 65, 70], kopf: [75, 70, 70] },
+  selle: { gang: [6.5, 6.5, 6.5], char: [70, 62, 75, 68, 82, 58, 70], dress: .85, koerper: [78, 76, 75, 72, 68, 80, 75, 68, 70, 68], kopf: [75, 70, 78] },
+  reitpony: { gang: [6, 6.5, 6], char: [60, 65, 75, 75, 80, 70, 55], dress: .9, koerper: [72, 72, 60, 64, 70, 76, 72, 72, 70, 72], kopf: [72, 66, 72] },   // Etappe H: raumgreifend, elastisch, vielseitig; alles selbst gesetzt
+  orlow: { gang: [6, 7.5, 5.5], char: [70, 65, 80, 75, 80, 70, 70], dress: .65, koerper: [75, 80, 82, 85, 62, 72, 66, 80, 72, 78], kopf: [72, 65, 70] },   // Etappe H: Trab etwas unter dem Standardbred, mehr Zähigkeit/Konstitution; selbst gesetzt nach VNIIK-Zuchtplan
+  kwpn: { gang: [6.5, 6.5, 6.5], char: [60, 60, 70, 70, 80, 60, 65], dress: 1.02, koerper: [76, 70, 65, 65, 65, 80, 75, 65, 65, 65], kopf: [75, 70, 70] },
   araber:       { gang: [5.5, 5.5, 6],   char: [80, 50, 85, 75, 70, 45, 80], dress: .75, koerper: [55, 90, 75, 70, 70, 75, 70, 85, 85, 80], kopf: [75, 55, 80] },
   friese:       { gang: [6, 6.5, 5.5],   char: [45, 60, 60, 80, 75, 65, 60], dress: .85, koerper: [70, 55, 45, 45, 50, 65, 60, 60, 55, 55], kopf: [65, 70, 55] },
   marwari:      { gang: [5.5, 5, 6],     char: [70, 70, 80, 60, 70, 55, 70], dress: .7, pass: .5, passName: "Pass (Revaal)", koerper: [60, 80, 70, 65, 70, 70, 65, 80, 75, 75], kopf: [65, 60, 75] },
@@ -1522,10 +1554,10 @@ var KOPF_GROESSE = 1.15;
 // Varianten der Kopfabzeichen (v434, von Dome ausgesucht): unregelmäßiger Rand über Turbulenz
 const ABZ_VARIANTE = { "schmaleBlesse~geschwungen": { name: "geschwungen", freq: .022, scale: 25, seed: 11 }, "blesse~unregelmaessig": { name: "unregelmäßiger Rand", freq: .022, scale: 25, seed: 13 } };
 // Ohrgröße je Rasse (v430, Dome): Araber klein und fein, Ponys und Quarter klein, Kaltblüter groß – alle anderen 1
-const OHR_RASSE = { traber: .95, franztraber: .95, standardbred: .95, araber: .82, shagya: .85, angloaraber: .88, quarter: .88, shetty: .85, isi: .88, welshcob: .88, fell: .9, dales: .92, fjord: .9, haflinger: .95, vollblut: .95, lipizzaner: .95,
+const OHR_RASSE = { reitpony: .92, orlow: .95, lusitano: 1, selle: 1, kwpn: 1, traber: .95, franztraber: .95, standardbred: .95, araber: .82, shagya: .85, angloaraber: .88, quarter: .88, shetty: .85, isi: .88, welshcob: .88, fell: .9, dales: .92, fjord: .9, haflinger: .95, vollblut: .95, lipizzaner: .95,
   appaloosa: .9, paint: .88, knabstrupper: 1, lewitzer: .88, noriker: 1.05, barockpinto: 1, tekke: 1.08, marwari: 1, shire: 1.12, clydesdale: 1.12, tinker: 1.05, friese: 1, andalusier: 1, hannoveraner: 1, holsteiner: 1, oldenburger: 1, trakehner: 1, westfale: 1, connemara: .9, welshpony: .85, welsha: .85, welshc: .87 };
 // typische Kopfform je Rasse (fehlt die Rasse: gerader Kopf)
-const KOPFFORM_RASSE = { traber: "gerade", franztraber: "gerade", standardbred: "ramsnase", araber: "hecht", shagya: "hecht", angloaraber: "hecht", welshcob: "hecht", welshpony: "hecht", welsha: "hecht", welshc: "hecht", westfale: "keil", vollblut: "keil", trakehner: "keil", hannoveraner: "keil", holsteiner: "keil", oldenburger: "keil", tekke: "keil",
+const KOPFFORM_RASSE = { reitpony: "gerade", orlow: "gerade", lusitano: "ramsnase", selle: "gerade", kwpn: "keil", traber: "gerade", franztraber: "gerade", standardbred: "ramsnase", araber: "hecht", shagya: "hecht", angloaraber: "hecht", welshcob: "hecht", welshpony: "hecht", welsha: "hecht", welshc: "hecht", westfale: "keil", vollblut: "keil", trakehner: "keil", hannoveraner: "keil", holsteiner: "keil", oldenburger: "keil", tekke: "keil",
   shire: "ramsnase", clydesdale: "ramsnase", tinker: "ramsnase", friese: "ramsnase", barockpinto: "ramsnase", andalusier: "ramsnase", lipizzaner: "rams" };
 // alte Admin-Wahl (p.nase) → neue Form
 const RASSE_KOPF = new Proxy({}, { get: (t, r) => typeof r === "string" ? kopfKey({ f: KOPFFORM_RASSE[r] || "gerade", s: 2 }) : undefined });
@@ -1655,14 +1687,14 @@ function naturSchopf(rasseId) {
 // =====================================================================
 //  Namen und Fremdblut (Stammbaum selbst entsteht in index.html)
 // =====================================================================
-const FREMDBLUT = {
+const FREMDBLUT = { reitpony: "araber", orlow: "standardbred", lusitano: "araber", selle: "vollblut", kwpn: "vollblut",
   traber: "standardbred", franztraber: "standardbred", standardbred: "vollblut",
   araber: "vollblut", friese: "andalusier", marwari: "araber", fjord: "haflinger", haflinger: "araber",
   shetty: "isi", shire: "tinker", andalusier: "araber", lipizzaner: "andalusier", vollblut: "araber",
   quarter: "vollblut", hannoveraner: "vollblut", holsteiner: "vollblut", oldenburger: "vollblut", isi: "fjord", tinker: "shire", tekke: "araber",
   westfale: "vollblut", connemara: "vollblut", welshpony: "araber", welsha: "araber", welshc: "araber",
   trakehner: "vollblut", welshcob: "araber", clydesdale: "shire", fell: "dales", dales: "fell", angloaraber: "vollblut", shagya: "araber",
-  appaloosa: "quarter", knabstrupper: "trakehner", paint: "quarter", noriker: "haflinger", lewitzer: "welshcob", barockpinto: "friese",
+  appaloosa: "quarter", knabstrupper: "trakehner", paint: "quarter", noriker: "haflinger", lewitzer: "araber", barockpinto: "friese",
 };
 const FARBBESCHREIBUNG = {
   schimmel: "Weißes Fell – Schimmel werden dunkel geboren und hellen mit dem Alter auf.",
@@ -1725,10 +1757,12 @@ const NAMEN_HOBBY = {
   Mann: ["Max", "Moritz", "Jonny", "Charly", "Fritz", "Sammy", "Benny", "Lucky", "Pepe", "Bruno", "Oskar", "Theo", "Emil", "Felix", "Paul", "Anton", "Balou", "Rocky", "Blacky", "Flash", "Snoopy", "Bambi", "Tommy", "Willi", "Leo", "Tobi", "Pablo", "Joker", "Merlin", "Sunny", "Teddy", "Krümel", "Fips", "Jacky", "Ronny", "Hansi", "Fred", "Louis", "Elvis", "Simba", "Nemo", "Pünktchen", "Dakota", "Cooper", "Milo", "Ole", "Bob", "Jimmy", "Cäsar", "Rudi", "Pumuckl", "Tinto", "Speedy", "Frodo", "Rambo", "Gandalf", "Picasso", "Shadow", "Lasse", "Bento"],
 };
 // Zuchtnamen nach Rassengruppe: [Stuten, Hengste] – teils mit Vorsilbe (Sir, Donna …) zusammengesetzt
-const ZUCHT_GRUPPE = { traber: "traber", standardbred: "traber", franztraber: "franztraber", hannoveraner: "warm", holsteiner: "warm", oldenburger: "warm", trakehner: "warm", lipizzaner: "barock", andalusier: "spanisch", araber: "araber", angloaraber: "araber", shagya: "araber", tekke: "tekke", marwari: "marwari", vollblut: "vollblut", appaloosa: "western", paint: "western", knabstrupper: "knab", noriker: "noriker", lewitzer: "pony", barockpinto: "friese",
+const ZUCHT_GRUPPE = { reitpony: "warm", orlow: "orlow", lusitano: "portugiesisch", selle: "warm", kwpn: "warm", traber: "traber", standardbred: "traber", franztraber: "franztraber", hannoveraner: "warm", holsteiner: "warm", oldenburger: "warm", trakehner: "warm", lipizzaner: "barock", andalusier: "spanisch", araber: "araber", angloaraber: "araber", shagya: "araber", tekke: "tekke", marwari: "marwari", vollblut: "vollblut", appaloosa: "western", paint: "western", knabstrupper: "knab", noriker: "noriker", lewitzer: "pony", barockpinto: "friese",
   quarter: "western", isi: "isi", friese: "friese", haflinger: "haflinger", fjord: "fjord", shetty: "pony", welshcob: "welsh", fell: "britpony", dales: "britpony", shire: "britkalt", clydesdale: "britkalt", tinker: "tinker", westfale: "warm", connemara: "connemara", welshpony: "welsh", welsha: "welsh", welshc: "welsh" };
 const ZUCHT_NAMEN = {
+  portugiesisch: { S: ["Fada", "Estrela", "Saudade", "Aurora", "Beleza", "Dama", "Alegria", "Esperança", "Ginja", "Marquesa", "Tejo", "Lusa", "Maré", "Oliveira", "Safira"], H: ["Fidalgo", "Novilheiro", "Xaquiro", "Hostil", "Rubi", "Altivo", "Valente", "Cavaleiro", "Bravio", "Oxalá", "Tufão", "Sultão", "Lusitano", "Dragão", "Fenómeno"] },
   traber: { S: ["Speedy Girl", "Abbelena", "Tiffany Diamant", "Queen of Speed", "Bella Trotter", "Lady Express", "Sunny Hanover", "Miss Lindy"], H: ["Express Boy", "Speedy Lindy", "Diamant Hanover", "Victory Wind", "Ready Cash", "Turbo Star", "Super Trotter", "Flash Boko"], von: ["Hanover", "Boko", "Diamant", "As", "Bi"] },   // Traber: oft Zuchtname angehängt (selbst gesetzt)
+  orlow: { S: ["Gimnastka", "Zadumka", "Doha", "Genetika", "Akustika", "Bylaja Metschta", "Kruschewniza", "Swesdotschka"], H: ["Pion", "Kwadrat", "Ulow", "Pilot", "Woin", "Weter", "Barchuk", "Otboi", "Kowboi", "Turnir"] },
   franztraber: { S: ["Belle de Mai", "Jolie du Bocage", "Reine des Prés", "Fleur d'Écajeul", "Douce de Retz"], H: ["Roi du Vent", "Prince d'Écajeul", "Bold du Bocage", "Fakir de Retz", "Tonnerre des Prés"] },
   warm: { vorS: ["Donna", "Lady", "Fürstin", "Gräfin", "Bella", "Royal", "Miss", "Dame"], vorH: ["Sir", "Lord", "Fürst", "Don", "Grand", "Royal", "Baron", "Graf", "Prince", "Count"],
     S: ["Fleur", "Rubina", "Cassandra", "Florentine", "Valentina", "Diamanta", "Sambalina", "Sarabande", "Cornetta", "Quintana", "Bonita", "Esmeralda", "Galante", "Celeste", "Fiorella", "Anastasia", "Wolkenspiel", "Sonnenwende", "Herzdame", "Rondeau", "Belissima", "Dancing Queen", "Feine Dame", "Amour", "Fürstenliebe", "Laurentia", "Rivage", "Siena", "Vivaldi", "Weltschönheit"],

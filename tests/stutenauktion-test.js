@@ -99,8 +99,9 @@ const { chromium } = require('playwright'); const path = require('path');
     return { minus: g - spiel.geld, soll: a.gebot + Math.round(a.gebot * 0.06), da: !!bx, trag: bx ? !!bx.pferd.traechtig === trag : false, von: br && br.von, text: br ? br.text.replace(/<[^>]+>/g, '') : '' }; });
   ok('Zuschlag: Stute im Stall, Gebot + 6 % Käufergebühr abgebucht, Brief vom Verband', kauf.da && kauf.minus === kauf.soll && /Verband/.test(kauf.von) && /Käufergebühr/.test(kauf.text), JSON.stringify(kauf).slice(0, 300));
   ok('Tragende Stute bleibt nach dem Kauf tragend', kauf.trag);
-  const fr = await pg.evaluate(() => { bisTag(0, 2); spiel.markt = null; zeigeMarkt(null); const k = document.querySelector('[data-mb="stuten"]'); return { aus: k ? k.disabled : null, txt: k ? k.textContent : '', n: stutenLose().length }; });
-  ok('Frühling: keine Stutenauktion (Kachel aus, leeres Angebot)', fr.aus === true && fr.n === 0 && /Sommer und Herbst/.test(fr.txt), JSON.stringify(fr));
+  const fr = await pg.evaluate(() => { bisTag(0, 2); spiel.markt = null; zeigeMarkt(null); const k = document.querySelector('[data-mb="stuten"]'); return { aus: k ? k.disabled : null, txt: k ? k.textContent : '', n: stutenLose().length, fremd: stutenLose().filter(x => x.pferd.rasse !== 'lusitano').length }; });
+  /* Etappe H 28.11.2026: Lusitano hat die Jahresauktion in Alter im April (Frühling) – dann ist nur sie im Angebot */
+  ok('Frühling: nur die Lusitano-Auktion in Alter (sonst keine Stutenauktion)', fr.aus === false && fr.n > 0 && fr.fremd === 0, JSON.stringify(fr));
   const wis = await pg.evaluate(() => ({ hin: !!HINWEISE.stutenauktion, stufe: FREI_STUFEN[3].maerkte.includes('stuten') && !FREI_STUFEN[2].maerkte.includes('stuten') }));
   ok('Hinweisblase und Freischaltung ab Stufe 3 (wie Fohlenauktion)', wis.hin && wis.stufe);
   ok('keine Seitenfehler', !errs.length, errs.join(' | '));

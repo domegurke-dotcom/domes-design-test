@@ -18,7 +18,7 @@ const [W, H] = (process.argv[2] || '390x844').split('x').map(Number), ORD = proc
     const hA = befundPlanHTML(A), hS = befundPlanHTML(S);
     ok('Arthrose: „heilt nicht mehr ganz“ und „Reiten ist möglich“', /heilt nicht mehr ganz/.test(hA) && /Reiten ist möglich/.test(hA));
     ok('Sehne: „Nicht reiten“, Verbote genannt, Heilungsdauer', /Nicht reiten/.test(hS) && /nicht:/.test(hS) && /⏳/.test(hS) && !/heilt nicht mehr ganz/.test(hS));
-    ok('Plan nennt tägliche Behandlung', /Jeden Tag:/.test(hS));
+    ok('Plan nennt tägliche Behandlung', /Heute zu tun/.test(hS));
     ok('Gesundes Pferd: keine Karte', befundPlanHTML(G) === '');
     aktBox = 0; spiel.aktBox = 0; aktenModus = 'pflege'; aktenReiter = 'gesundheit'; zeigeSchirm(null); zeigeStall(); zeigeAkte();
     ok('Karte erscheint in der Versorgung', !!document.querySelector('.plan-karte'));

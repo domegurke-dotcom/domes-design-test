@@ -18,25 +18,26 @@ const { chromium } = require('playwright'); const path = require('path');
     window.akte = i => { spiel.aktBox = i; aktBox = i; aktenModus = 'pflege'; aktenReiter = 'gesundheit'; zeigeSchirm(null); zeigeTag(); zeigeAkte(); };
     window.gestern = (P, a) => { P.behHeute = { tag: spiel.tag - 1, a }; }; });
   const klick = async (sel) => { await pg.locator(sel).first().scrollIntoViewIfNeeded(); await pg.click(sel); await pg.waitForTimeout(150); await pg.click('#dlgKnoepfe button:first-child'); await pg.waitForTimeout(150); };
+  /* seit v1066 ist Impfen ein Tierarzt-Termin: Knopf → „Termin morgen“ → nächster Tag, der Tierarzt kommt (vetTerminTag) */
+  const impfKlick = async () => { await pg.evaluate(() => { document.getElementById('dlg').hidden = true; }); await pg.locator('[data-vorsorge="impfung"]').first().scrollIntoViewIfNeeded(); await pg.click('[data-vorsorge="impfung"]'); await pg.waitForTimeout(150);
+    await pg.click('#dlgKnoepfe button:first-child'); await pg.waitForTimeout(150);
+    await pg.evaluate(() => { document.getElementById('dlg').hidden = true; spiel.tag++; vetTerminTag(aktivHid()); document.getElementById('dlg').hidden = true; akte(0); }); await pg.waitForTimeout(150); };
   const bild = async (name) => { if (!process.env.BILDER_ORDNER) return; await pg.screenshot({ path: path.join(process.env.BILDER_ORDNER, name + '.png'), fullPage: false }); };
   const text = () => pg.evaluate(() => document.body.innerText);
 
-  // 1) Grundimmunisierung der Fohlen (3 Impfungen mit echten Klicks)
+  // 1) Grundimmunisierung der Fohlen (seit 30.11.2026: 2 Impfungen, danach 1× im Jahr – Dome)
   let r = await pg.evaluate(() => { const [P] = neu(0); P.gi = 0; P.gebTag = spiel.tag - 2 * tpj(); akte(0);
-    return { geb: geburt.toString().includes('gi: 0'), g: geimpft(P), s: impfSchutz(P), f: impfFaellig(P), t: /Grundimmunisierung \(Tierarzt\) 0\/3/.test(document.body.innerText) }; });
+    return { geb: geburt.toString().includes('gi: 0'), g: geimpft(P), s: impfSchutz(P), f: impfFaellig(P), t: /Grundimmunisierung \(Tierarzt\) 0\/2/.test(document.body.innerText) }; });
   ok('Neue Fohlen starten mit 0 Impfungen; mit 6 Monaten fällig, ohne Schutz', r.geb && !r.g && r.s === 0 && r.f && r.t, JSON.stringify(r));
   await pg.locator('[data-vorsorge="impfung"]').scrollIntoViewIfNeeded(); await bild('grundimmunisierung-1366');
-  await klick('[data-vorsorge="impfung"]');
+  await impfKlick();
   r = await pg.evaluate(() => { const P = spiel.boxen[0].pferd; zeigeAkte(); return { gi: P.gi, s: impfSchutz(P), g: geimpft(P), knopf: !!document.querySelector('[data-vorsorge="impfung"]'), turnier: !geimpft(P) }; });
   ok('1. Impfung: Teilschutz 30 %, noch nicht geimpft (keine Turniere), nächste erst nach 4 Wochen', r.gi === 1 && r.s === 0.3 && !r.g && !r.knopf && r.turnier, JSON.stringify(r));
-  await pg.evaluate(() => { spiel.tag += Math.ceil(4 / 13 * tpj()); akte(0); }); await klick('[data-vorsorge="impfung"]');
-  r = await pg.evaluate(() => { const P = spiel.boxen[0].pferd; return { gi: P.gi, s: impfSchutz(P), rest: impfRest(P) }; });
-  ok('2. Impfung nach 4 Wochen: Teilschutz 60 %, 3. nach 6 Monaten (v1049, StIKo Vet)', r.gi === 2 && r.s === 0.6 && r.rest === Math.ceil(6 / 3 * 7), JSON.stringify(r));
-  await pg.evaluate(() => { spiel.tag += Math.ceil(6 / 3 * tpj()); akte(0); }); await klick('[data-vorsorge="impfung"]');
-  r = await pg.evaluate(() => { const P = spiel.boxen[0].pferd; zeigeAkte(); return { gi: P.gi, g: geimpft(P), s: impfSchutz(P), t: /Impfung \(Tierarzt\)/.test(document.body.innerText) }; });
-  ok('3. Impfung: vollständig geimpft, danach normaler Impftermin', r.gi === 3 && r.g && r.s === 1 && r.t, JSON.stringify(r));
+  await pg.evaluate(() => { spiel.tag += Math.ceil(4 / 13 * tpj()); akte(0); }); await impfKlick();
+  r = await pg.evaluate(() => { const P = spiel.boxen[0].pferd; zeigeAkte(); return { gi: P.gi, g: geimpft(P), s: impfSchutz(P), jahr: impfRest(P) === 4 * tpj(), tet: P.pflege.tetanus === spiel.tag, t: /Impfung \(Tierarzt\)/.test(document.body.innerText) }; });
+  ok('2. Impfung nach 4 Wochen: vollständig geimpft, Tetanus mit, nächste Auffrischung in 1 Jahr (4 Jz)', r.gi === 2 && r.g && r.s === 1 && r.tet && r.jahr && r.t, JSON.stringify(r));
   r = await pg.evaluate(() => { const [P] = neu(1); P.pflege.impf = spiel.tag; return { gi: giVon(P), g: geimpft(P) }; });
-  ok('Alter Spielstand/gekauftes Pferd ohne Feld gilt als grundimmunisiert', r.gi === 3 && r.g, JSON.stringify(r));
+  ok('Alter Spielstand/gekauftes Pferd ohne Feld gilt als grundimmunisiert', r.gi >= 2 && r.g, JSON.stringify(r));
 
   // 2) Herpes: drei Formen, Abort-Risiko, Herpes-Impfung der Zuchtstute (Klick) und Kalender
   r = await pg.evaluate(() => { const [P] = neu(2, null, 0, 'Stute'); P.traechtig = { vater: { name: 'V' }, seit: jzJetzt() - 3, geburt: jzJetzt() + 1 }; const ro = Math.random, out = { monat: trMonat(P) };

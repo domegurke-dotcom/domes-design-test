@@ -11,7 +11,7 @@ const { chromium } = require('playwright'); const path = require('path');
     const bf = befundNeu(P, 'sehne', 1, 'Test', 'du'); bf.seit = spiel.tag - 3; bf.diagnose = spiel.tag - 1; bf.tierarzt = true; ok('Sehne ist ein Verdachtsfall', !!verdachtVon(P, bf));
     let k = strip(befundInfoKarte(P)); ok('Karte: Name, „krank seit 3 Tagen“, Schweregrad leicht', /Befund: Lahmheit (vorne|hinten)/.test(k) && /krank seit 3 Tagen/.test(k) && /leicht/.test(k), k);
     ok('Verdacht: Einschätzung mit Ursachen und Test, keine Dauer', /nicht sicher|Mögliche Ursachen|Untersuchung Schritt für Schritt/.test(k) && /Dauer: noch nicht zu sagen/.test(k) && !/Bei richtiger Behandlung/.test(k), k);
-    ok('Karte steht oben im Reiter Gesundheit (befundKarten)', befundKarten(P, spiel.boxen[0]).trim().startsWith('<div class="bf-karte') && strip(befundKarten(P, spiel.boxen[0])).trim().startsWith('🩺 Befund'));
+    ok('Karte steht oben im Reiter Gesundheit (befundKarten)', befundKarten(P, spiel.boxen[0]).trim().startsWith('<details class="bf-karte') && strip(befundKarten(P, spiel.boxen[0])).trim().startsWith('🩺 Befund'));
     P.befunde = []; const b2 = befundNeu(P, 'verletzung', 2, 'Test', 'du'); b2.seit = spiel.tag - 2; b2.diagnose = spiel.tag; b2.tierarzt = true; ok('Verletzung ist eindeutig', !verdachtVon(P, b2));
     k = strip(befundInfoKarte(P)); ok('Eindeutig: Tierarzt-Einschätzung „mittel“ und Dauer „Bei richtiger Behandlung dauert das …“', /stuft es als mittel ein/.test(k) && /Dauer: Bei richtiger Behandlung dauert das/.test(k) && /krank seit 2 Tagen/.test(k), k);
     b2.tierarzt = false; k = strip(befundInfoKarte(P)); ok('Ohne Tierarzt: kein Dauer-Versprechen', /Noch kein Tierarzt/.test(k) && /erst nach einer Untersuchung/.test(k), k);

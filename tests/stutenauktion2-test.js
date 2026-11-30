@@ -16,7 +16,7 @@ const { chromium } = require('playwright'); const path = require('path');
     spiel.boxen.forEach(bx => { bx.pferd = null; delete bx.fohlen; });
     const o = {};
     bisTag(1, 1);   // Sommer: Anmeldung für Herbst (Welsh Cob), Araber nur Kauf
-    const W = stute('welshcob', 7, 'Wilma'), A = stute('araber', 7, 'Aischa'); inBox(0, W); inBox(1, A);
+    const W = stute('welshcob', 7, 'Wilma'), A = stute('araber', 7, 'Aischa'); W.gen.To = ['n', 'n']; W.gen.O = ['n', 'n'];   /* R3: gescheckte Welsh sind nicht eintragbar – Teststute ohne Scheckung */ inBox(0, W); inBox(1, A);
     spiel.post = []; stutenAuktionTag();
     const br = p => spiel.post.find(x => x.aktion && x.aktion.typ === 'stAuk' && x.aktion.pid === p.id);
     o.wBrief = !!br(W); o.aBrief = !!br(A); o.wText = ((br(W) || {}).text || '').replace(/<[^>]+>/g, ''); o.wVon = (br(W) || {}).von;

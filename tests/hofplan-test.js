@@ -36,16 +36,19 @@ const [bw, bh] = (process.argv[2] || '390x844').split('x').map(Number), ordner =
   ok('… Bauzeit läuft nicht, solange es nicht steht', r === rest0, r);
   await pg.evaluate(() => { planWahl = null; planNeu(); });
   await pg.click(`[data-pchip="${gid}"]`); await pg.waitForTimeout(150);
-  ok('Antippen im Feld wählt es aus', await pg.evaluate(gid => planWahl === gid, gid));
+  ok('Antippen im Feld wählt es aus und legt es als Probeplatz in den Plan (Aufnahme 6)', await pg.evaluate(gid => planWahl === gid && !!hofPlan().pos[gid] && planProbe(gid) && planWartet(gebaeude().find(x => x.gid === gid)), gid));
+  const pos0 = await pg.evaluate(gid => JSON.stringify(hofPlan().pos[gid]), gid);
   // auf eine belegte Stelle tippen → rot, auf freie → steht
   const ziel = await pg.evaluate(() => { const P = hofPlan(), it = planItems().find(x => x.typ === 'reitplatz'), R = planRechteck(it, P.pos[it.id]); return { x: R.x + 1, y: R.y + 1 }; });
   const klick = async c => { await pg.locator('#planSvg').scrollIntoViewIfNeeded(); const bx = await pg.locator('#planSvg').boundingBox(), bb = await pg.evaluate(() => planBox(hofPlan())); await pg.mouse.click(bx.x + (c.x - bb.x + .5) / bb.b * bx.width, bx.y + (c.y - bb.y + .5) / bb.h * bx.height); await pg.waitForTimeout(200); };
   await klick(ziel);
-  ok('Auf belegte Stelle: passt nicht', await pg.evaluate(gid => !hofPlan().pos[gid] && /Passt dort nicht/.test(planMeld), gid));
-  const frei = await pg.evaluate(() => { const p = planFreiePos(4, 4); return { x: p.x + 1, y: p.y + 1 }; });
+  ok('Auf belegte Stelle: passt nicht', await pg.evaluate(([gid, p0]) => JSON.stringify(hofPlan().pos[gid]) === p0 && /Passt dort nicht/.test(planMeld), [gid, pos0]));
+  const frei = await pg.evaluate(gid => { const P = hofPlan(), it = planItems().find(x => x.id === gid), a = P.pos[gid]; for (let y = 0; y < 40; y++) for (let x = 0; x < 40; x++) { const pos = { x, y, r: 0 }, R = planRechteck(it, pos); if ((Math.abs(x - a.x) >= it.l || Math.abs(y - a.y) >= it.t) && planImLand(P, R) && !planKonflikt(gid, R)) return { x: x + 1, y: y + 1 }; } return null; }, gid);
   await klick(frei);
+  ok('Probeplatz verschiebt sich, Bau wartet noch', await pg.evaluate(([gid, p0]) => JSON.stringify(hofPlan().pos[gid]) !== p0 && planWartet(gebaeude().find(x => x.gid === gid)), [gid, pos0]));
+  await pg.click('[data-pbauen]'); await pg.waitForTimeout(200);
   r = await pg.evaluate(gid => ({ pos: hofPlan().pos[gid], wartet: planWartet(gebaeude().find(x => x.gid === gid)) }), gid);
-  ok('Auf freie Stelle: Roundpen steht, Bau beginnt', r.pos && !r.wartet, JSON.stringify(r));
+  ok('„Hier bauen“: Roundpen steht, Bau beginnt', r.pos && !r.wartet, JSON.stringify(r));
   r = await pg.evaluate(gid => { bauNacht(); return gebaeude().find(x => x.gid === gid).bau ? gebaeude().find(x => x.gid === gid).bau.rest : 0; }, gid);
   ok('… jetzt läuft die Bauzeit', r < rest0, r);
   await bild('2-roundpen');

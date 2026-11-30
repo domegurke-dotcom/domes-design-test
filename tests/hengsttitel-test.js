@@ -70,7 +70,7 @@ const { chromium } = require('playwright'); const path = require('path');
   ok('Island: Prämienbuch erst ab 6 J. und FIZO 8,2', r.is5 === false && r.is81 === false && r.is82 === true, [r.is5, r.is81, r.is82].join());
   ok('Noriker: Prämienhengstbuch ab 15 Nachkommen', r.no14 === false && r.no15 === true, [r.no14, r.no15].join());
   ok('Friese: Ster-Hengst ab Note 7,0 und 158 cm', r.fr69 === false && r.fr71 === true && r.fr150 === false, [r.fr69, r.fr71, r.fr150].join());
-  ok('Araber: keine eigenen Hengst-Titel', r.araber === 0);
+  ok('Araber: nur die VZAP-Titel Leistungs- und Elitehengst (R6)', r.araber === 2, r.araber);
   ok('Fenster zeigt Titel; Knöpfe zum Beantragen vorhanden', r.dlgHatTitel === true && r.knoepfe >= 1, r.knoepfe);
   ok('Wappen: gekörter Hengst ja (gold/silber), ungekörter nein, Stuten-Titel-Abzeichen', r.wapGold && r.wapSilber && r.wapNein && r.stAbz, JSON.stringify([r.wapGold, r.wapSilber, r.wapNein, r.stAbz]));
   ok('Quarter/Paint/Appaloosa: echte Körung (koer) mit Noten und Leistungsprüfung', JSON.stringify(r.westH) === JSON.stringify([['koer', 7.5, 7], ['koer', 7, 7], ['koer', 7, 7.5]]), JSON.stringify(r.westH));

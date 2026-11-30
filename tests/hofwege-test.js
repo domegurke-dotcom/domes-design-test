@@ -1,0 +1,30 @@
+// 30.11.2026 (Aufnahme 6, Dome): Wege bauen im 2D-Hofplan – Knopf, Kachel antippen = bauen (Preis), nochmal = abreißen (halber Preis zurück). MOTOR=1 prüft den Motor.
+const { chromium } = require('playwright'); const path = require('path');
+const [W, H] = (process.argv[2] || '390x844').split('x').map(Number), BILD = process.argv[3] || null;
+const datei = process.env.MOTOR ? path.resolve(__dirname, '..', '..', 'zuchtstall-app', 'motor', 'index.html') : path.resolve(__dirname, '..', 'index.html');
+const R = [], ok = (n, v, d) => R.push((v ? '✓ ' : '✗ ') + n + (v || d == null ? '' : ' – ' + d));
+(async () => { const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: W, height: H }, hasTouch: W < 1000 });
+  const errs = []; pg.on('pageerror', e => errs.push(e.message));
+  await pg.goto('file:///' + datei.split(String.fromCharCode(92)).join('/')); await pg.waitForTimeout(800);
+  await pg.click('#smNeu'); await pg.fill('#chName', 'T'); await pg.click('#chLos'); await pg.waitForTimeout(300); await pg.click('#dlgKnoepfe button');
+  await pg.click('[data-immo="pension"]'); await pg.fill('#kaufName', 'H'); await pg.click('#dlgKnoepfe button:first-child'); await pg.waitForTimeout(500);
+  await pg.evaluate(() => { document.getElementById('dlg').hidden = true; speicherSperre = true; spiel.stufenAn = false; spiel.tippsAus = true; spiel.admin = false; spiel.geld = 50000; hofBereich = 'plan'; planWahl = null; planLand = null; zeigeHof('hof'); });
+  await pg.waitForTimeout(400);
+  ok('Knopf „Wege“ im Hofplan', (await pg.locator('[data-pweg2]').count()) > 0);
+  await pg.evaluate(() => document.querySelector('[data-pweg2]').click()); await pg.waitForTimeout(300);
+  ok('Wegemodus an (Hinweis)', await pg.evaluate(() => planWeg === true && /Wege:/.test(document.getElementById('planBox').innerText)));
+  /* eine freie Kachel suchen und echt antippen */
+  const frei = await pg.evaluate(() => { const P = hofPlan(); const L = planItems(); for (let y = P.st[0].y; y < P.st[0].y + P.st[0].h; y++) for (let x = P.st[0].x; x < P.st[0].x + P.st[0].w2; x++); return null; });
+  const z = await pg.evaluate(() => { const P = hofPlan(), s = P.st[0]; for (let y = s.y; y < s.y + s.h; y++) for (let x = s.x; x < s.x + s.b; x++) { const R = { x, y, b: 1, h: 1 }; if (planImLand(P, R) && !planKonflikt('_weg', R) && !(P.wege || []).includes(x + ',' + y)) return [x, y]; } return null; });
+  ok('freie Kachel gefunden', !!z);
+  const klick = async () => { const p = await pg.evaluate(([x, y]) => { const s = document.getElementById('planSvg'), r = s.getBoundingClientRect(), vb = s.viewBox.baseVal; return { cx: r.left + ((x * PLAN_S - vb.x) + PLAN_S / 2) / vb.width * r.width, cy: r.top + ((y * PLAN_S - vb.y) + PLAN_S / 2) / vb.height * r.height }; }, z); await pg.mouse.click(p.cx, p.cy); await pg.waitForTimeout(300); };
+  const g0 = await pg.evaluate(() => spiel.geld), n0 = await pg.evaluate(() => (hofPlan().wege || []).length);
+  await klick();
+  const g1 = await pg.evaluate(() => spiel.geld), n1 = await pg.evaluate(() => (hofPlan().wege || []).length);
+  ok('Antippen baut den Weg (+1 Kachel, 200 € weniger)', n1 === n0 + 1 && g0 - g1 === 200, `n ${n0}→${n1}, Geld ${g0}→${g1}`);
+  ok('Weg ist im Plan gezeichnet', await pg.evaluate(([x, y]) => [...document.querySelectorAll('#planSvg rect')].some(r => Math.abs(+r.getAttribute('x') - (x * PLAN_S + .3)) < .01 && Math.abs(+r.getAttribute('y') - (y * PLAN_S + .3)) < .01), z));
+  if (BILD) await pg.screenshot({ path: path.join(BILD, `hofwege-${process.env.MOTOR ? 'motor-' : ''}${W}x${H}.png`) });
+  await klick();
+  const g2 = await pg.evaluate(() => spiel.geld), n2 = await pg.evaluate(() => (hofPlan().wege || []).length);
+  ok('Nochmal antippen reißt ab (100 € zurück)', n2 === n0 && g2 - g1 === 100, `n ${n2}, Geld ${g1}→${g2}`);
+  R.forEach(l => console.log(l)); console.log(errs.length ? '✗ Seitenfehler: ' + errs.join(';') : '✓ keine Seitenfehler'); await b.close(); process.exit(R.some(l => l[0] === '✗') || errs.length ? 1 : 0); })();

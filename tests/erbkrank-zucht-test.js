@@ -29,8 +29,8 @@ const { chromium } = require('playwright'); const path = require('path');
     S.anteile = { shetty: 100 }; return { preis: laborPreis(S, 'krank'), sat: erbTestKrankheiten(S).includes('sat'), imm: erbTestKrankheiten(Q).includes('imm'), ddb2: erbTestKrankheiten(N).includes('ddb2'),
       wffs: z('hannoveraner', 'wffs'), fis: z('fell', 'fis'), ca: z('araber', 'ca'), satT: z('shetty', 'sat'), immT: z('quarter', 'imm'), ddbN: z('noriker', 'ddb2'), info: /Skelett-Atavismus/.test(LABOR_TESTS.krank.info) }; });
   ok('Gentest 45 €; Skelett-Atavismus, IMM, DDB2 (Noriker) im Erbkrankheiten-Test', r.preis === 45 && r.sat && r.imm && r.ddb2 && r.info, JSON.stringify(r));
-  ok('Trägeranteile: WFFS Hannoveraner ≈ 17 %, FIS Fell ≈ 34 %, CA Araber ≈ 20 %, SAT Shetty ≈ 12 %, IMM Quarter ≈ 7 %, DDB2 Noriker ≈ 35 %',
-    r.wffs > .11 && r.wffs < .23 && r.fis > .26 && r.fis < .42 && r.ca > .14 && r.ca < .26 && r.satT > .07 && r.satT < .17 && r.immT > .03 && r.immT < .11 && r.ddbN > .27 && r.ddbN < .44, JSON.stringify(r));
+  ok('Trägeranteile: WFFS Hannoveraner ≈ 17 %, FIS Fell ≈ 34 %, CA Araber ≈ 12 % (Linien-Mischung), SAT Shetty ≈ 12 %, IMM Quarter ≈ 7 %, DDB2 Noriker ≈ 35 %',
+    r.wffs > .11 && r.wffs < .23 && r.fis > .26 && r.fis < .42 && r.ca > .08 && r.ca < .16 && r.satT > .07 && r.satT < .17 && r.immT > .03 && r.immT < .11 && r.ddbN > .27 && r.ddbN < .44, JSON.stringify(r));
   r = await pg.evaluate(() => { const S = neuesPferd({ rasse: 'shetty', geschlecht: 'Stute', alter: 6, name: 'SS' }), H = neuesPferd({ rasse: 'shetty', geschlecht: 'Hengst', alter: 6, name: 'SH' }); erbVon(S).sat = 1; erbVon(H).sat = 1;
     let tot = 0, traeger = 0, kl = 0, n = 0; for (let i = 0; i < 80; i++) { const f = geburt({ pferd: S }, H, true); if (f.erbTod && f.erbTod.k === 'sat') tot++; }
     erbVon(S).sat = 0; erbVon(S).zwerg_s = 1; erbVon(H).zwerg_s = 0; erbVon(H).sat = 0; for (let i = 0; i < 60; i++) { const f = geburt({ pferd: S }, H, true); if (f.erb.zwerg_s === 1) { traeger++; kl += f.herkunft.sm.wert - f.zielStockmass; } n++; }

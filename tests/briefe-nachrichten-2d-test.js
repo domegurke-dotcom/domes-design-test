@@ -1,0 +1,45 @@
+// 30.11.2026 (Dome, Etappe 2D-B): Briefe und Nachrichten getrennt im 2D-Postfach (Ordner „Briefe“ / „Nachrichten“, Chat-Ansicht), Umschlag oben rechts. MOTOR=1 prüft den Motor.
+// Start: NODE_PATH=<playwright> node tests/briefe-nachrichten-2d-test.js [BxH] [Bilderordner]
+const { chromium } = require('playwright'); const path = require('path');
+const [W, H] = (process.argv[2] || '390x844').split('x').map(Number), BILD = process.argv[3] || null;
+const datei = process.env.MOTOR ? path.resolve(__dirname, '..', '..', 'zuchtstall-app', 'motor', 'index.html') : path.resolve(__dirname, '..', 'index.html');
+const R = [], ok = (n, v, d) => R.push((v ? '✓ ' : '✗ ') + n + (v || d == null ? '' : ' – ' + d));
+(async () => { const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: W, height: H }, hasTouch: W < 1000 });
+  const errs = []; pg.on('pageerror', e => errs.push(e.message));
+  const foto = async n => { if (BILD) await pg.screenshot({ path: path.join(BILD, `${process.env.MOTOR ? 'motor-' : ''}${n}-${W}x${H}.png`) }); };
+  await pg.goto('file:///' + datei.split(String.fromCharCode(92)).join('/')); await pg.waitForTimeout(800);
+  await pg.click('#smNeu'); await pg.fill('#chName', 'T'); await pg.click('#chLos'); await pg.waitForTimeout(300); await pg.click('#dlgKnoepfe button');
+  await pg.click('[data-immo="pension"]'); await pg.fill('#kaufName', 'H'); await pg.click('#dlgKnoepfe button:first-child'); await pg.waitForTimeout(500);
+  await pg.evaluate(() => { document.getElementById('dlg').hidden = true; speicherSperre = true; spiel.stufenAn = false; spiel.tippsAus = true; spiel.post = [];
+    brief('Hofverwaltung', 'Futter wird knapp', 'In der Futterkammer ist nur noch wenig Heu.');
+    brief('Hofverwaltung', 'Tag 3 geschafft', 'Alles ruhig im Stall.');
+    brief('Frau Schneider', 'Sattel gesucht', 'Hallo, haben Sie noch einen Sattel für meine Stute?');
+    brief('Finanzamt Pferdehausen', 'Steuerbescheid', 'Ihr Bescheid liegt bei.');
+    brief('Tierarztpraxis', 'Befund Lotte', 'Der Befund liegt vor.');
+    brief('Hufschmied', 'Termin morgen', 'Wir kommen morgen um 9 Uhr.'); });
+  const art = await pg.evaluate(() => spiel.post.map(b => b.von + ':' + postArt(b)));
+  ok('Einteilung: Hofverwaltung/Privatleute/Hufschmied = Nachricht, Amt/Befund = Brief', art.filter(x => /Hofverwaltung|Schneider|Hufschmied/.test(x)).every(x => /nachricht/.test(x)) && art.filter(x => /Finanzamt|Tierarztpraxis/.test(x)).every(x => /brief/.test(x)), art.join(' | '));
+  await pg.evaluate(() => { postOrdner = 'eingang'; chatVon = null; offenerBrief = null; zeigeHof('post'); }); await pg.waitForTimeout(300);
+  ok('Postfach hat Ordner „Briefe“ und „Nachrichten“', await pg.evaluate(() => { const t = document.getElementById('nebenSchirm').innerText; return /Briefe/.test(t) && /Nachrichten/.test(t); }));
+  ok('Ordner Briefe zeigt nur die 2 echten Briefe', await pg.evaluate(() => { const L = [...document.querySelectorAll('[data-brief]')].map(e => e.innerText); return L.length === 2 && L.some(t => /Steuerbescheid/.test(t)) && L.some(t => /Befund/.test(t)) && !L.some(t => /Futter wird knapp/.test(t)); }));
+  await foto('post-briefe');
+  await pg.click('[data-ordner="nachr"]'); await pg.waitForTimeout(300);
+  ok('Ordner Nachrichten zeigt Unterhaltungen je Absender (3)', await pg.evaluate(() => { const L = [...document.querySelectorAll('[data-chat]')].map(e => e.dataset.chat); return L.length === 3 && L.includes('Hofverwaltung') && L.includes('Frau Schneider') && L.includes('Hufschmied'); }));
+  ok('Unterhaltung Hofverwaltung zeigt „2 neu“', await pg.evaluate(() => /2 neu/.test(document.querySelector('[data-chat="Hofverwaltung"]').innerText)));
+  await foto('post-nachrichten');
+  await pg.click('[data-chat="Hofverwaltung"]'); await pg.waitForTimeout(300);
+  ok('Chat zeigt beide Nachrichten als Sprechblasen, ältere zuerst', await pg.evaluate(() => { const B = [...document.querySelectorAll('.chat-blase')].map(e => e.innerText); return B.length === 2 && /Futter wird knapp/.test(B[0]) && /Tag 3 geschafft/.test(B[1]); }));
+  ok('Beim Öffnen sind die Nachrichten gelesen', await pg.evaluate(() => spiel.post.filter(b => b.von === 'Hofverwaltung').every(b => b.gelesen)));
+  await foto('post-chat');
+  await pg.click('#chatZurueck'); await pg.waitForTimeout(200);
+  ok('Zurück zur Unterhaltungsliste', await pg.evaluate(() => document.querySelectorAll('[data-chat]').length === 3));
+  // Umschlag oben rechts: Briefe im Popup, bei nur Nachrichten das Postfach bei „Nachrichten“
+  await pg.evaluate(() => { document.getElementById('dlg').hidden = true; zeigeSchirm(null); spiel.post.forEach(b => b.gelesen = false); postIconSetzen(); });
+  ok('Umschlag-Hinweis nennt Briefe und Nachrichten', await pg.evaluate(() => /2 neue Briefe/.test(document.getElementById('postIcon').title) && /4 neue Nachrichten/.test(document.getElementById('postIcon').title), await pg.evaluate(() => document.getElementById('postIcon').title)));
+  await pg.evaluate(() => document.getElementById('postIcon').click()); await pg.waitForTimeout(300);
+  ok('Umschlag öffnet zuerst die neuen Briefe (Popup)', await pg.evaluate(() => /Neuer Brief 1 von 2/.test(document.getElementById('dlgInhalt').innerText)));
+  await pg.evaluate(() => { spiel.post.filter(b => postArt(b) === 'brief').forEach(b => b.gelesen = true); document.getElementById('dlg').hidden = true; postIconSetzen(); });
+  await pg.evaluate(() => document.getElementById('postIcon').click()); await pg.waitForTimeout(400);
+  ok('Nur Nachrichten ungelesen: Umschlag öffnet das Postfach bei „Nachrichten“', await pg.evaluate(() => postOrdner === 'nachr' && document.querySelectorAll('[data-chat]').length === 3));
+  ok('keine Seitenfehler', errs.length === 0, errs.join(';'));
+  R.forEach(l => console.log(l)); await b.close(); process.exit(R.some(l => l[0] === '✗') ? 1 : 0); })();

@@ -19,8 +19,8 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   const h1 = await pg.evaluate(() => { const fehlt = RASSEN.map(r => r.id).filter(r => !gestuetVon(r)); const H = gHerde('celle'), M = gHerde('ebbs'), V = gVerkauf('ebbs'); const namen = M.hengste.map(h => h.name);
     return { fehlt, celle: H.hengste.length, celleSt: H.stuten.length, taxe: H.hengste.every(h => h.gTaxe >= 650 && h.gTaxe <= 1150), meura: M.hengste.length, meuraSt: M.stuten.length,
       vater: V.length && V.every(h => h.ahnen && h.ahnen.vater && M.hengste.concat([]).some(x => x.name === h.ahnen.vater.name) || gKettenCache('ebbs', datum().j).aktiv(datum().j - 3, true).length), vk: V.length, rein: V.every(h => h.rasse === 'haflinger') }; });
-  const OHNE_GESTUET = ['partbred', 'scheckaraber'];   /* bekannte Ausnahme (OFFENE-FRAGEN.md Frage 182): noch kein bekanntes Gestüt gefunden */
-  ok('jede Rasse hat ein echtes Gestüt (außer Partbred/Scheckaraber, Frage 182)', !h1.fehlt.filter(r => !OHNE_GESTUET.includes(r)).length, h1.fehlt.join(','));
+  ok('jede Rasse hat ein echtes Gestüt (Partbred/Scheckaraber: Gestüt Rhön, seit Frage 182)', !h1.fehlt.length, h1.fehlt.join(','));
+  ok('Partbred und Scheckaraber haben Gestüt Rhön, Scheckaraber auch Lindenhof', await pg.evaluate(() => gestuetVon('partbred').id === 'rhoen' && gestuetVon('scheckaraber').id === 'rhoen' && gWeitere().some(G => G.id === 'lindenhof') && gHerde('rhoen').hengste.length >= 2 && gHerde('lindenhof').hengste.length >= 2));
   ok('Celle: 8 Hengste, keine Stuten, Decktaxe 650–1.150 € (M4E)', h1.celle === 8 && h1.celleSt === 0 && h1.taxe, `${h1.celle}/${h1.celleSt}`);
   ok('Ebbs: 5 Hengste, 14 Stuten, Verkaufspferde reinrassig', h1.meura === 5 && h1.meuraSt === 14 && h1.vk >= 1 && h1.rein, `${h1.meura}/${h1.meuraSt}/${h1.vk}`);
   const h2 = await pg.evaluate(() => { const a = gHerde('ebbs').hengste.map(h => h.nr).join(); G_CACHE.clear(); G_OBJ.clear(); G_KCACHE.clear(); const b2 = gHerde('ebbs').hengste.map(h => h.nr).join();

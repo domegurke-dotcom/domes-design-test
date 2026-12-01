@@ -74,8 +74,8 @@ const R = [], ok = (n, v, d) => R.push((v ? '✓ ' : '✗ ') + n + (v || d == nu
   await pg.evaluate(() => __frei());
   // ---- Fehler 6: Tagesmengen-Schild nicht über den Pfeilen ----
   await pg.evaluate(() => { aktBox = 0; spiel.aktBox = 0; zeigeSchirm(null); zeigeStall(); zeigeTag(); }); await pg.waitForTimeout(400);
-  const ueber = await pg.evaluate(() => { const e = document.getElementById('mengeKrippe'); if (!e || e.style.display === 'none' || getComputedStyle(e).display === 'none') return false; const r = e.getBoundingClientRect(); return ['pfeilZurueck', 'pfeilWeiter'].some(id => { const q = document.getElementById(id); if (!q) return false; const s = q.getBoundingClientRect(); return r.left < s.right && r.right > s.left && r.top < s.bottom && r.bottom > s.top; }); });
-  ok('F6 Tagesmengen-Schild liegt nicht über einem Pfeil', !ueber); await foto('a6-box');
+  const ueber = await pg.evaluate(() => { const e = document.getElementById('mengeKrippe'); if (!e || e.style.display === 'none' || getComputedStyle(e).display === 'none') return false; const r = e.getBoundingClientRect(); if (r.width === 0) return false; return ['pfeilZurueck', 'pfeilWeiter'].some(id => { const q = document.getElementById(id); if (!q) return false; const s = q.getBoundingClientRect(); return r.left < s.right && r.right > s.left && r.top < s.bottom && r.bottom > s.top; }); });
+  ok('F6 Tagesmengen-Schild ist weg (Dome 1.12.2026), liegt also nicht über einem Pfeil', !ueber && await pg.evaluate(() => { const e = document.getElementById('mengeKrippe'); return !e || e.getBoundingClientRect().width === 0; })); await foto('a6-box');
   // ---- Fehler 7: Probeplatz im Hofplan ----
   const g7 = await pg.evaluate(() => { __frei(); const n = gebaeude().length; bauStarten("roundpen", 1); const g = gebaeude()[gebaeude().length - 1]; if (gebaeude().length === n || !g) return null; bauLetzt = g; planNachBau(); return g.gid; });
   ok('F7 neues Gebäude angelegt', !!g7);

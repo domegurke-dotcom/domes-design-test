@@ -22,6 +22,6 @@ const { chromium } = require('playwright'); const path = require('path');
     ok('Weidenliste enthält den Mäh-Hinweis', /🚜/.test(weidenHTML()));
     // Futterwarnung
     const F = futterkammer(); const V = futterVerbrauchTag(); F.lager.heu = Math.max(0, V.raufutter * 3.5); F.warn = {}; const br0 = (spiel.post || []).length; futterVorratPruefen();
-    ok('Warnung schon bei 3 Tagen Vorrat (Schwelle 4)', FUTTER_WARN_TAGE === 4 && F.warn.raufutter === 'bald' || V.raufutter === 0, JSON.stringify(F.warn) + ' / ' + V.raufutter);
+    ok('Warnung schon bei 3 Tagen Vorrat (Schwelle 4)', futterWarnTage() === 4 && F.warn.raufutter === 'bald' || V.raufutter === 0, JSON.stringify(F.warn) + ' / ' + V.raufutter);
     return out; });
   R.forEach(l => console.log(l)); console.log(errs.length ? '✗ Seitenfehler: ' + errs.join(';') : '✓ keine Seitenfehler'); await b.close(); process.exit(R.some(l => l[0] === '✗') || errs.length ? 1 : 0); })();

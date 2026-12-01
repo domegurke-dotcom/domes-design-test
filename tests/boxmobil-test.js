@@ -46,7 +46,7 @@ const [W, H] = (process.argv[2] || '390x844').split('x').map(Number), ORD = proc
   await klick('#info .info-zu'); z = await zust(); ok('✕ schließt das Fenster', !z.f && !z.offen, z);
   // Klemmbrett (hochkant in der Hauptansicht)
   if (HOCH) { await klick('#bxUnten .kb-zeile[data-kb="heu"]'); ok('Klemmbrett „Heu“: Heuhaufen leuchtet auf', await pg.evaluate(() => document.querySelectorAll('.bxpuls').length === 1));
-    await klick('#bxUnten .kb-zeile[data-kb="putz"]'); z = await zust(); ok('Klemmbrett „Putzen“: Putzkiste mit Werkzeugen im Kreis', z.putz && ['buerste', 'kamm', 'huf', 'streicheln', 'zu'].every(t => z.tools.includes(t)), z);
+    await klick('#bxUnten .kb-zeile[data-kb="putz"]'); z = await zust(); ok('Klemmbrett „Putzen“: Putzkiste mit Werkzeugen im Kreis', z.putz && ['striegel', 'kard', 'kamm', 'huf', 'streicheln', 'zu'].every(t => z.tools.includes(t)), z);
     await klick('#boxUI [data-bxtool="zu"]'); }
   // Ausrüstung → Kreis → Putzkiste
   await klick(`${HOCH ? '#bxUnten' : '#boxUI'} [data-bx="ausruestung"]`); z = await zust();
@@ -54,9 +54,10 @@ const [W, H] = (process.argv[2] || '390x844').split('x').map(Number), ORD = proc
   ok('Kreis-Knöpfe überdecken sich nicht und bleiben im Bild', !(await ueberlapp('#boxUI .bxtool, #boxUI .bxs')) && await imBild('#boxUI .bxtool'), await ueberlapp('#boxUI .bxtool, #boxUI .bxs'));
   await bild('kreis');
   await klick('#boxUI [data-bxring="putzkiste"]'); z = await zust();
-  ok('Putzkiste: Werkzeuge im Kreis, kein Fenster', z.putz && !z.offen && ['buerste', 'kamm', 'huf', 'streicheln', 'zu'].every(t => z.tools.includes(t)), z);
+  ok('Putzkiste: Werkzeuge im Kreis, kein Fenster', z.putz && !z.offen && ['striegel', 'kard', 'kamm', 'huf', 'streicheln', 'zu'].every(t => z.tools.includes(t)), z);
+  await bild('putzkreis');
   ok('Werkzeuge überdecken sich nicht und bleiben im Bild', !(await ueberlapp('#boxUI .bxtool')) && await imBild('#boxUI .bxtool'), await ueberlapp('#boxUI .bxtool'));
-  await klick('#boxUI [data-bxtool="buerste"]');
+  await klick('#boxUI [data-bxtool="striegel"]');
   ok('Bürste: Wischen läuft, kein Hinweisfeld mehr', await pg.evaluate(() => wisch && wisch.tool === 'buerste' && !document.querySelector('.bxhinweis')));
   await bild('putzen');
   // Wischen mit dem Finger über das Pferd
@@ -103,7 +104,8 @@ const [W, H] = (process.argv[2] || '390x844').split('x').map(Number), ORD = proc
   await pg.evaluate(() => { B().pferd.klinik = { tag: spiel.tag, bis: spiel.tag + 3 }; zeigeStall(); zeigeTag(); }); await pg.waitForTimeout(400);
   ok('Pferd in der Klinik: Inhalt unter dem Bild sichtbar (kein leerer Bildschirm)', await pg.evaluate(() => !document.body.classList.contains('boxfenster') && !!document.getElementById('info').offsetParent && document.getElementById('info').textContent.length > 20));
   await pg.evaluate(() => { delete B().pferd.klinik; spiel.boxen[0].pferd = null; zeigeStall(); zeigeTag(); }); await pg.waitForTimeout(400);
-  ok('Leere Box: Inhalt unter dem Bild sichtbar', await pg.evaluate(() => !!document.getElementById('info').offsetParent));
+  const lb = await pg.evaluate(() => { const i = document.getElementById('info'), cs = getComputedStyle(i); return { ok: !!i.offsetParent, cls: document.body.className, disp: cs.display, vis: cs.visibility, hid: i.hidden, par: !!(i.closest('[hidden]')), txt: i.textContent.length }; }); const leerOk = HOCH ? lb.ok : (/bxleer/.test(lb.cls) && await pg.evaluate(() => !!document.querySelector('.bxleertext')));   /* seit v962 (Dome 8.11.): quer/PC steht der Text im Bild, der Infokasten entfällt */
+  ok('Leere Box: ' + (HOCH ? 'Inhalt unter dem Bild sichtbar' : 'Text im Bild (Infokasten entfällt)'), leerOk, lb);
   ok('keine Skriptfehler', !errs.length, errs);
   console.log(`Boxansicht mobil ${W}x${H}`); out.forEach(x => console.log(x)); const f = out.filter(x => x.startsWith('✗')).length; console.log(f ? `${f} ✗` : `alle ${out.length} ✓`);
   await b.close(); process.exit(f ? 1 : 0); })();

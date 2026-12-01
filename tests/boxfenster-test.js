@@ -67,12 +67,12 @@ const [W, H] = (process.argv[2] || '1366x768').split('x').map(Number), ORD = pro
   await pg.click('#boxUI [data-bx="ausruestung"]'); await pg.waitForTimeout(300);
   z = await pg.evaluate(() => [...document.querySelectorAll('#boxUI [data-bxring]')].map(x => x.dataset.bxring)); ok('Ausrüstung-Kreis: Zaumzeug, Putzkiste, Hufschuhe', z.join() === 'zaum,putzkiste,hufschuhe', z);
   await pg.click('#boxUI [data-bxring="putzkiste"]'); await pg.waitForTimeout(400); z = await zust();
-  ok('Putzen: kein Fenster, Werkzeuge im Kreis (Bürste, Kamm, Hufkratzer, Streicheln) und ✕', !z.offen && z.putz && z.pm && ['buerste', 'kamm', 'huf', 'streicheln', 'zu'].every(t => z.tools.includes(t)), z);
+  ok('Putzen: kein Fenster, Werkzeuge im Kreis (Striegel, Kardätsche, Kamm, Hufkratzer, Streicheln) und ✕', !z.offen && z.putz && z.pm && ['striegel', 'kard', 'kamm', 'huf', 'streicheln', 'zu'].every(t => z.tools.includes(t)), z);
   const ueber = await pg.evaluate(() => { const E = [...document.querySelectorAll('#boxUI .bxtool, #boxUI .bxs')], P = [];   // runde Knöpfe: Abstand der Mittelpunkte
     E.forEach((a, i) => E.forEach((c, j) => { if (j <= i) return; const A = a.getBoundingClientRect(), C = c.getBoundingClientRect(), d = Math.hypot(A.x + A.width / 2 - C.x - C.width / 2, A.y + A.height / 2 - C.y - C.height / 2);
       if (d < (A.width + C.width) / 2 - 2) P.push((a.dataset.bxtool || a.dataset.bx) + '/' + (c.dataset.bxtool || c.dataset.bx)); })); return P.join(); });
   ok('Werkzeuge und Symbole überdecken sich nicht', !ueber, ueber);
-  await pg.click('#boxUI [data-bxtool="buerste"]'); await pg.waitForTimeout(300); z = await zust(); ok('Bürste antippen startet das Wischen', z.wisch === 'buerste', z);
+  await pg.click('#boxUI [data-bxtool="striegel"]'); await pg.waitForTimeout(300); z = await zust(); ok('Bürste antippen startet das Wischen', z.wisch === 'buerste', z);
   if (ORD) await pg.screenshot({ path: `${ORD}/boxfenster-putzen-${W}x${H}.png` });
   await pg.keyboard.press('Escape'); await pg.waitForTimeout(300); z = await zust(); ok('Escape schließt die Putzkiste', !z.putz && !z.pm && !z.tools.length, z);
   // Zaumzeug → Ausrüstungs-Fenster; dort führt die Putzkiste ebenfalls zum Kreis
@@ -80,7 +80,7 @@ const [W, H] = (process.argv[2] || '1366x768').split('x').map(Number), ORD = pro
   ok('Zaumzeug öffnet das Ausrüstungs-Fenster', z.f === 'ausruestung' && z.offen && await pg.evaluate(() => zaumModus), z);
   await pg.evaluate(() => { zaumModus = false; zeigeAkte(); }); await pg.waitForTimeout(300);
   await pg.click('#info #putzKachel'); await pg.waitForTimeout(400); z = await zust();
-  ok('Putzkiste im Ausrüstungs-Fenster: Fenster zu, Werkzeuge im Kreis', !z.offen && z.putz && z.tools.includes('buerste'), z);
+  ok('Putzkiste im Ausrüstungs-Fenster: Fenster zu, Werkzeuge im Kreis', !z.offen && z.putz && z.tools.includes('striegel'), z);
   await pg.keyboard.press('Escape'); await pg.waitForTimeout(200);
   ok('keine Seitenfehler (PC)', !pg.errs.length, pg.errs); await pg.close();
   // Handy hochkant: Fenster-Modus jetzt auch mobil (Dome 25.10.) – Einzelheiten in tests/boxmobil-test.js

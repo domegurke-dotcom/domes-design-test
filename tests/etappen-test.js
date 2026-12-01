@@ -28,7 +28,7 @@ const B = require('./bilder');   // Bilder-Schalter: BILDER=aus|fehler|alle, sie
       // ---------- H1 ----------
       const k = kredite()[0];
       ok('H1 Hof gekauft (Alter Pensionsstall)', spiel.hof && spiel.hof.name === 'Testhof', spiel.hof && spiel.hof.art);
-      ok('H1 Startkapital 25.000 − 20.000 Eigenanteil = 5.000 €', Math.round(spiel.geld) === 5000, Math.round(spiel.geld) + ' €');
+      ok('H1 Startkapital 25.000 − 20.000 Eigenanteil = 5.000 € + Erbe 50.000 € (seit v1065)', Math.round(spiel.geld) === 55000, Math.round(spiel.geld) + ' €');
       ok('H1 Kredit 10.000 € über 10 Jahre (40 Raten)', k && k.summe === 10000 && KREDIT.jz === 40, k && `${k.summe} € / ${KREDIT.jz} Raten`);
       ansehen('H1 hvw – Finanzen – Bank', () => { $('info') && bankHTML(); });
 
@@ -266,7 +266,7 @@ const B = require('./bilder');   // Bilder-Schalter: BILDER=aus|fehler|alle, sie
         const frei = spiel.boxen.filter(b => !b.pferd).slice(0, 3), [hg, s1, s2] = frei.map((b, i) => { const q = neuesPferd({ rasse: 'hannoveraner', geschlecht: i ? 'Stute' : 'Hengst', alter: 8, name: 'Zuchttest' + i }); b.pferd = q; q.pflege = erzeugePflege(q); q.pflege.gesundheit = 100; q.befunde = []; return q; });
         spiel.boxen[spiel.boxen.length - 1].abfohl = true; H.art = 'zucht'; spiel.stallarten = ['zucht']; gebaeude().push({ gid: 'gAufTest', typ: 'aufzucht', stufe: 1, zustand: 100 }); delete H.artCache;
         hg.deckFremd = { an: true }; const R = Math.random, g0 = spiel.geld, s0 = datum().s; Math.random = () => 0.01; deckhengstTag(); Math.random = R;
-        if (s0 <= 1) { ok('H7d Fremde Stute gedeckt, Decktaxe gebucht', hg.deckFremd.n === 1 && Math.round(spiel.geld - g0) === decktaxe(hg), `${hg.deckFremd.n || 0} × ${decktaxe(hg)} €`);
+        if (s0 <= 1) { ok('H7d Fremde Stute fragt an (seit v1069: erst Anfrage per Brief, Decktaxe-Anzahlung und Rest bei Trächtigkeit – das prüft m4efg-test)', (spiel.deckAnfragen || []).some(x => x.pid === hg.id && x.status === 'offen'), `${(spiel.deckAnfragen || []).filter(x => x.pid === hg.id).length} Anfrage(n)`);
           const f = (spiel.fremdFohlen || []).find(x => x.hid === hg.id); if (f) { f.geburt = jzJetzt(); fremdFohlenJahreszeit(); }
           ok('H7d Fohlen der fremden Stute zählt als Nachkomme', !f || hg.nachkommen === 1, String(hg.nachkommen || 0)); }
         else ok('H7d außerhalb der Decksaison keine fremden Stuten', !hg.deckFremd.n);

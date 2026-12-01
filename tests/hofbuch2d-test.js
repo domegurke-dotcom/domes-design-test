@@ -16,7 +16,7 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   await pg.click('#handy [data-happ="s_hof"]'); await pg.waitForTimeout(400);
   const kn = pg.locator('#handy [data-happ="hofbuch"]').first(); ok('Hofbuch in der Hof-Sammel-App', (await kn.count()) > 0);
   await kn.click(); await pg.waitForTimeout(2500);
-  const f = pg.frames().find(x => x !== pg.mainFrame() && x.parentFrame() === pg.mainFrame());
+  const fe = await pg.$('#hofbuchF'); const f = fe ? await fe.contentFrame() : null;
   ok('Buch (iframe) ist offen', !!f && await pg.evaluate(() => !!document.getElementById('hofbuchV')));
   if (!f) { console.log(out.join('\n')); await b.close(); process.exit(1); }
   const t = await f.evaluate(() => document.getElementById('links').innerText + ' | ' + document.getElementById('rechts').innerText);

@@ -33,6 +33,21 @@ const SPIELER = {
        maxBoxen: 20, paddockAnteil: 0.3, reparaturUnter: 75, spaeter: ["waschplatz", "solarium", "aqua"], zweiterReitplatz: true, neubau: ['reitplatz', 'roundpen', 'sandpaddock'], umbau: [['stall', 2], ['stall', 3], ['reitplatz', 2]] },
 };
 
+/* Bilder am Jahresende (nur mit BILDER_ORDNER; nie im Projektordner): ganze Seiten in PC und Handy hochkant */
+async function jahresBilder(pg, nr, j) {
+  const fs = require("fs"), dir = path.resolve(process.env.BILDER_ORDNER); fs.mkdirSync(dir, { recursive: true });
+  const SEITEN = [["hofkarte", "zeigeHaupt()"], ["hof-uebersicht", "hofBereich=\"uebersicht\"; zeigeHof(\"hof\")"], ["finanzen", "zeigeHof(\"finanzen\")"], ["pferde", "zeigeHof(\"pferde\")"], ["whiteboard-boxen", "stallAlt = false; wbSicht = \"boxen\"; wbWahl = null; zeigeBoxen()"], ["mitarbeiter", "zeigeHof(\"mitarbeiter\")"], ["postfach", "postOrdner=\"eingang\"; chatVon=null; offenerBrief=null; zeigeHof(\"post\")"]];
+  for (const [w, h, name] of [[1366, 768, "PC"], [360, 740, "hochkant"]]) {
+    for (const [id, code] of SEITEN) {
+      try { await pg.setViewportSize({ width: w, height: h }); await pg.evaluate(() => { try { document.getElementById("dlg").hidden = true; zeigeSchirm(null); } catch (e) { } }); await pg.evaluate(code); await pg.waitForTimeout(500);
+        const hoehe = await pg.evaluate(() => { let m = 0; document.querySelectorAll(".schirm.offen, .schirm.offen *").forEach(e => { if (e.scrollHeight > m && e.scrollHeight > e.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(e).overflowY)) m = Math.max(m, e.scrollHeight); }); return Math.max(m, document.documentElement.scrollHeight); });
+        await pg.setViewportSize({ width: w, height: Math.max(h, Math.min(hoehe + 300, 3600)) }); await pg.waitForTimeout(400);
+        await pg.screenshot({ path: path.join(dir, "spieler" + nr + "-jahr" + j + "-" + name + "-" + id + ".png") }); } catch (e) { console.log("   (Bild " + name + " " + id + " nicht möglich: " + String(e.message).slice(0, 60) + ")"); }
+    }
+  }
+  try { await pg.setViewportSize({ width: 1366, height: 768 }); await pg.evaluate(() => { try { zeigeSchirm(null); } catch (e) { } }); } catch (e) { }
+}
+
 async function spiele(nr, jahre) {
   const S = SPIELER[nr]; S.diag = process.env.DIAG === "1";   // DIAG=1: ausführliches Protokoll
   const browser = await chromium.launch();
@@ -285,7 +300,7 @@ async function spiele(nr, jahre) {
         if (kannZahlen(k + 2 * Sx.bauReserve)) { if (bauStarten(typ, 1) && planAutoSetzen() >= 0) { spiel.letzterBau = jzJetzt(); merk(`${BAUTEN[typ].n.replace(/­/g, '')} gebaut (${fmt(k)}, Zusatz)`); } zu(); } };
       const roundpen2 = () => { if (!Sx.zweiterReitplatz || imBau().length || datum().s === 3 || einstellerListe().filter(e => !e.art).length < 6) return; const G = gebaeude(); if (!G.some(g => g.typ === "roundpen") || G.filter(g => g.typ === "roundpen").length >= 2 || G.filter(g => g.typ === "reitplatz").length < 2) return; const k = bauPreis("roundpen", 1, {}); if (kannZahlen(k + Sx.bauReserve)) { if (bauStarten("roundpen", 1) && planAutoSetzen() >= 0) merk("2. Roundpen gebaut (" + fmt(k) + ", Reitplatz war belegt)"); zu(); } };
       const reitplatz2 = () => { if (!Sx.zweiterReitplatz || imBau().length || datum().s === 3 || einstellerListe().filter(e => !e.art).length < 6) return; const G = gebaeude(); if (G.filter(g => g.typ === "reitplatz").length >= 2) return; const k = bauPreis("reitplatz", 1, {}); if (kannZahlen(k + Sx.bauReserve)) { if (bauStarten("reitplatz", 1) && planAutoSetzen() >= 0) merk("2. Reitplatz gebaut (" + fmt(k) + ", Reitplatz war belegt)"); zu(); } };
-      const briefLog = () => { const L = spiel.post || []; T.postIds = T.postIds || {}; L.forEach(b => { if (T.postIds[b.id]) return; T.postIds[b.id] = 1; if (["Veterinäramt", "Tierschutzverein", "Bank", "Turnierbüro"].includes(b.von) || /Strafe|Mahn|Kündig|Pfänd|Warnung|Verbot|Auflage/.test(b.betreff)) merk("Brief von " + b.von + ": " + b.betreff + " – " + String(b.text).replace(/<[^>]*>/g, " ").replace(/s+/g, " ").slice(0, 600)); }); };
+      const briefLog = () => { const L = spiel.post || []; T.postIds = T.postIds || {}; L.forEach(b => { if (T.postIds[b.id]) return; T.postIds[b.id] = 1; if (["Veterinäramt", "Tierschutzverein", "Bank", "Turnierbüro"].includes(b.von) || /Strafe|Mahn|Kündig|Pfänd|Warnung|Verbot|Auflage/.test(b.betreff)) merk("Brief von " + b.von + ": " + b.betreff + " – " + String(b.text).replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").slice(0, 600)); }); };
       const buchTrack = () => { T.namen = T.namen || {}; T.buch = T.buch || {}; [...eigene(), ...(spiel.extern || []).filter(e => e.pferd && (e.ort === "aufzucht" || e.ort === "ausbildung")).map(e => e.pferd)].forEach(p => { if (T.namen[p.name]) return; T.namen[p.name] = 1; T.buch[p.name] = (T.buch[p.name] || []).concat((T.ring || []).filter(r => r.t.includes(p.name) && r.b < 0).map(r => ({ t: r.t, b: r.b, tag: r.tag }))); }); };
       const kost = (p, t, b) => { T.namen = T.namen || {}; T.buch = T.buch || {}; T.namen[p.name] = 1; (T.buch[p.name] = T.buch[p.name] || []).push({ t, b, tag: spiel.tag }); };
       // ---------- Diagnose: warum kündigen Einsteller? (Dome 6.11.) – Zufriedenheit und Gründe ins Protokoll ----------
@@ -389,6 +404,7 @@ async function spiele(nr, jahre) {
     }, [S, j]);
     console.log(`Jahr ${r.jahr}: Kredite ${r.kredite} · zentral ${r.zentral} · Fohlen/Jungpferde verkauft ${r.fohlenVerkauft} (${r.fohlenErloes}) · Ziel: ${r.ziel}${r.pleite ? " · PLEITE" : ""}`);
     r.hoefe.forEach(h => console.log("   " + h));
+    if (process.env.BILDER_ORDNER) await jahresBilder(pg, nr, j);   /* 2.12.2026 (Dome: Test mit Bildern für 3 Jahre): am Jahresende Aufnahmen der Hauptseiten, PC und Handy hochkant */
     if (r.pleite) break;
   }
   const fin = await pg.evaluate(() => { const F = spiel.finanzen || {}, j = Object.keys(F).sort().slice(-2, -1)[0] || Object.keys(F).sort().pop(), J = F[j] || {};

@@ -16,7 +16,7 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   const wege = await pg.evaluate(() => [...document.querySelectorAll('[data-bx]')].map(e => e.dataset.bx).join(','));
   await pg.click('[data-bx="ausruestung"]').catch(e => console.log('kein Ausrüstung-Symbol')); await pg.waitForTimeout(300);
   await pg.click('#boxUI [data-bxring="putzkiste"]').catch(e => console.log('kein putzkiste')); await pg.waitForTimeout(300);
-  for (const [tool, feld] of [['buerste', 'fell'], ['kamm', 'maehne']]) {
+  for (const [tool, feld] of [['striegel', 'fell'], ['kamm', 'maehne']]) {
     await pg.evaluate(() => { const p = spiel.boxen[0].pferd; p.dreck = { fell: 80, maehne: 80, seit: null }; });
     const ok = await pg.evaluate(t => { const e = document.querySelector('[data-bxtool="' + t + '"]') || document.querySelector('[data-putz="' + t + '"]'); if (!e) return false; e.click(); return true; }, tool);
     await pg.waitForTimeout(400);

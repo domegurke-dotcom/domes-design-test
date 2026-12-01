@@ -1,4 +1,4 @@
-// 30.11.2026 (Aufnahme 6, Dome): Putzkiste im 2D mit 8 Werkzeugen wie in der App (gleiche Funktion/Wirkung) + Herzchen. MOTOR=1 prüft den Motor.
+// 30.11.2026 (Aufnahme 6, Dome): Putzkiste im 2D mit 7 Werkzeugen wie in der App (gleiche Funktion/Wirkung) + Herzchen. MOTOR=1 prüft den Motor.
 const { chromium } = require('playwright'); const path = require('path');
 const [W, H] = (process.argv[2] || '390x844').split('x').map(Number), BILD = process.argv[3] || null;
 const datei = process.env.MOTOR ? path.resolve(__dirname, '..', '..', 'zuchtstall-app', 'motor', 'index.html') : path.resolve(__dirname, '..', 'index.html');
@@ -13,16 +13,17 @@ const R = [], ok = (n, v, d) => R.push((v ? '✓ ' : '✗ ') + n + (v || d == nu
     const p = neuesPferd({ rein: true, rasse: 'hannoveraner', geschlecht: 'Wallach', alter: 8, name: 'Ronja' }); p.pflege = erzeugePflege(p); p.dreck = { fell: 60, maehne: 40 }; spiel.boxen[0].pferd = p; aktBox = 0; spiel.aktBox = 0; zeigeSchirm(null); aktenModus = 'pflege'; aktenReiter = 'ausruestung'; putzModus = true; zeigeStall(); zeigeTag(); try { zeigeAkte(); } catch (e) { } });
   await pg.waitForTimeout(500);
   const ids = await pg.evaluate(() => [...document.querySelectorAll('#info [data-putz]')].map(e => e.dataset.putz));
-  ok('Putzkiste hat die Werkzeuge der App (ohne Schwamm) + Streicheln', ['striegel', 'kard', 'kopf', 'kamm', 'huf', 'spray', 'leckerli', 'streicheln'].every(x => ids.includes(x)), ids.join(','));
+  ok('Putzkiste hat die Werkzeuge der App (ohne Schwamm) + Streicheln', ['striegel', 'kard', 'kamm', 'huf', 'spray', 'leckerli', 'streicheln'].every(x => ids.includes(x)), ids.join(','));
   if (BILD) await pg.screenshot({ path: path.join(BILD, `putzkiste-${process.env.MOTOR ? 'motor-' : ''}${W}x${H}.png`) });
   // Striegel = Fell putzen (startet das Wischen wie die Bürste)
   await pg.evaluate(() => document.querySelector('#info [data-putz="striegel"]').click()); await pg.waitForTimeout(300);
   ok('Gummistriegel startet das Fell-Putzen', await pg.evaluate(() => !!wisch && wisch.tool === 'buerste'));
   await pg.evaluate(() => wischEnde(false)); await pg.waitForTimeout(200);
   await pg.evaluate(() => { putzModus = true; aktenReiter = 'ausruestung'; zeigeAkte(); }); await pg.waitForTimeout(300);
-  // Weiche Bürste = Kopf und Hals pflegen (wie Streicheln)
-  await pg.evaluate(() => document.querySelector('#info [data-putz="kopf"]').click()); await pg.waitForTimeout(300);
-  ok('Weiche Bürste startet das Pflegen von Kopf und Hals', await pg.evaluate(() => !!wisch && wisch.tool === 'streicheln'));
+  // Streicheln (die weiche Bürste gibt es nicht mehr)
+  await pg.evaluate(() => document.querySelector('#info [data-putz="streicheln"]').click()); await pg.waitForTimeout(300);
+  ok('Streicheln startet das Pflegen von Kopf und Hals, keine weiche Bürste mehr', await pg.evaluate(() => !!wisch && wisch.tool === 'streicheln'));
+  ok('Putzkiste hat 7 Werkzeuge, kein data-putz="kopf"', await pg.evaluate(() => PUTZ_WZ_F().length === 7 && !PUTZ_WZ_F().some(w => w[0] === 'kopf')));
   await pg.evaluate(() => wischEnde(true)); await pg.waitForTimeout(300);
   ok('Herzchen steigen nach dem Streicheln auf', await pg.evaluate(() => [...document.querySelectorAll('body > div')].some(d => d.textContent === '💛')));
   await pg.evaluate(() => { putzModus = true; aktenReiter = 'ausruestung'; zeigeAkte(); }); await pg.waitForTimeout(300);

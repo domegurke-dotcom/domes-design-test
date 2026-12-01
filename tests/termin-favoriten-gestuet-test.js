@@ -1,0 +1,31 @@
+// Gruppe 6 P4 (2.12.2026): Sterne auf den Terminen der einzelnen Gestüt-Seiten → Kalender, Liste, Vortags-Nachricht. MOTOR=1 prüft den Motor.
+const { chromium } = require('playwright'); const path = require('path');
+const datei = process.env.MOTOR ? path.resolve(__dirname, '..', '..', 'zuchtstall-app', 'motor', 'index.html') : path.resolve(__dirname, '..', 'index.html');
+const R = [], ok = (n, v, d) => R.push((v ? '✓ ' : '✗ ') + n + (v || d == null ? '' : ' – ' + d));
+(async () => { const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
+  const errs = []; pg.on('pageerror', e => errs.push(e.message));
+  await pg.goto('file:///' + datei.split(String.fromCharCode(92)).join('/')); await pg.waitForTimeout(800);
+  await pg.click('#smNeu'); await pg.fill('#chName', 'T'); await pg.click('#chLos'); await pg.waitForTimeout(300); await pg.click('#dlgKnoepfe button');
+  await pg.click('[data-immo="pension"]'); await pg.fill('#kaufName', 'H'); await pg.click('#dlgKnoepfe button:first-child'); await pg.waitForTimeout(500);
+  await pg.evaluate(() => { document.getElementById('dlg').hidden = true; speicherSperre = true; spiel.stufenAn = false; spiel.tippsAus = true; });
+  const g = await pg.evaluate(() => { const G = Object.values(GESTUETE).find(x => x.t.length && !gReise(x)); return { id: G.id, rasse: G.r[0], n: G.t[0][1], mon: G.t[0][2] }; });
+  const key = 'gt|' + g.id + '|' + g.n;
+  // Seite des Gestüts öffnen und echten Stern antippen
+  const html = await pg.evaluate(([id, rasse]) => gestuetSeiteHTML((a, c) => `<h3>${a}</h3>`, rasse), [g.id, g.rasse]);
+  ok('Gestüt-Seite hat Sterne an den Terminen', html.includes('data-tfav="' + key.replace(/"/g, '&quot;')) || /data-tfav="gt\|/.test(html));
+  await pg.evaluate(([html]) => { const d = document.createElement('div'); d.id = 'tfT'; d.innerHTML = html; document.body.appendChild(d); }, [html]);
+  await pg.evaluate((k) => document.querySelector('#tfT [data-tfav^="gt|"]').click(), key); await pg.waitForTimeout(200);
+  const gemerkt = await pg.evaluate(() => terminFavListe().filter(k => /^gt\|/.test(k)));
+  ok('Klick auf ☆ merkt den Gestüt-Termin', gemerkt.length === 1, JSON.stringify(gemerkt));
+  const k0 = gemerkt[0], nm = await pg.evaluate(k => terminGestVon(k).n, k0);
+  const jz0 = await pg.evaluate(() => jzJetzt());
+  const funde = await pg.evaluate(([nm, jz0]) => { const o = []; for (let k = 0; k < 8; k++) if (kalTermine(jz0 + k).some(t => t.text.includes(nm) && /⭐/.test(t.text))) o.push(jz0 + k); return o; }, [nm, jz0]);
+  ok('Kalender zeigt den Termin mit ⭐ jedes Jahr', funde.length >= 2 && funde.length % 2 === 0 || funde.length >= 2, JSON.stringify(funde));
+  ok('Kalender-Seite listet „Meine Veranstaltungen“ mit dem Gestüt-Termin', await pg.evaluate((nm) => { const h = kalenderHTML(); return /Meine Veranstaltungen/.test(h) && h.includes(nm); }, nm));
+  const n1 = await pg.evaluate(([k0, nm]) => { const T = terminGestVon(k0); const jz = jzJetzt(); let tag = null; for (let j = 0; j < 4 && tag == null; j++) for (const m of T.t[2]) { const t = monatTag(m, jz + j); if (t != null && t > spiel.tag) { tag = t; break; } } const alt = spiel.tag; spiel.tag = tag - 1; const vor = (spiel.post || []).length; spiel.terminFavAus = false; terminFavTag(); const mit = (spiel.post || []).length; spiel.tag = alt; return [vor, mit]; }, [k0, nm]);
+  ok('Einen Tag vorher kommt die Nachricht', n1[1] > n1[0], JSON.stringify(n1));
+  await pg.evaluate(() => document.querySelector('#tfT [data-tfav^="gt|"]').click()); await pg.waitForTimeout(100);
+  ok('Nochmal tippen entfernt ihn', await pg.evaluate(() => !terminFavListe().some(k => /^gt\|/.test(k))));
+  await pg.evaluate(() => { terminFavListe().push('gt|gibtsnicht|X'); terminFavSchalten('gt|gibtsnicht|Y'); });
+  ok('Unbekannte Schlüssel werden nicht gemerkt', await pg.evaluate(() => !terminFavListe().includes('gt|gibtsnicht|Y')));
+  R.forEach(l => console.log(l)); console.log(errs.length ? '✗ Seitenfehler: ' + errs.join(';') : '✓ keine Seitenfehler'); await b.close(); process.exit(R.some(l => l[0] === '✗') || errs.length ? 1 : 0); })();

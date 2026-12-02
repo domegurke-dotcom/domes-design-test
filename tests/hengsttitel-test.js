@@ -73,7 +73,7 @@ const { chromium } = require('playwright'); const path = require('path');
   ok('Araber: nur die VZAP-Titel Leistungs- und Elitehengst (R6)', r.araber === 2, r.araber);
   ok('Fenster zeigt Titel; Knöpfe zum Beantragen vorhanden', r.dlgHatTitel === true && r.knoepfe >= 1, r.knoepfe);
   ok('Wappen: gekörter Hengst ja (gold/silber), ungekörter nein, Stuten-Titel-Abzeichen', r.wapGold && r.wapSilber && r.wapNein && r.stAbz, JSON.stringify([r.wapGold, r.wapSilber, r.wapNein, r.stAbz]));
-  ok('Quarter/Paint/Appaloosa: echte Körung (koer) mit Noten und Leistungsprüfung', JSON.stringify(r.westH) === JSON.stringify([['koer', 7.5, 7], ['koer', 7, 7], ['koer', 7, 7.5]]), JSON.stringify(r.westH));
+  ok('Quarter/Paint/Appaloosa: echte Körung (koer) mit Noten und Leistungsprüfung', JSON.stringify(r.westH) === JSON.stringify([['koer', 7.5, 7], ['koer', 7.3, 7], ['koer', 7, 7.5]]), JSON.stringify(r.westH));
   ok('Quarter: Leistungszuchthengst (Prüfung 7,0), noch kein ROM/Elite', r.q0.includes('leistzucht') && !r.q0.includes('leistsport') && !r.q0.includes('elitew'), JSON.stringify(r.q0));
   ok('Quarter: mit ROM Leistungssporthengst', r.qRom.includes('leistsport'), JSON.stringify(r.qRom));
   ok('Quarter: 5 Nachkommen aus 3 Stuten = Elitehengst, dazu Premium- und Supremehengst', ['elitew', 'premium', 'supreme'].every(k => r.qElite.includes(k)), JSON.stringify(r.qElite));

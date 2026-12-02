@@ -26,8 +26,8 @@ const FARBEN_BASIS = {
   braunfalbe:    { name: "Braunfalbe",             body: "#c9a878", mane: "#1d1818", points: "#2a2220", stripe: "#2a2220", hoof: "#2c2a29" },
   rotfalbe:      { name: "Rotfalbe",               body: "#d8a882", mane: "#9a5a38", stripe: "#9e5c38", hoof: "#5a4538" },
   mausfalbe:     { name: "Mausfalbe",     body: "#8f887c", mane: "#1a1818", points: "#1f1d1c", stripe: "#1f1d1c", head: "#6d675f", hoof: "#2c2a29" },
-  weissfalbe:    { name: "Weißfalbe",   body: "#f0e4c8", mane: "#f3ead6", stripe: "#c4956a", hoof: "#8a7a66" },   // Dome 30.10.: Fuchs + Falbe + Cream (beim Fjordpferd Weißfalbe/ulsblakk)
-  gelbfalbe:     { name: "Gelbfalbe",    body: "#dcc08a", mane: "#241d1a", points: "#3a2e26", stripe: "#3a2e26", hoof: "#3c332b" },   // Dome 30.10.: Brauner + Falbe + Cream (beim Fjordpferd Gelbfalbe/gulblakk)
+  weissfalbe:    { name: "Weißfalbe",   body: "#efe3c6", mane: "#d9cfba", points: "#6e5f50", stripe: "#4a3d33", hoof: "#5a4c40" },   /* 2.12.2026 korrigiert: Braunfalbe + Falbe + Cream (englisch Dunskin; beim Fjordpferd Weißfalbe/ulsblakk) */
+  gelbfalbe:     { name: "Gelbfalbe",    body: "#e3ca90", mane: "#f1e6c8", stripe: "#c4956a", hoof: "#8a7a66" },   /* 2.12.2026 korrigiert: Rotfalbe + Falbe + Cream (englisch Dunalino; beim Fjordpferd Gelbfalbe/gulblakk) */
   smokygrulla:   { name: "Smoky Grulla",           body: "#b3a894", mane: "#2a2522", points: "#2f2a26", stripe: "#2f2a26", head: "#958b7c", hoof: "#2c2a29" },   // Dome 30.10.: Rappe + Falbe + Cream
   goldchampagne:   { name: "Gold Champagne",         body: "#d8b06c", mane: "#efe2c2", muzzle: "#c9a3a8", hoof: "#9a8672" },   // Dome 30.10.: Champagne-Gen (Ch) – Rot wird Gold, Schwarz wird Taupe
   amberchampagne:  { name: "Amber Champagne",        body: "#c8a469", mane: "#6f5a4a", points: "#76604f", muzzle: "#c9a3a8", hoof: "#7a6656" },
@@ -89,17 +89,17 @@ const RASSEN = [
     text: "Edles Wüstenpferd mit Hechtkopf, großen Augen, flacher Kruppe und hoch getragenem Schweif.",
     farben: ["schimmel", "fliegenschimmel", "fuchs", "dfuchs", "brauner", "rappe"],
     k: { len: .96, depth: .42, legT: .072, neck: .56, nAng: 54, crest: .03, head: .35, hAng: 52, profile: -1, hw: .92, jw: 1.2, muz: .8, ear: .09, mane: "lang", maneLen: .13, vol: .6, fore: .5, tail: .62, tvol: .7, tset: 1, feather: 0, croup: 0, hq: 1, eye: 1.3 } },
-  { id: "friese", name: "Friese", herkunft: "Niederlande", h: [158, 172],
+  { id: "friese", name: "Friese", herkunft: "Niederlande", h: [155, 170],
     text: "Barockes Rappenpferd mit hoch aufgesetztem Hals, üppiger Mähne und langem Kötenbehang.",
     farben: ["rappe"],
-    k: { nk: 1, len: 1.0, depth: .47, legT: .095, neck: .6, nAng: 64, crest: .08, head: .44, hAng: 62, profile: .1, hw: 1, jw: 1, muz: 1, ear: .11, mane: "lang", maneLen: .38, vol: 1.1, fore: 1, tail: .95, tvol: 1.2, tset: .1, feather: .75, croup: .5, hq: 1, eye: 1 } },
+    k: { nk: 1, len: 1.0, depth: .47, legT: .095, neck: .6, nAng: 64, crest: .08, head: .44, hAng: 62, profile: -.1, hw: 1, jw: 1, muz: 1, ear: .11, mane: "lang", maneLen: .38, vol: 1.1, fore: 1, tail: .95, tvol: 1.2, tset: .1, feather: .75, croup: .5, hq: 1, eye: 1 } },
   { id: "marwari", name: "Marwari", herkunft: "Indien (Rajasthan)", h: [145, 163],
     text: "Kriegspferd der Rajputen – berühmt für die nach innen gebogenen Ohren, deren Spitzen sich berühren.",
     farben: ["brauner", "fuchs", "dfuchs", "schimmel", "braunfalbe", "braunschecke"],
     k: { nk: 0.3, len: 1.0, depth: .41, legT: .075, neck: .56, nAng: 58, crest: .04, head: .42, hAng: 55, profile: .3, hw: .95, jw: 1, muz: .9, ear: .115, curl: true, mane: "lang", maneLen: .12, vol: .6, fore: .4, tail: .7, tvol: .8, tset: .5, feather: 0, croup: .3, hq: 1, eye: 1.1 } },
   { id: "fjord", name: "Fjordpferd (Norweger)", herkunft: "Norwegen", h: [135, 150],
-    text: "Kompaktes Falbpferd aus Norwegen. Fünf Farbschläge: Braunfalbe (norweg. brunblakk, rund 90 %), Rotfalbe (rødblakk), Mausfalbe (grå), Weißfalbe (ulsblakk) und Gelbfalbe (gulblakk, sehr selten). Typisch sind die Urzeichnung – Aalstrich vom Schweif über den Rücken bis in die Mähne, oft Zebrastreifen an den Beinen und dunkle Streifen am Widerrist bzw. an der Schulter – und die kurz und aufrecht geschnittene Stehmähne mit dunklem Mittelstreifen. Weiße Abzeichen sind im Zuchtstandard unerwünscht: höchstens ein kleiner Stern bei Stuten und Wallachen, bei Hengsten noch strenger",
-    farben: ["braunfalbe", "rotfalbe", "mausfalbe", "weissfalbe", "gelbfalbe"], farbAnteil: { braunfalbe: .72, rotfalbe: .12, mausfalbe: .07, weissfalbe: .06, gelbfalbe: .03 },
+    text: "Kompaktes Falbpferd aus Norwegen. Fünf Farbschläge: Braunfalbe (norweg. brunblakk, rund 90 %), Rotfalbe (rødblakk), Mausfalbe (grå), Weißfalbe (ulsblakk) und Gelbfalbe (gulblakk, sehr selten). Typisch sind die Urzeichnung – Aalstrich vom Schweif über den Rücken bis in die Mähne, oft Zebrastreifen an den Beinen und dunkle Streifen am Widerrist bzw. an der Schulter – und die kurz und aufrecht geschnittene Stehmähne mit dunklem Mittelstreifen. Weiße Abzeichen sind im Zuchtstandard unerwünscht: höchstens ein kleiner Stern bei Stuten und Wallachen, bei Hengsten gar keines",
+    farben: ["braunfalbe", "rotfalbe", "mausfalbe", "weissfalbe", "gelbfalbe"], farbAnteil: { braunfalbe: .885, rotfalbe: .05, mausfalbe: .04, weissfalbe: .02, gelbfalbe: .005 },
     k: { nk: 1, len: .98, depth: .52, legT: .1, neck: .45, nAng: 48, crest: .08, head: .44, hAng: 50, profile: 0, hw: 1.1, jw: 1.1, muz: 1, ear: .085, mane: "fjord", maneLen: 0, vol: 1, fore: .5, tail: .75, tvol: 1, tset: .2, feather: .15, croup: .5, hq: 1.05, eye: 1 } },
   { id: "haflinger", name: "Haflinger", herkunft: "Südtirol / Österreich", h: [138, 150],
     text: "Kräftiges Gebirgspferd, immer fuchsfarben mit heller Flachsmähne.",
@@ -177,7 +177,7 @@ const RASSEN = [
   // Deutsches Reitpony (Etappe H, 28.11.2026) – Spielkopf wie die Ponys/Warmblüter, bis Dome eigene Köpfe zeichnet
   { id: "reitpony", name: "Deutsches Reitpony", herkunft: "Deutschland", h: [138, 148],
     text: "Das „Miniatur-Warmblut“ unter den Ponys: seit den 1960er-Jahren in Deutschland aus Welsh-Ponys, Arabern, Anglo-Arabern und Vollblütern gezüchtet – ein elegantes, vielseitiges Turnierpony für Kinder und Jugendliche in Dressur, Springen und Vielseitigkeit, bis 148 cm Stockmaß. Alle Farben sind erlaubt, am häufigsten Braune, Rappen, Füchse und Schimmel.",
-    farben: ["brauner", "dunkelbrauner", "fuchs", "dfuchs", "rappe", "schimmel", "palomino", "buckskin", "braunfalbe", "gelbfalbe", "isabell", "rotschimmel", "bayroan"],
+    farben: ["brauner", "dunkelbrauner", "fuchs", "dfuchs", "rappe", "schimmel", "palomino", "buckskin", "braunfalbe", "weissfalbe", "isabell", "rotschimmel", "bayroan"],
     k: { nk: .6, len: 1.0, depth: .47, legT: .09, neck: .55, nAng: 55, crest: .05, head: .42, hAng: 55, profile: -.15, hw: 1, jw: 1.02, muz: .95, ear: .09, mane: "lang", maneLen: .12, vol: .85, fore: .45, tail: .7, tvol: .9, tset: .4, feather: .02, croup: .42, hq: 1.03, eye: 1.1 } },
   // Orlow-Traber (Etappe H, 28.11.2026) – Spielkopf wie die anderen Traber, bis Dome eigene Köpfe zeichnet
   { id: "orlow", name: "Orlow-Traber", herkunft: "Russland", h: [157, 170],
@@ -223,20 +223,20 @@ const RASSEN = [
   // Connemara-Pony und Welsh Pony (26.11.2026) – Spielkopf (gerader Kopf bzw. Hechtkopf), bis Dome eigene Köpfe zeichnet
   { id: "connemara", name: "Connemara-Pony", herkunft: "Irland (Connemara)", h: [128, 148],
     text: "Trittsicheres, ausdauerndes Reitpony von der irischen Westküste – kompakt, mit guter Gurtentiefe, harten Hufen und viel Springvermögen, gutmütig und intelligent. Meist Schimmel, dazu Braune, Falben und Rappen.",
-    farben: ["schimmel", "brauner", "dunkelbrauner", "rappe", "buckskin", "russbuckskin", "braunfalbe", "mausfalbe", "gelbfalbe", "palomino", "isabell", "smokygrulla", "bayroan", "blueroan", "fuchs"],
+    farben: ["schimmel", "brauner", "dunkelbrauner", "rappe", "buckskin", "russbuckskin", "braunfalbe", "mausfalbe", "weissfalbe", "palomino", "isabell", "smokygrulla", "bayroan", "blueroan", "fuchs"],
     k: { nk: .8, len: .99, depth: .5, legT: .1, neck: .5, nAng: 54, crest: .06, head: .42, hAng: 54, profile: 0, hw: 1.02, jw: 1.05, muz: 1, ear: .09, mane: "lang", maneLen: .16, vol: .95, fore: .6, tail: .8, tvol: 1, tset: .3, feather: .08, croup: .45, hq: 1.05, eye: 1.05 } },
   // Welsh-Sektionen (26.11.2026, Dome: A, B, C unterscheiden; Quelle Zuchtprogramm Welsh Ponys und Cobs, Rheinisches Pferdestammbuch 02/2025): A bis 122 cm (A×A=A), B bis 137 cm (A×B, B×B=B), C Cob-Typ bis 137 cm, D (Welsh Cob) über 137 cm
   { id: "welsha", name: "Welsh Mountain Pony (Sektion A)", herkunft: "Wales", h: [105, 122],
     text: "Das kleinste und älteste der Welsh-Ponys, bis 122 cm: zäh und edel, mit kleinem, leicht konkavem Kopf, großen Augen und hoch getragenem Schweif – ideal für kleine Kinder und im Fahrsport. Geschlossenes Zuchtbuch seit 1960 (A × A = A).",
-    farben: ["schimmel", "rappe", "brauner", "dunkelbrauner", "fuchs", "dfuchs", "palomino", "buckskin", "russbuckskin", "braunfalbe", "rotfalbe", "mausfalbe", "gelbfalbe", "windfarben", "isabell", "smokygrulla", "bayroan", "blueroan", "rotschimmel"],
+    farben: ["schimmel", "rappe", "brauner", "dunkelbrauner", "fuchs", "dfuchs", "palomino", "buckskin", "russbuckskin", "braunfalbe", "rotfalbe", "mausfalbe", "weissfalbe", "windfarben", "isabell", "smokygrulla", "bayroan", "blueroan", "rotschimmel"],
     k: { nk: .9, len: .95, depth: .5, legT: .1, neck: .48, nAng: 56, crest: .06, head: .39, hAng: 55, profile: -.4, hw: 1, jw: 1.1, muz: .85, ear: .08, mane: "lang", maneLen: .2, vol: 1, fore: .7, tail: .85, tvol: 1, tset: .55, feather: .05, croup: .35, hq: 1.04, eye: 1.2 } },
   { id: "welshpony", name: "Welsh Pony (Sektion B)", herkunft: "Wales", h: [120, 137],
     text: "Das vielseitige Reit- und Turnierpony der Welsh-Familie, bis 137 cm: aus dem Welsh Mountain Pony gezüchtet, mit leicht konkavem Kopf, großen Augen, hoch getragenem Schweif und raumgreifendem Trab – für Kinder und im Fahrsport (A × B = B, B × B = B).",
-    farben: ["schimmel", "rappe", "brauner", "dunkelbrauner", "fuchs", "dfuchs", "palomino", "buckskin", "russbuckskin", "braunfalbe", "rotfalbe", "mausfalbe", "gelbfalbe", "windfarben", "isabell", "smokygrulla", "bayroan", "blueroan", "rotschimmel"],
+    farben: ["schimmel", "rappe", "brauner", "dunkelbrauner", "fuchs", "dfuchs", "palomino", "buckskin", "russbuckskin", "braunfalbe", "rotfalbe", "mausfalbe", "weissfalbe", "windfarben", "isabell", "smokygrulla", "bayroan", "blueroan", "rotschimmel"],
     k: { nk: .9, len: .96, depth: .5, legT: .1, neck: .5, nAng: 56, crest: .07, head: .4, hAng: 55, profile: -.35, hw: 1, jw: 1.1, muz: .88, ear: .08, mane: "lang", maneLen: .2, vol: 1, fore: .7, tail: .85, tvol: 1, tset: .55, feather: .08, croup: .35, hq: 1.04, eye: 1.18 } },
   { id: "welshc", name: "Welsh Pony im Cob-Typ (Sektion C)", herkunft: "Wales", h: [125, 137],
     text: "Das Welsh Pony im Cob-Typ, bis 137 cm: kräftiger und knochenstärker als das Reitpony, mit Fesselbehang, hoher Aktion und ruhigem Wesen – für Erwachsene und Kinder und im Fahrsport (A × C, B × C, C × C und A × D = C).",
-    farben: ["brauner", "dunkelbrauner", "fuchs", "dfuchs", "rappe", "palomino", "buckskin", "schimmel", "braunfalbe", "mausfalbe", "gelbfalbe", "windfarben"],
+    farben: ["brauner", "dunkelbrauner", "fuchs", "dfuchs", "rappe", "palomino", "buckskin", "schimmel", "braunfalbe", "mausfalbe", "weissfalbe", "windfarben"],
     k: { nk: .85, len: .97, depth: .5, legT: .1, neck: .5, nAng: 57, crest: .08, head: .41, hAng: 55, profile: -.2, hw: 1.03, jw: 1.1, muz: .92, ear: .085, mane: "lang", maneLen: .2, vol: 1.05, fore: .75, tail: .8, tvol: 1.05, tset: .4, feather: .25, croup: .45, hq: 1.05, eye: 1.12 } },
   { id: "clydesdale", name: "Clydesdale", herkunft: "Schottland", h: [163, 183],
     text: "Schottischer Kaltblüter mit viel Weiß (Sabino), hohem Gang und langem, seidigem Fesselbehang – etwas leichter und höherbeiniger als das Shire.",
@@ -250,10 +250,10 @@ const RASSEN = [
     text: "Größter der englischen Bergponys: kräftig, mit starken Hufen, kräftigem Trab, viel Mähne und Fesselbehang – früher Packpony in den Bleiminen.",
     farben: ["rappe", "brauner", "dunkelbrauner", "schimmel", "blueroan", "bayroan"],
     k: { nk: 1, len: 1.01, depth: .53, legT: .115, neck: .49, nAng: 54, crest: .09, head: .45, hAng: 54, profile: .05, hw: 1.1, jw: 1.05, muz: 1, ear: .085, mane: "lang", maneLen: .3, vol: 1.3, fore: 1, tail: .9, tvol: 1.3, tset: .2, feather: .8, croup: .6, hq: 1.08, eye: 1 } },
-  { id: "angloaraber", name: "Anglo-Araber", herkunft: "Frankreich / Polen", h: [155, 165],
+  { id: "angloaraber", name: "Anglo-Araber", herkunft: "Frankreich / Polen", h: [155, 168],
     text: "Kreuzung aus Englischem Vollblut und Araber (mindestens 25 % Araber) – leistungsstark, ausdauernd und edel, für Vielseitigkeit, Springen und Rennen.",
     farben: ["fuchs", "dfuchs", "brauner", "dunkelbrauner", "schimmel", "rappe"],
-    k: { len: .99, depth: .42, legT: .076, neck: .58, nAng: 50, crest: .03, head: .39, hAng: 52, profile: -.4, hw: .92, jw: 1.1, muz: .86, ear: .095, mane: "kurz", maneLen: .06, vol: .6, fore: .35, tail: .62, tvol: .65, tset: .6, feather: 0, croup: .2, hq: 1, eye: 1.15 } },
+    k: { len: .99, depth: .42, legT: .076, neck: .58, nAng: 50, crest: .03, head: .39, hAng: 52, profile: -.25, hw: .92, jw: 1.1, muz: .86, ear: .095, mane: "kurz", maneLen: .06, vol: .6, fore: .35, tail: .62, tvol: .65, tset: .6, feather: 0, croup: .4, hq: 1, eye: 1.15 } },
   { id: "shagya", name: "Shagya-Araber", herkunft: "Ungarn (Bábolna)", h: [150, 160],
     text: "Großrahmiger Araber aus der ungarischen Militärzucht: edel wie ein Araber, aber kräftiger – sehr oft Schimmel, robust und leistungsbereit.",
     farben: ["schimmel", "apfelschimmel", "fliegenschimmel", "brauner", "fuchs", "dfuchs", "rappe"],
@@ -269,7 +269,7 @@ const RASSEN = [
     farben: ["tg_brauner", "tg_rappe", "tg_fuchs", "fs_rappe", "sb_brauner", "sb_fuchs", "brauner", "fuchs", "dfuchs", "rappe"],
     warnung: "Knabstrupper tragen das Leopard-Gen (Lp). Werden zwei Lp-Träger verpaart, ist jedes vierte Fohlen Lp/Lp und damit nachtblind (CSNB). Außerdem neigen Tigerpferde stark zur Mondblindheit (periodische Augenentzündung).",
     k: { nk: 0.4, len: 1.0, depth: .45, legT: .088, neck: .58, nAng: 52, crest: .05, head: .43, hAng: 54, profile: 0, hw: 1, jw: 1, muz: .98, ear: .095, mane: "kurz", maneLen: .05, vol: .7, fore: .3, tail: .65, tvol: .75, tset: .3, feather: 0, croup: .4, hq: 1.02, eye: 1 } },
-  { id: "paint", name: "Paint Horse", herkunft: "USA", h: [142, 163],
+  { id: "paint", name: "Paint Horse", herkunft: "USA", h: [142, 165],
     text: "Gescheckter Quarter-Typ (Stock-Typ): muskulös, ruhig und vielseitig – mit Tobiano-, Frame-Overo-, Sabino-, Splash- oder Tovero-Zeichnung. Eine Rasse, kein Farbschlag: eingetragen werden nur Pferde aus Paint-, Quarter- und Vollblut-Linien; ungescheckte Fohlen heißen „Solid Paint-Bred“. Getigerte Pferde sind nicht zugelassen.",
     farben: ["braunschecke", "fuchsschecke", "rappschecke", "ov_brauner", "ov_fuchs", "tv_brauner", "sa_brauner", "sw_fuchs", "fuchs", "dfuchs", "brauner"],
     warnung: "Im Paint Horse kommt das Overo-Gen (Frame Overo) vor. Werden zwei Overo-Träger verpaart, ist jedes vierte Fohlen ein Lethal-White-Fohlen (O/O): Ihm fehlen Nervenzellen im Darm, es stirbt in den ersten Lebenstagen. Vor der Zucht mit einem Overo den Partner per Gentest prüfen!",
@@ -277,7 +277,7 @@ const RASSEN = [
   // v445 (Dome): Noriker, Lewitzer, Barock Pinto
   { id: "noriker", name: "Noriker", herkunft: "Österreich (Pinzgau)", h: [155, 165],
     text: "Trittsicheres Kaltblut aus den Alpen – kräftig, aber beweglich, oft braun, als Tiger, Schecke oder „Mohrenkopf“ (Roan mit dunklem Kopf).",
-    farben: ["brauner", "rappe", "fuchs", "dunkelfuchs", "hellfuchs", "blueroan", "bayroan", "sb_brauner", "tg_brauner", "braunschecke"],
+    farben: ["brauner", "rappe", "fuchs", "dunkelfuchs", "hellfuchs", "blueroan", "bayroan", "rotschimmel", "sb_brauner", "tg_brauner", "braunschecke"],
     warnung: "Im Noriker kommt das Leopard-Gen (Tiger) vor. Werden zwei Tiger verpaart, ist jedes vierte Fohlen Lp/Lp und damit nachtblind (CSNB).",
     k: { nk: 1, len: 1.05, depth: .5, legT: .118, neck: .53, nAng: 55, crest: .08, head: .46, hAng: 56, profile: .1, hw: 1.08, jw: 1.05, muz: 1.02, ear: .095, mane: "lang", maneLen: .2, vol: 1.1, fore: .8, tail: .7, tvol: 1.1, tset: .2, feather: .3, croup: .6, hq: 1.08, eye: .95 } },
   { id: "lewitzer", name: "Lewitzer", herkunft: "Deutschland (Mecklenburg)", h: [130, 148],
@@ -404,7 +404,7 @@ function zeichnePferd(rasseId, farbId, opt = {}) {
   const ganzWeiss = fastWeiss || DW >= 2;
   const MG = opt.glanz != null ? opt.glanz : C.glanzLex || (k.metallic ? 1 : 0), fidT = C.lexBasis || farbId, bronzeOpt = opt.bronze || C.bronzeLex;   // v485: Lexikon-Einträge (Enzyklopädie) mit festem Glanz/Ton   // v446 (Dome): Metallglanz 0–1 – nicht jeder Achal-Tekkiner glänzt gleich stark, Mischlinge anteilig
   const bronze = MG > .3 && !!bronzeOpt && /buckskin/.test(fidT), perl = MG > .3 && !!bronzeOpt && /isabell/.test(fidT);   // v482: Perlglanz – Isabell (Doppel-Cream) golden-perlmuttfarben statt silbrig   // v482 (Dome): Bronzeglanz – heller, rosig-goldener Buckskin
-  const gold = !bronze && MG > .3 && /palomino|buckskin|falbe/i.test(fidT) && !/mausfalbe|weissfalbe|smokygrulla/.test(fidT);   // v479: Mausfalbe (schwarzbasiert) und Weißfalbe nicht golden   // v443: Achal-Tekkiner „Gold“ – satteres Goldgelb, dazu goldener Glanz (unten)
+  const gold = !bronze && MG > .3 && /palomino|buckskin|falbe/i.test(fidT) && !/mausfalbe|gelbfalbe|smokygrulla/.test(fidT);   // v479: Mausfalbe (schwarzbasiert) und Weißfalbe nicht golden   // v443: Achal-Tekkiner „Gold“ – satteres Goldgelb, dazu goldener Glanz (unten)
   let body = perl ? mix(C.body, "#ead3a2", .55 * MG) : bronze ? mix(C.body, "#d4a878", .6 * MG) : gold ? mix(C.body, "#e8a92a", .5 * MG) : MG > .3 && /isabell/.test(farbId) ? mix(C.body, "#dfe3ea", .35 * MG) : C.body;
   let mane = DW === 3 ? "#efebe2" : (LACK_NEU && opt.lp && opt.lp.lack > 0 ? mix(C.mane, "#ecdcb8", Math.min(.8, opt.lp.lack * .85)) : C.mane), head = DW === 3 ? "#f4f1ea" : C.head || body;
   if (opt.smoky && !gold) { body = mix(body, "#5a4433", .28); mane = mix(mane, "#4a3a2e", .18); if (!C.head) head = body; }   // Dome 30.10.: Smoky Black (eine Anlage Cream auf Rappe) – fast schwarz, leicht bräunlich-matt
@@ -1428,7 +1428,7 @@ const PROFIL = {
   welshpony:    { gang: [5.5, 6.5, 5.5], char: [60, 70, 80, 75, 75, 70, 55], dress: .75, koerper: [68, 72, 50, 62, 78, 72, 70, 80, 74, 80], kopf: [65, 62, 70] },   // Welsh Pony: raumgreifender Trab, wendig (selbst gesetzt nach Zuchtziel)
   clydesdale:   { gang: [6, 5.5, 4.5],   char: [30, 75, 55, 85, 75, 85, 35], dress: .55, koerper: [85, 60, 30, 35, 35, 50, 55, 75, 60, 70], kopf: [55, 65, 45] },
   fell:         { gang: [5.5, 6, 5],     char: [40, 75, 65, 80, 75, 80, 35], dress: .65, koerper: [75, 80, 45, 50, 60, 60, 62, 88, 75, 90], kopf: [60, 60, 60] },
-  dales:        { gang: [5.5, 6, 5],     char: [40, 75, 60, 80, 80, 80, 35], dress: .6, koerper: [80, 80, 45, 50, 55, 55, 60, 86, 75, 88], kopf: [60, 62, 55] },
+  dales:        { gang: [5.5, 7, 5],     char: [40, 75, 60, 80, 80, 80, 35], dress: .6, koerper: [80, 80, 45, 50, 55, 55, 60, 86, 75, 88], kopf: [60, 62, 55] },
   angloaraber:  { gang: [6, 6, 7],       char: [80, 62, 80, 65, 80, 45, 80], dress: .85, koerper: [62, 86, 85, 80, 65, 75, 70, 78, 80, 72], kopf: [75, 60, 80] },
   shagya:       { gang: [6, 6, 6],       char: [70, 62, 80, 80, 80, 55, 70], dress: .85, koerper: [65, 86, 75, 70, 70, 75, 70, 86, 80, 82], kopf: [75, 65, 75] },
   appaloosa:    { gang: [5.5, 5, 5.5],   char: [40, 75, 70, 75, 80, 80, 45], dress: .7, koerper: [75, 75, 70, 80, 85, 65, 75, 85, 75, 82], kopf: [65, 70, 80] },   // v442: zäh und trittsicher (Ranch, Distanz)
@@ -1740,8 +1740,8 @@ const FARBBESCHREIBUNG = {
   braunfalbe: "Falbfarben mit Aalstrich und dunklen Beinen.",
   rotfalbe: "Falbe auf Fuchsbasis, rötlicher Aalstrich.",
   mausfalbe: "Mausgraues Fell mit dunklem Kopf, Beinen und Aalstrich (Grullo).",
-  weissfalbe: "Rotfalbe (englisch Dunalino) mit einem Cream-Gen – sehr helles, fast weißes Fell, helle Mähne mit rötlichem Aalstrich. Beim Fjordpferd heißt sie Weißfalbe (ulsblakk).",
-  gelbfalbe: "Braunfalbe (englisch Dunskin) mit einem Cream-Gen – hell gelbliches Fell, dunkle Mähne und Beine, Aalstrich. Beim Fjordpferd heißt sie Gelbfalbe (gulblakk) und ist sehr selten.",
+  weissfalbe: "Braunfalbe (englisch Dunskin) mit einem Cream-Gen – sehr helles, fast weißes Fell, helle Mähne mit dunklem Aalstrich. Beim Fjordpferd heißt sie Weißfalbe (ulsblakk).",
+  gelbfalbe: "Rotfalbe (englisch Dunalino) mit einem Cream-Gen – hell gelbliches Fell, helle Mähne, rötlicher Aalstrich. Beim Fjordpferd heißt sie Gelbfalbe (gulblakk) und ist sehr selten.",
   smokygrulla: "Smoky Grulla: Mausfalbe mit einem Cream-Gen – heller, sandig-grauer Körper, dunkler Kopf, schwarze Mähne und Beine, Aalstrich.",
   windfarben: "Dunkles Fell mit heller, silbriger Mähne (Silber-Gen, englisch Silver).",
   mushroom: "Sepia-Fell (rauchiges Braun) mit heller Flachsmähne – Mushroom-Gen, beim Shetlandpony.",

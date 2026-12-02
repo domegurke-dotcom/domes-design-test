@@ -23,13 +23,13 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   ok('Helenenhof: Fohlengeld 2.000–4.500 € je Hengst', d1.hel.length && d1.hel.every(x => x >= 2000 && x <= 4500), d1.hel.join('/'));
   ok('Papenhorst entfernt (Gestüt-Tausch 21.11.), neue Gestüte Graditz/Westerau da', d1.papen === 0 && d1.graditz && d1.westerau, JSON.stringify(d1.westerau));
   // 2. Deckchance gesenkt
-  const ch = await pg.evaluate(() => { const S = neuesPferd({ id: 'cs', rasse: 'noriker', geschlecht: 'Stute', alter: 6, name: 'C' }); S.pflege = erzeugePflege(S); S.pflege.wohl = 100; const H = gHerde('schwaiganger').hengste[0]; return [deckChance(S, H, 'natur'), DECK_ART.besamung.chance, DECK_ART.tief.chance, DECK_FRISCH]; });
+  const ch = await pg.evaluate(() => { const S = neuesPferd({ id: 'cs', rasse: 'haflinger', geschlecht: 'Stute', alter: 6, name: 'C' }); S.pflege = erzeugePflege(S); S.pflege.wohl = 100; const H = gHerde('schwaiganger').hengste[0]; return [deckChance(S, H, 'natur'), DECK_ART.besamung.chance, DECK_ART.tief.chance, DECK_FRISCH]; });
   ok('Deckchance: junge Stute im Natursprung etwa 55–60 %, Besamung 50 %, TG 30 %', ch[0] > 0.5 && ch[0] < 0.62 && ch[1] === 0.5 && ch[2] === 0.3 && ch[3] === 0.55, ch.map(x => Math.round(x * 100)).join('/'));
-  // 3. Gastbox mit Fohlen bei Fuß (echte Klicks): Noriker-Stute mit stehendem Fohlen nach Schwaiganger
-  await pg.evaluate(() => { const bx = spiel.boxen.filter(x => !x.pferd && !x.reserviert); const S = neuesPferd({ id: 'st1', rasse: 'noriker', geschlecht: 'Stute', alter: 7, name: 'Resi' }); S.pflege = erzeugePflege(S); bx[0].pferd = S;
-    const V = neuesPferd({ id: 'v0', rasse: 'noriker', geschlecht: 'Hengst', alter: 9, name: 'Vater' }); S.traechtig = { vater: V, seit: jzJetzt() - 4, geburt: jzJetzt() }; const f = geburt(bx[0], V, true); f.gebTag = spiel.tag - 5; bx[0].fohlen = f; delete S.traechtig;
+  // 3. Gastbox mit Fohlen bei Fuß (echte Klicks): Haflinger-Stute mit stehendem Fohlen nach Schwaiganger
+  await pg.evaluate(() => { const bx = spiel.boxen.filter(x => !x.pferd && !x.reserviert); const S = neuesPferd({ id: 'st1', rasse: 'haflinger', geschlecht: 'Stute', alter: 7, name: 'Resi' }); S.pflege = erzeugePflege(S); bx[0].pferd = S;
+    const V = neuesPferd({ id: 'v0', rasse: 'haflinger', geschlecht: 'Hengst', alter: 9, name: 'Vater' }); S.traechtig = { vater: V, seit: jzJetzt() - 4, geburt: jzJetzt() }; const f = geburt(bx[0], V, true); f.gebTag = spiel.tag - 5; bx[0].fohlen = f; delete S.traechtig;
     try { impfen ? 0 : 0; } catch (e) {} S.impfung = { tag: spiel.tag }; S.geimpft = spiel.tag;
-    const S2 = neuesPferd({ id: 'st2', rasse: 'noriker', geschlecht: 'Stute', alter: 8, name: 'Vroni' }); S2.pflege = erzeugePflege(S2); bx[1].pferd = S2; marktBereich = 'gestuet'; gestuetWahl = 'noriker'; zeigeMarkt(); });
+    const S2 = neuesPferd({ id: 'st2', rasse: 'haflinger', geschlecht: 'Stute', alter: 8, name: 'Vroni' }); S2.pflege = erzeugePflege(S2); bx[1].pferd = S2; marktBereich = 'gestuet'; gestuetWahl = 'noriker'; zeigeMarkt(); });
   const impf1 = await pg.evaluate(() => { const p = spiel.boxen.find(x => x.pferd && x.pferd.id === 'st1').pferd; return impfFaellig(p); });
   if (impf1) await pg.evaluate(() => { const p = spiel.boxen.find(x => x.pferd && x.pferd.id === 'st1').pferd; const alt = impfFaellig; window.__impfTest = true; p.impfungen = p.impfungen || []; });
   await pg.waitForTimeout(400); await bild('m4g-schwaiganger');
@@ -87,7 +87,7 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   const wz = await pg.$$eval('[data-gest]', x => x.length); await pg.click('[data-gest="graditz"]'); await pg.waitForTimeout(400);
   const gr = await pg.evaluate(() => document.getElementById('nebenSchirm').innerText); await bild('m4f-graditz');
   ok('Übersicht „Weitere Gestüte“: Graditz anklickbar, Seite mit Hengsten', /Graditz/.test(gr) && /Gestütshengste/.test(gr) && wz >= 58, `${wz} Kacheln · ${gr.slice(0, 100).replace(/\n/g, ' ')}`);
-  const imp = await pg.evaluate(() => { const bx = spiel.boxen.find(x => !x.pferd && !x.reserviert); bx.pferd = neuesPferd({ id: 'st9', rasse: 'noriker', geschlecht: 'Stute', alter: 6, name: 'Ungeimpft' }); bx.pferd.pflege = erzeugePflege(bx.pferd); const alt = impfFaellig; impfFaellig = () => true; try { return gGastboxKern(GESTUETE.schwaiganger, gHerde('schwaiganger').hengste[0], bx.pferd, bx); } finally { impfFaellig = alt; } });
+  const imp = await pg.evaluate(() => { const bx = spiel.boxen.find(x => !x.pferd && !x.reserviert); bx.pferd = neuesPferd({ id: 'st9', rasse: 'haflinger', geschlecht: 'Stute', alter: 6, name: 'Ungeimpft' }); bx.pferd.pflege = erzeugePflege(bx.pferd); const alt = impfFaellig; impfFaellig = () => true; try { return gGastboxKern(GESTUETE.schwaiganger, gHerde('schwaiganger').hengste[0], bx.pferd, bx); } finally { impfFaellig = alt; } });
   ok('Ohne gültige Impfung: Gastbox lehnt ab', !imp.ok && /Impfung fehlt/.test(imp.h3), imp.h3);
   ok('keine Seitenfehler', !errs.length, errs.slice(0, 3).join(' | '));
   console.log(L.join('\n')); console.log(L.some(l => l[0] === '✗') ? 'FEHLER' : 'alles ok'); await b.close();

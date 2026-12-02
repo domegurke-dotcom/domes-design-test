@@ -16,7 +16,7 @@ const { chromium } = require('playwright'); const path = require('path'); const 
     const d0 = datum(); if (d0.s !== 0) spiel.tag += (4 - d0.s) * tpj() - (d0.t - 1); });
   const d = await pg.evaluate(() => ({ hoer: gHerde('hoerstein').hengste.length, schw: gHerde('schwaiganger').hengste.map(h => h.rasse), res: GESTUETE.treidelhof.res }));
   ok('Hörstein hat 4 Deckhengste', d.hoer === 4, d.hoer);
-  ok('Schwaiganger: Noriker und 2 Haflinger', d.schw.filter(r => r === 'haflinger').length === 2 && d.schw.includes('noriker'), d.schw.join(','));
+  ok('Schwaiganger: 2 Haflinger und 2 Edelbluthaflinger, keine Noriker', d.schw.filter(r => r === 'haflinger').length === 2 && d.schw.filter(r => r === 'edelhaflinger').length === 2 && !d.schw.includes('noriker'), d.schw.join(','));
   ok('Treidelhof: Reservierung 200 €', d.res === 200);
   // Andalusier-Stute in die Gastbox am Treidelhof
   const gb = await pg.evaluate(() => { const bx = spiel.boxen.find(x => !x.pferd && !x.reserviert); const S = neuesPferd({ id: 'tr1', rasse: 'andalusier', geschlecht: 'Stute', alter: 7, name: 'Lucia' }); S.pflege = erzeugePflege(S); bx.pferd = S;

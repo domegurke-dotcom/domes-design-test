@@ -3,7 +3,7 @@
 const { chromium } = require('playwright'); const path = require('path');
 (async () => {
   const b = await chromium.launch(); const pg = await b.newPage(); const errs = []; pg.on('pageerror', e => errs.push(e.message));
-  await pg.goto('file://' + path.resolve(__dirname, '..', 'index.html')); await pg.waitForTimeout(700);
+  await pg.addInitScript(() => { window.__altesBuch = true; }); await pg.goto('file://' + path.resolve(__dirname, '..', 'index.html')); await pg.waitForTimeout(700);
   await pg.click('#smNeu'); await pg.waitForTimeout(150); await pg.fill('#chName', 'Test'); await pg.click('#chLos'); await pg.waitForTimeout(150);
   await pg.click('#dlgKnoepfe button'); await pg.click('[data-immo="pension"]'); await pg.fill('#kaufName', 'Testhof'); await pg.click('#dlgKnoepfe button:first-child'); await pg.waitForTimeout(400);
   const R = await pg.evaluate(() => {
@@ -13,7 +13,7 @@ const { chromium } = require('playwright'); const path = require('path');
     const neu = o => { const p = neuesPferd(o); p.pflege = erzeugePflege(p); p.werte = p.werte || erzeugeWerte(p); werteErgaenzen(p); bauErgaenzen(p); return p; };
     const nah = (a, b, e = 0.001) => Math.abs(a - b) < e;
     // --- 1. Zuchtziel ---
-    ok('Zwölf Merkmale', BAU_KEYS.length === 12 && BAU_S === 15);
+    ok('32 Merkmale (12 alte + 20 neue, 2.12.2026)', BAU_KEYS.length === 32 && BAU_KEYS_ALT.length === 12 && BAU_S === 15);
     const Zr = id => bauZielRasse(id);
     ok('Warmblut (Hannoveraner): 55/60/58/65/55/55/55/55/55/50, Stellung 50', ['rahmen', 'halsL', 'halsA', 'schulter', 'ruecken', 'kruppe', 'muskel', 'fundament', 'fessel', 'huf'].map(k => Zr('hannoveraner')[k]).join() === '55,60,58,65,55,55,55,55,55,50' && Zr('hannoveraner').stV === 50 && Zr('hannoveraner').stH === 50);
     ok('Edel: Vollblut halsA 50, halsL 58, fundament 45 · Araber Rücken 38 · Marwari wie Edel', Zr('vollblut').halsA === 50 && Zr('vollblut').halsL === 58 && Zr('vollblut').fundament === 45 && Zr('araber').ruecken === 38 && Zr('araber').rahmen === 62 && Zr('marwari').kruppe === 62);
@@ -82,7 +82,7 @@ const { chromium } = require('playwright'); const path = require('path');
     return out;
   });
   // ==================== M2: Karte „Merkmale“ (eigene Seite mit echter Akte) ====================
-  const pg2 = await b.newPage({ viewport: { width: 390, height: 844 } }); pg2.on('pageerror', e => errs.push(e.message));
+  const pg2 = await b.newPage({ viewport: { width: 390, height: 844 } }); await pg2.addInitScript(() => { window.__altesBuch = true; }); pg2.on('pageerror', e => errs.push(e.message));
   await pg2.goto('file://' + path.resolve(__dirname, '..', 'index.html')); await pg2.waitForTimeout(700);
   await pg2.click('#smNeu'); await pg2.waitForTimeout(150); await pg2.fill('#chName', 'Test'); await pg2.click('#chLos'); await pg2.waitForTimeout(150);
   await pg2.click('#dlgKnoepfe button'); await pg2.click('[data-immo="pension"]'); await pg2.fill('#kaufName', 'Testhof'); await pg2.click('#dlgKnoepfe button:first-child'); await pg2.waitForTimeout(400);
@@ -104,7 +104,7 @@ const { chromium } = require('playwright'); const path = require('path');
     const ex = I.querySelector('[data-merk="exterieur"]'); ex.open = true; ex.dispatchEvent(new Event('toggle'));
     ok('Offener Bereich wird gemerkt (spiel.merkOffen)', spiel.merkOffen.exterieur === true && zeig('merkmale').querySelector('[data-merk="exterieur"]').open);
     I = zeig('merkmale'); const t = I.querySelector('.karte').textContent;
-    ok('Exterieur: Stockmaß, Kopf, Gewicht + 12 Merkmale (Hals als 2 Balken) mit Raute', /Stockmaß/.test(t) && /Kopf/.test(t) && I.querySelectorAll('[data-merk="exterieur"] .skala.merk').length === 12 && I.querySelectorAll('[data-merk="exterieur"] .raute').length === 12);
+    ok('Exterieur: Stockmaß, Kopf, Gewicht + 32 Merkmale in 8 Gruppen mit Raute', /Stockmaß/.test(t) && /Kopf/.test(t) && I.querySelectorAll('[data-merk="exterieur"] .skala.merk').length === 32 && I.querySelectorAll('[data-merk="exterieur"] .raute').length === 32);
     ok('Farbe & Abzeichen: Abzeichen, Beine, Augen', /Abzeichen/.test(I.querySelector('[data-merk="farbe"]').textContent) && /Augen/.test(I.querySelector('[data-merk="farbe"]').textContent));
     ok('Gangwerk und Interieur (Charakter + Eigenschaften) als Abschnitte', /Schritt/.test(I.querySelector('[data-merk="gang"]').textContent) && /Charakter/.test(I.querySelector('[data-merk="interieur"]').textContent) && /Eigenschaften/.test(I.querySelector('[data-merk="interieur"]').textContent) && !!I.querySelector('#vorliebenKnopf'));
     ok('Experte: Noten-Tabelle (Typ, Körperbau, Bewegung, Interieur, Gesamt)', !!I.querySelector('.merk-noten') && /Körperbau/.test(I.querySelector('.merk-noten').textContent));
@@ -112,7 +112,7 @@ const { chromium } = require('playwright'); const path = require('path');
     ok('Satz: Schwächen „zu steile Schulter“ und „zu langer Hals“', /Schwächen: zu steile Schulter und zu langer Hals\./.test(staerkenSatz(A)), staerkenSatz(A));
     ok('Satz ohne Schwächen (alles am Ziel)', /^Stärken: .*Keine auffälligen Schwächen\.$/.test(staerkenSatz(Bq)), staerkenSatz(Bq));
     /* v1038: keine Modi mehr (Anfänger/Fortgeschritten) – die Prüfungen nach Stufe sind entfallen */
-    stufe('exp'); vergleichId = Bq.id; I = zeig('merkmale'); ok('Vergleich: zweite Marke in jedem Exterieur-Balken und zweite Notenzeile', I.querySelectorAll('[data-merk="exterieur"] .skala.merk i.vgl').length === 12 && !!I.querySelector('.merk-noten .vgl-zeile')); vergleichId = null;
+    stufe('exp'); vergleichId = Bq.id; I = zeig('merkmale'); ok('Vergleich: zweite Marke in jedem Exterieur-Balken und zweite Notenzeile', I.querySelectorAll('[data-merk="exterieur"] .skala.merk i.vgl').length === 32 && !!I.querySelector('.merk-noten .vgl-zeile')); vergleichId = null;
     spiel.admin = true; I = zeig('merkmale'); ok('Adminmodus: Zahlen (Wert, Ziel, d; Muskel/Huf mit Anlage und Ist)', /Ziel \d+ · d \d/.test(I.textContent) && /Anlage \d+ · Ist/.test(I.textContent)); spiel.admin = false;
     spiel.merkOffen = {}; I = zeig('gang'); ok('Alter Reiter „gang“ öffnet Merkmale mit Abschnitt Gangwerk', aktenReiter === 'merkmale' && I.querySelector('[data-merk="gang"]').open);
     spiel.merkOffen = {}; I = zeig('charakter'); ok('Alter Reiter „charakter“ öffnet Interieur', I.querySelector('[data-merk="interieur"]').open);
@@ -128,9 +128,9 @@ const { chromium } = require('playwright'); const path = require('path');
     const idealP = n => { const p = neu(n); const Z = bauZiel(p); BAU_KEYS.forEach(k => { p.bau[k] = Math.round(Z[k]); }); p.werte.ist.kraft = p.werte.anlage.kraft; p.fz = 5; p.pflege.huf = spiel.tag; p.ausgekratzt = spiel.tag; return p; };
     const setze = (p, k, d) => { p.bau[k] = Math.max(0, Math.min(100, Math.round(bauZiel(p)[k] + d * BAU_S))); };
     const I0 = idealP('Ideal'), w0 = marktwert(I0);
-    ok('Marktwert ideal: nur Stärken (12 × 0,7 % → +8 %-Deckel)', Math.abs(bauWertFaktor(I0) - 1.08) < 1e-9, bauWertFaktor(I0).toFixed(3));
-    const F1 = idealP('F1'); setze(F1, 'schulter', 2); ok('Ein deutlicher Fehler: −3 % statt einer Stärke (+0,7 %)', Math.abs(bauWertFaktor(F1) - (1 - 0.03 + 11 * 0.007)) < 1e-9, bauWertFaktor(F1).toFixed(4));
-    const F2 = idealP('F2'); setze(F2, 'schulter', 3); ok('Ein starker Fehler: −6 %', Math.abs(bauWertFaktor(F2) - (1 - 0.06 + 11 * 0.007)) < 1e-9);
+    ok('Marktwert ideal: nur Stärken (32 × 0,7 % × Skalierung → +8 %-Deckel)', Math.abs(bauWertFaktor(I0) - 1.08) < 1e-9, bauWertFaktor(I0).toFixed(3));
+    const F1 = idealP('F1'); setze(F1, 'schulter', 2); ok('Ein deutlicher Fehler: −3 % × Skalierung statt einer Stärke', Math.abs(bauWertFaktor(F1) - (1 - 0.03 * BAU_SK + Math.min(BAU_WERT.plus, 31 * 0.007 * BAU_SK))) < 1e-9, bauWertFaktor(F1).toFixed(4));
+    const F2 = idealP('F2'); setze(F2, 'schulter', 3); ok('Ein starker Fehler: −6 %', Math.abs(bauWertFaktor(F2) - (1 - 0.06 * BAU_SK + Math.min(BAU_WERT.plus, 31 * 0.007 * BAU_SK))) < 1e-9);
     const F3 = idealP('F3'); BAU_KEYS.forEach(k => setze(F3, k, 3)); ok('Alles starker Fehler: höchstens −25 %', Math.abs(bauWertFaktor(F3) - 0.75) < 1e-9);
     { const x = idealP('Mw'), a = marktwert(x); setze(x, 'schulter', 2); const b2 = marktwert(x); BAU_KEYS.forEach(k => setze(x, k, 3)); const c = marktwert(x); ok('Marktwert sinkt mit schlechterem Exterieur (gleiches Pferd)', c < b2 && b2 < a, c + ' < ' + b2 + ' < ' + a); }
     ok('Faktor immer zwischen 60 % und 125 %', (() => { for (let i = 0; i < 300; i++) { const x = { id: 'mw' + i, rasse: 'hannoveraner', name: 'x', anteile: { hannoveraner: 100 } }; bauErgaenzen(x); const f = bauWertFaktor(x); if (f < 0.6 || f > 1.25) return false; } return true; })());
@@ -152,7 +152,7 @@ const { chromium } = require('playwright'); const path = require('path');
     const fz = neuesPferd({ rasse: 'hannoveraner', geschlecht: 'Stute', alter: 0, name: 'Fz', id: 'fz1' }); fz.werte = fz.werte || erzeugeWerte(fz); fz.pflege = erzeugePflege(fz); werteErgaenzen(fz); bauErgaenzen(fz); BAU_KEYS.forEach(k => { fz.bau[k] = Math.round(bauZiel(fz)[k]); }); const nb = fohlenNoten(fz, null, true).koerper; BAU_KEYS.forEach(k => setze(fz, k, 3)); ok('Fohlenschau: schlechtes Exterieur senkt die Körperbau-Note', fohlenNoten(fz, null, true).koerper < nb, fohlenNoten(fz, null, true).koerper + ' < ' + nb);
     // Lese-Modus (Marktpferd)
     const M = neuesPferd({ rasse: 'araber', geschlecht: 'Hengst', alter: 7, name: 'Markt' }); M.pflege = erzeugePflege(M); M.werte = M.werte || erzeugeWerte(M); werteErgaenzen(M);
-    leseAkte(M); aktenReiter = 'merkmale'; zeigeAkte(); ok('Lese-Modus (Markt): Karte Merkmale mit Balken', document.querySelectorAll('#info .skala.merk').length === 12 && !!M.bau);
+    leseAkte(M); aktenReiter = 'merkmale'; zeigeAkte(); ok('Lese-Modus (Markt): Karte Merkmale mit Balken', document.querySelectorAll('#leseInfo .skala.merk').length === 32 && !!M.bau);
     return out;
   });
   const R4 = await pg.evaluate(() => {
@@ -223,7 +223,7 @@ const { chromium } = require('playwright'); const path = require('path');
   R.push(...R5);
   R.push(...R2);
   // --- Nachbau v598: Fremd-Vergleich (Interieur nur grob), Admin Kryptorchismus, Pferdebild in der Rassenansicht ---
-  const pg3 = await b.newPage(); pg3.on('pageerror', e => errs.push(e.message));
+  const pg3 = await b.newPage(); await pg3.addInitScript(() => { window.__altesBuch = true; }); pg3.on('pageerror', e => errs.push(e.message));
   await pg3.goto('file://' + path.resolve(__dirname, '..', 'index.html')); await pg3.waitForTimeout(700);
   await pg3.click('#smNeu'); await pg3.waitForTimeout(150); await pg3.fill('#chName', 'Test'); await pg3.click('#chLos'); await pg3.waitForTimeout(150);
   await pg3.click('#dlgKnoepfe button'); await pg3.click('[data-immo="pension"]'); await pg3.fill('#kaufName', 'Testhof'); await pg3.click('#dlgKnoepfe button:first-child'); await pg3.waitForTimeout(400);

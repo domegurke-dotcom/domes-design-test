@@ -16,7 +16,7 @@ const { chromium } = require('playwright'); const path = require('path');
     naechsteNacht(); v = vers(); ok('Nacht: Pfleger hat gewaschen, Fell glänzt (Shampoo)', P.gewaschen === spiel.tag - 1 && P.fellGlanz >= spiel.tag - 1 && /gestern Abend gewaschen, Fell glänzt/.test(v), v + ' glanz ' + P.fellGlanz);
     ok('Solarium: im Solarium gewesen', solarHeute(P).n === 0 && P.solar && P.solar.n > 0 && /Solarium \(im Solarium gewesen/.test(v), v);
     // Zuchtbuch-Plakette
-    const Q = neuesPferd({ rasse: 'paint', geschlecht: 'Stute', alter: 8, name: 'Doutzen' }); Q.pflege = erzeugePflege(Q); Q.werte = Q.werte || erzeugeWerte(Q); werteErgaenzen(Q); spiel.boxen[1].pferd = Q;
+    const Q = neuesPferd({ rasse: 'paint', geschlecht: 'Stute', alter: 8, name: 'Doutzen' }); Q.pflege = erzeugePflege(Q); Q.werte = Q.werte || erzeugeWerte(Q); werteErgaenzen(Q); Q.zbBestand = true; /* Bestandspferd: bekommt beim ersten Blick ein Zuchtbuch (spiel.zbAb ist schon gesetzt) */ spiel.boxen[1].pferd = Q;
     const pl = plakettenVon(Q); ok('Zuchtbuch ist eine Plakette', pl.some(x => x.zb), JSON.stringify(pl));
     ok('Zuchtbuch nicht doppelt in „Plaketten“ der Daten und nicht in der Pferdeliste', !/Zuchtbuch/.test(plakettenText(Q)) && !/Zuchtbuch/.test(praemienMarke(Q)));
     aktBox = 1; spiel.aktBox = 1; zeigeStall(); zeigeSchirm(null); const g = document.querySelector('#plaketten [data-plak]'); ok('Plakette neben dem Box-Schild antippbar', !!g && /<svg/.test(g.innerHTML));

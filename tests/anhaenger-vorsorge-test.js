@@ -37,7 +37,7 @@ const [BW, BH] = (process.argv[3] || '1366x768').split('x').map(Number);
     r = await pg.evaluate(() => { const H = spiel.hof.anhaenger; delete spiel.hof.anhaenger; const m = besuchKosten(80, true).miete; spiel.hof.anhaenger = H; return m; });
     ok('ohne eigenen Anhänger kostet ein Besuch mit Pferd Anhängermiete', r > 0, String(r));
     /* 4. Impfung als Termin (Box → Versorgung → Impfen) */
-    await pg.evaluate(() => { const C = spiel.boxen[2].pferd; C.pflege.impf = spiel.tag - 3 * tpj(); });
+    await pg.evaluate(() => { const C = spiel.boxen[2].pferd; C.pflege.impf = spiel.tag - 5 * tpj(); /* seit 30.11.2026 gilt die Impfung 1 Jahr (IMPF_JZ 4 Jz) */ });
     await zurBox(2); const ik = await pg.$('[data-vorsorge="impfung"]');
     ok('Box: Knopf „Impfen“ ist da (fällig)', !!ik);
     if (ik) { await ik.click(); await pg.waitForTimeout(300); await bild('A4-impfen'); const kn = await pg.$$eval('#dlgKnoepfe button', x => x.map(k => k.dataset.txt || k.textContent));

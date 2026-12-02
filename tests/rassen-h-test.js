@@ -42,7 +42,7 @@ const { chromium } = require('playwright'); const path = require('path');
       try {
         const st = neuesPferd({ rasse: id, geschlecht: 'Stute', alter: 8, name: 'Verbandsstute', rein: true }); st.pflege = erzeugePflege(st); st.werte = st.werte || erzeugeWerte(st); werteErgaenzen(st); spiel.boxen[0].pferd = st; spiel.boxen[0].tot = false;
         zuchtverbandDialog(st); u.verband = document.getElementById('dlg').textContent.length; document.getElementById('dlg').hidden = true;
-        leseAkte(st); u.buch = document.getElementById('leseInfo').textContent.length;
+        leseAkte(st); /* 2D: Pferdebuch ist seit Etappe E ein Buch in einem Rahmen (appSeiteF), Motor: alte Lese-Ansicht */ const bf = document.getElementById('appSeiteF'); u.buch = bf ? (bf.srcdoc || '').length : document.getElementById('leseInfo').textContent.length; if (bf && typeof appSeiteZu === 'function') appSeiteZu();
         const he = neuesPferd({ rasse: id, geschlecht: 'Hengst', alter: 8, name: 'Hengst', rein: true }); he.pflege = erzeugePflege(he); he.werte = he.werte || erzeugeWerte(he); werteErgaenzen(he); spiel.boxen[1].pferd = he; spiel.boxen[1].tot = false;
         zuchtverbandDialog(he); u.hengst = document.getElementById('dlg').textContent.length; document.getElementById('dlg').hidden = true;
         const e = enzRasse(id); u.enz = !!(e && e.text && e.farben.length); u.gestuet = e && e.gestuet ? e.gestuet.n : null;

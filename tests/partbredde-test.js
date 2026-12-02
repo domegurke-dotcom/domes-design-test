@@ -24,6 +24,15 @@ const { chromium } = require('playwright'); const path = require('path');
     o.echt = GESTUET_ECHT.partbredde && GESTUET_ECHT.partbredde[0]; o.echtAlle = RASSEN.filter(r => !GESTUET_ECHT[r.id]).map(r => r.id);
     try { o.rhoen = [gestuetVon('partbredde').id, gestuetVon('scheckaraber').id, gestuetVon('partbred').id, GESTUETE.lindenhof.r.join(), GESTUETE.rhoen.r.join(), gHerde('rhoen').hengste.length, gHerde('lindenhof').hengste.length, gHerde('lindenhof').hengste.every(h => h.rasse === 'partbredde')].join('|'); } catch (x) { o.rhoen = 'n/a ' + x.message; }
     try { const svg = zeichnePferd(e.rasse, fb(e), {}); o.svg = svg && svg.svg ? svg.svg.length : 0; } catch (x) { o.svg = 'Fehler ' + x.message; }
+    const mk2 = R => { let p; for (let i = 0; i < 60; i++) { p = mk(R, 'Stute'); if (!rasseMerkmale(p).z.some(x => x.st === 3 && !x.kein)) break; } return p; };   /* Scheckaraber: zufällige Farbe darf nicht „nicht zugelassen“ sein */
+    for (const RS of ['partbredde', 'scheckaraber']) { const N = g => ({ typ: 7, koerper: 7, korrekt: 7, schritt: 7, trab: 7, eindruck: 7, gesamt: g }), V = VERBAND[RS], nm = i => i == null ? null : V.stufen[i].n;
+      const st = (a, g, ahnen) => { const p = mk2(RS); p.anteile = a; p.ahnen = ahnen === false ? {} : { vater: { nr: 1 }, mutter: { nr: 2 } }; return nm(zbStufeFinden(p, N(g), null, null)); };
+      const A = { [RS]: 100 }, B = RS === 'partbredde' ? { partbredde: 25, hannoveraner: 75 } : { scheckaraber: 10, hannoveraner: 90 };
+      o['zbk_' + RS] = [st(A, 7), st(A, 5.5), st(A, 6.5, false), st(A, 5.5, false), st(B, 7), st(B, 5.5), st(B, 6.5, false)];
+      const fo = neuesPferd({ rasse: RS, geschlecht: 'Stute', alter: 0, name: 'Fohlen', rein: true }); fo.pflege = erzeugePflege(fo); werteErgaenzen(fo); fo.papiere = true; fo.anteile = { [RS]: 100 }; o['fohlen_' + RS] = bauWaechst(fo) ? (zuchtbuchVon(fo) || {}).n : 'wächst nicht';
+      const ad = mk2(RS); ad.papiere = true; ad.zbBestand = false; ad.zb = null; ad.ahnen = { vater: { nr: 1 }, mutter: { nr: 2 } }; o['erw_' + RS] = (zuchtbuchVon(ad) || {}).n;
+      const kind = mk2(RS); kind.papiere = true; edelAufstieg(kind, ad, V); o['aufst_' + RS] = (zuchtbuchVon(ad) || {}).n;
+      o['regel_' + RS] = V.stufen.map(x => x.n + ':' + (x.alter || '') + ':' + (x.ab || '')).join('|'); }
     spiel.boxen[0].pferd = e; spiel.boxen[0].tot = false; aktBox = 0; spiel.aktBox = 0; aktenModus = 'steckbrief'; aktenReiter = 'merkmale'; zeigeSchirm(null); zeigeStall(); zeigeAkte();
     o.buch = /Partbred/.test(document.getElementById('info').textContent); o.zr = /Partbred/.test(zrRasseZusatz('partbredde')) || zrRasseZusatz('partbredde').length > 20;
     return o;
@@ -33,7 +42,11 @@ const { chromium } = require('playwright'); const path = require('path');
   ok('Fohlen-Zuordnung (PB×Araber, PB, PB×Hann 50, PB25×Hann75=Hann, PB×Scheckaraber, Scheckaraber, Araber, PB-AT×PB-DE, PB-AT, PB×Quarter, Araber×Hann bleibt wie bisher)', r.zu.slice(0, 10).join(',') === 'partbredde,partbredde,partbredde,hannoveraner,partbredde,scheckaraber,araber,partbredde,partbred,partbredde', r.zu.join(','));
   ok('Marktpferde: alle Farben (Tobiano, Cream, Dun, Champagne, Roan, Overo vorhanden), kein Tiger, kein Weiß-Gen', r.nonStd > 60 && r.tiger === 0 && r.weiss === 0, 'Sonderfarben ' + r.nonStd + ' Tiger ' + r.tiger + ' W ' + r.weiss + ' | ' + [...new Set(r.markt)].slice(0, 25).join(','));
   ok('Stockmaß im Bereich 138–162', r.sms.every(x => x >= 138 && x <= 162), Math.min(...r.sms) + '–' + Math.max(...r.sms));
-  ok('Zuchtbuch Stutbuch I/II/Fohlenbuch + Körung 7/8 Jz/min 5/LP ab 16 + SCID/CA Pflicht', r.zb === 'Stutbuch I/Stutbuch II/Fohlenbuch / Vorbuch' && r.koer === '7/8/5/16' && r.gen === 'scid,ca', r.zb + ' ' + r.koer + ' ' + r.gen);
+  ok('Zuchtbuch Stutbuch I/II/Fohlenbuch + Körung 7/8 Jz/min 5/LP ab 16 + SCID/CA Pflicht', r.zb === 'Stutbuch I (Hauptstutbuch)/Anhang zu Stutbuch I/Stutbuch II/Anhang zu Stutbuch II/Vorbuch/Fohlenbuch' && r.koer === '7/8/5/16' && r.gen === 'scid,ca', r.zb + ' ' + r.koer + ' ' + r.gen);
+  for (const RS of ['partbredde', 'scheckaraber']) {
+    ok(RS + ': Zuchtbuch wie das Programm – Stutbuch I (6,0), mit Eltern ohne Note Stutbuch II, ohne Eltern Vorbuch (ab 6,0), Mischling mit unter 12,5 % Araber nur Anhang bzw. Vorbuch', r['zbk_' + RS].slice(0, 4).join('|') === 'Stutbuch I (Hauptstutbuch)|Stutbuch II|Vorbuch|Fohlenbuch', r['zbk_' + RS].join('|'));
+    ok(RS + ': Fohlenbuch für Stutfohlen und erwachsene Stuten ohne Schau, Aufstieg bei Nachkommen ins Stutbuch II', r['fohlen_' + RS] === 'Fohlenbuch' && r['erw_' + RS] === 'Fohlenbuch' && r['aufst_' + RS] === 'Stutbuch II', [r['fohlen_' + RS], r['erw_' + RS], r['aufst_' + RS]].join('/'));
+    ok(RS + ': Alter Stutbuch I/Anhang I/Vorbuch 4 Jahre, Stutbuch II/Anhang II 3 Jahre', r['regel_' + RS] === 'Stutbuch I (Hauptstutbuch):16:6|Anhang zu Stutbuch I:16:6|Stutbuch II:12:|Anhang zu Stutbuch II:12:|Vorbuch:16:6|Fohlenbuch::', r['regel_' + RS]); }
   ok('Veredler: alle Rassen existieren', r.vered > 25 && r.veredOk, r.vered);
   ok('Erbkrankheiten und Veranlagungen eingetragen', r.erb.every(x => x > 0) && r.ver.every(x => x > 0), r.erb + ' | ' + r.ver);
   ok('Tabellen (Kopf, Ohr, Form, Bau, Huf, Preis, Zwilling, Selten, Schwelle, Typ)', Object.values(r.tab).every(x => x), JSON.stringify(r.tab));

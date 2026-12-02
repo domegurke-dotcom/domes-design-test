@@ -16,7 +16,7 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   await pg.fill('#kaufName', 'Gestütshof'); await pg.click('#dlgKnoepfe button:first-child'); await pg.waitForTimeout(300);
   await pg.evaluate(() => { document.getElementById('dlg').hidden = true; spiel.stufenAn = false; spiel.tippsAus = true; spiel.geld = 90000; spiel.admin = false; VET.verbotAb = Object.fromEntries(Object.keys(VET.verbotAb).map(k => [k, 99])); });
   // 1. Daten und Herde
-  const h1 = await pg.evaluate(() => { const fehlt = RASSEN.map(r => r.id).filter(r => !gestuetVon(r)); const H = gHerde('celle'), M = gHerde('ebbs'), V = gVerkauf('ebbs'); const namen = M.hengste.map(h => h.name);
+  const h1 = await pg.evaluate(() => { const fehlt = RASSEN.map(r => r.id).filter(r => r !== 'edelblutpferd' && !gestuetVon(r)); /* Edelblutpferd: bewusste Luecke, Platzhalter in GESTUET_ECHT */ const H = gHerde('celle'), M = gHerde('ebbs'), V = gVerkauf('ebbs'); const namen = M.hengste.map(h => h.name);
     return { fehlt, celle: H.hengste.length, celleSt: H.stuten.length, taxe: H.hengste.every(h => h.gTaxe >= 650 && h.gTaxe <= 1150), meura: M.hengste.length, meuraSt: M.stuten.length,
       vater: V.length && V.every(h => h.ahnen && h.ahnen.vater && M.hengste.concat([]).some(x => x.name === h.ahnen.vater.name) || gKettenCache('ebbs', datum().j).aktiv(datum().j - 3, true).length), vk: V.length, rein: V.every(h => h.rasse === 'haflinger') }; });
   ok('jede Rasse hat ein echtes Gestüt (Partbred/Scheckaraber: Gestüt Rhön, seit Frage 182)', !h1.fehlt.length, h1.fehlt.join(','));

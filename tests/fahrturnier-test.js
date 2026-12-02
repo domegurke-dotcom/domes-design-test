@@ -163,7 +163,7 @@ const { chromium } = require('playwright'); const path = require('path');
   ok('besseres Pferd hat weniger Strafpunkte; Qualifikation Bundeschampionat: A ab 7,0, M ab 6,5', E.besser && E.q.join() === 'true,false,true', JSON.stringify(E));
 
   // ===== 7. Marathon: Tierarztkontrolle =====
-  const M = await ev(() => { const n = spiel.boxen[0].pferd; let i = 0; const rz = () => { i = (i * 5 + 2) % 9 + 1; return i / 10; }; const gut = fahrVet(n, { km: 16 }, false, rz);
+  const M = await ev(() => { const n = spiel.boxen[0].pferd; let i = 0; const rz = () => { i = (i * 5 + 2) % 9 + 1; return i / 10; }; n.befunde = []; n.werte.ist.ausdauer = 80; n.werte.ist.regeneration = 80; /* fit festlegen: das Zufallspferd war sonst selten zu schwach */ const gut = fahrVet(n, { km: 16 }, false, rz);
     n.befunde = [{ art: 'lahmheit', grad: 2, bemerkt: { von: 'du', tag: spiel.tag } }]; const lahm = fahrVet(n, { km: 16 }, false, rz); n.befunde = []; n.werte.ist.ausdauer = 5; n.werte.ist.regeneration = 5; const schwach = fahrVet(n, { km: 16 }, true, rz); return { gut: !gut.aus, lahm: lahm.aus, schwach: schwach.aus || '' }; });
   ok('Tierarztkontrolle: fitte Pferde kommen durch, lahme und konditionsschwache werden nicht zugelassen', M.gut && /lahm/.test(M.lahm) && /Puls/.test(M.schwach), JSON.stringify(M));
 

@@ -15,11 +15,11 @@ const { chromium } = require('playwright'); const path = require('path');
     // --- 1. Zuchtziel ---
     ok('32 Merkmale (12 alte + 20 neue, 2.12.2026)', BAU_KEYS.length === 32 && BAU_KEYS_ALT.length === 12 && BAU_S === 15);
     const Zr = id => bauZielRasse(id);
-    ok('Warmblut (Hannoveraner): 55/60/58/65/55/55/55/55/55/50, Stellung 50', ['rahmen', 'halsL', 'halsA', 'schulter', 'ruecken', 'kruppe', 'muskel', 'fundament', 'fessel', 'huf'].map(k => Zr('hannoveraner')[k]).join() === '55,60,58,65,55,55,55,55,55,50' && Zr('hannoveraner').stV === 50 && Zr('hannoveraner').stH === 50);
+    ok('Warmblut (Hannoveraner, E4: Hals 55, Kruppe 62): 55/55/58/65/55/62/55/55/55/50, Stellung 50', ['rahmen', 'halsL', 'halsA', 'schulter', 'ruecken', 'kruppe', 'muskel', 'fundament', 'fessel', 'huf'].map(k => Zr('hannoveraner')[k]).join() === '55,55,58,65,55,62,55,55,55,50' && Zr('hannoveraner').stV === 50 && Zr('hannoveraner').stH === 50);
     ok('Edel: Vollblut halsA 50, halsL 58, fundament 45 · Araber Rücken 38 · Marwari wie Edel', Zr('vollblut').halsA === 50 && Zr('vollblut').halsL === 58 && Zr('vollblut').fundament === 45 && Zr('araber').ruecken === 38 && Zr('araber').rahmen === 62 && Zr('marwari').kruppe === 62);
     ok('Barock: Friese fundament 58/fessel 60 · Andalusier/Lipizzaner Muskel 60 · Barock Pinto Gruppenwert', Zr('friese').fundament === 58 && Zr('friese').fessel === 60 && Zr('andalusier').muskel === 60 && Zr('lipizzaner').muskel === 60 && Zr('barockpinto').muskel === 58);
     ok('Western: Quarter Kruppe 42 · Paint 45', Zr('quarter').kruppe === 42 && Zr('paint').kruppe === 45 && Zr('quarter').muskel === 72);
-    ok('Kaltblut/Cob: Tinker Fundament 66 · Fell 85 · Dales 86 (2.12.2026) · Fjord Hals 45 · Haflinger Cob 62 · Noriker Kaltblut 72', Zr('tinker').fundament === 66 && Zr('fell').fundament === 85 && Zr('dales').fundament === 86 && Zr('fjord').halsL === 45 && Zr('haflinger').fundament === 62 && Zr('noriker').fundament === 72);
+    ok('Kaltblut/Cob: Tinker Fundament 66 · Fell 85 · Dales 86 (2.12.2026) · Fjord Hals 45 · Haflinger Cob 62 · Noriker E4 80', Zr('tinker').fundament === 66 && Zr('fell').fundament === 85 && Zr('dales').fundament === 86 && Zr('fjord').halsL === 45 && Zr('haflinger').fundament === 62 && Zr('noriker').fundament === 80);
     ok('Isländer und Kleinpony', Zr('isi').rahmen === 42 && Zr('isi').huf === 55 && Zr('shetty').fessel === 45 && Zr('shetty').rahmen === 38);
     ok('Alle Rassen haben eine Gruppe', RASSEN.every(r => BAU_GRUPPE[r.id]), RASSEN.filter(r => !BAU_GRUPPE[r.id]).map(r => r.id).join());
     const misch = neu({ rasse: 'hannoveraner', geschlecht: 'Stute', alter: 8, name: 'Misch' }); misch.anteile = { hannoveraner: 50, araber: 50 };
@@ -89,7 +89,7 @@ const { chromium } = require('playwright'); const path = require('path');
   const R2 = await pg2.evaluate(() => {
     const out = [], ok = (n, c, x) => out.push((c ? '✓ ' : '✗ ') + n + (x ? ' – ' + x : '')); document.getElementById('dlg').hidden = true; spiel.tippsAus = true;
     const neu = (n, f) => { const p = neuesPferd({ rasse: 'hannoveraner', geschlecht: 'Stute', alter: 9, name: n }); p.pflege = erzeugePflege(p); p.werte = p.werte || erzeugeWerte(p); werteErgaenzen(p); bauErgaenzen(p); const Z = bauZiel(p); BAU_KEYS.forEach(k => { p.bau[k] = Math.round(Z[k]); }); p.werte.ist.kraft = p.werte.anlage.kraft; p.fz = 5; if (f) f(p.bau); return p; };
-    const A = neu('Anna', b => { b.schulter = 25; b.halsL = 90; }), Bq = neu('Berta');
+    const A = neu('Anna', b => { b.schulter = 25; b.halsL = 85; }), Bq = neu('Berta');
     spiel.boxen[0].pferd = A; spiel.boxen[1].pferd = Bq; aktBox = 0; spiel.aktBox = 0; delete spiel.merkOffen;
     const stufe = s => { spiel.stufenAn = true; spiel.spieler.stufe = s; };
     const zeig = r => { aktenModus = 'steckbrief'; aktenReiter = r; zeigeSchirm(null); zeigeStall(); zeigeAkte(); return document.getElementById('info'); };

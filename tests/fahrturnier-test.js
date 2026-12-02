@@ -33,17 +33,17 @@ const { chromium } = require('playwright'); const path = require('path');
   ok('mit Ausstattung: Fahrtraining und Ausfahrt frei; Zweispänner-Geschirr fehlt noch', v2.alt === '' && v2.ausf === '' && /Zweispänner-Geschirr/.test(v2.ponyZwei), JSON.stringify(v2));
   const t = await ev(() => { const n = spiel.boxen[0].pferd; const vor = skalaN(n, 'fahren').slice(); for (let i = 0; i < 200 && !(skalaN(n, 'fahren')[1] > 0 && skalaN(n, 'fahren')[0] >= 30); i++) { n.energie = 100; trainieren(n, i % 3 === 0 ? 'fahrausfahrt' : 'fahrtraining', i % 3 === 0 ? 'gelaende' : 'reitplatz', null); } return { vor, nach: skalaN(n, 'fahren').slice() }; });
   ok('Fahrtraining und Ausfahrt heben die Fahr-Ausbildung', t.nach[0] > t.vor[0] && t.nach[1] > t.vor[1], JSON.stringify(t));
-  await ev(() => { [0, 1].forEach(i => { const p = spiel.boxen[i].pferd; p.skalaF = [90, 80, 60, 50, 50]; }); });
+  await ev(() => { [0, 1].forEach(i => { const p = spiel.boxen[i].pferd; p.skalaF = [90, 80, 60, 50, 50]; }); const sh0 = spiel.boxen[1].pferd; if ((sh0.stockmass || sh0.zielStockmass) < 125) { sh0.stockmass = 125; sh0.zielStockmass = 125; } /* Pony-Mindestgröße einspännig 120 cm (FEI): Shelly auf 125 cm */ });
   const w = await ev(() => { const n = spiel.boxen[0].pferd; const d = diszWert(n, 'fahren'); return { f: fahrFaehig(n), liste: diszListe(n).includes('fahren'), wert: Math.round(d.wert), stufe: d.stufe, pony: ponyP(n), ponyShelly: ponyP(spiel.boxen[1].pferd), reiter: reiterGruppeVon('fahren') }; });
   ok('eingefahren: Disziplin Fahren erscheint mit Wert und Klasse, Norbert Pferd, Shelly Pony', w.f && w.liste && w.wert > 20 && w.stufe >= 0 && !w.pony && w.ponyShelly && w.reiter === 'fahren', JSON.stringify(w));
 
   // ===== 2. Kalender =====
   const k = await ev(() => { let T = null; for (let i = 0; i < 40 && !T; i++) { turnierKalender(); T = (spiel.turniere || []).find(t => t.typ === 'fahren'); if (!T) { gesund(); naechsteNacht(); } } document.getElementById('dlg').hidden = true;
     const alle = (spiel.turniere || []).filter(t => t.typ === 'fahren'), P = alle.flatMap(t => t.pruef);
-    return { n: alle.length, arten: [...new Set(P.map(p => p.fart))].sort(), klassen: [...new Set(P.map(p => p.stufe))].sort(), pony: P.some(p => p.pony) && P.some(p => !p.pony), kombiNurMS: P.filter(p => p.fart === 'kegel' || p.fart === 'dressur').every(p => true) && P.filter(p => p.fart === 'kombi').every(p => p.stufe >= 3),
+    return { n: alle.length, arten: [...new Set(P.map(p => p.fart))].sort(), klassen: [...new Set(P.map(p => p.stufe))].sort(), pony: P.some(p => p.pony) && P.some(p => !p.pony), kombiNurMS: P.filter(p => p.fart === 'kegel' || p.fart === 'dressur').every(p => true) && P.filter(p => p.fart === 'kombi').every(p => p.stufe >= 1) && P.filter(p => p.stufe === 0).every(p => p.fart === 'dressur' || p.fart === 'kegel') && P.filter(p => p.stufe === 4 && !p.jung).every(p => p.ab === 24) && P.filter(p => p.stufe < 4 && p.disz === 'fahren' && !p.jung).every(p => p.ab === 20),
       winter: alle.some(t => datum(t.tag).s === 3), efAlter: P.filter(p => p.fart === 'ef').map(p => p.jung.join('-') + '/' + p.stufe).filter((x, i, a) => a.indexOf(x) === i).sort() }; });
   ok('Fahrturniere im Kalender mit allen Prüfungsarten, Klassen E/A/M/S (ohne L), Ponys und Pferden', k.n >= 1 && k.arten.join() === 'dressur,ef,kegel,kombi,marathon' && !k.klassen.includes(2) && k.klassen.includes(0) && k.klassen.includes(4) && k.pony, JSON.stringify(k));
-  ok('Kombination nur ab Klasse M, nie im Winter', k.kombiNurMS && !k.winter, JSON.stringify(k));
+  ok('Kombination ab Klasse A, Klasse E nur Dressur und Kegel, Klasse S ab 6 Jahren (24 Jahreszeiten), nie im Winter', k.kombiNurMS && !k.winter, JSON.stringify(k));
   ok('Eignungsprüfung: 4–5-jährig Klasse A, 6–7-jährig Klasse M', k.efAlter.join() === '16-23/1,24-31/3', JSON.stringify(k.efAlter));
 
   // ===== 3. Voraussetzungen =====
@@ -67,7 +67,15 @@ const { chromium } = require('playwright'); const path = require('path');
   // erneutes Prüfen mit FA 5 / FA 4: Klasse A und S frei
   const g = await ev(() => { gesund(); turnierKalender(); const T = spiel.turniere.find(t => t.typ === 'fahren' && t.pruef.some(P => P.stufe === 4)) || (() => { for (let i = 0; i < 20; i++) { gesund(); naechsteNacht(); turnierKalender(); const x = spiel.turniere.find(t => t.typ === 'fahren' && t.pruef.some(P => P.stufe === 4)); if (x) return x; } })();
     const n = spiel.boxen[0].pferd; const P = T.pruef.find(p => p.fart === 'kegel' && p.stufe === 4 && !p.pony); return { fa: fahrAbzFehlt(P), du: reiterOptionen(n, T, P).find(o => o.id === 'du').ok }; });
-  ok('mit FA 4 ist auch Klasse S für dich frei (Rest ist Können)', g.fa === '' && !/FA/.test(g.du), JSON.stringify(g));
+  const g2 = await ev(() => { const T = spiel.turniere.find(t => t.typ === 'fahren' && t.pruef.some(P => P.stufe === 4)), n = spiel.boxen[0].pferd, P = T.pruef.find(p => p.fart === 'kegel' && p.stufe === 4 && !p.pony), PM = { disz: 'fahren', anspann: 1, stufe: 3, pony: false }, PA = { disz: 'fahren', anspann: 1, stufe: 1, pony: false };
+    const keep = spiel.fahrAbz, keepM = spiel.fahrM; spiel.fahrAbz = { fa5: 1 }; spiel.fahrM = 0; const o = { mOhneFA4: fahrAbzFehlt(PM), aMitFA5: fahrAbzFehlt(PA) };
+    spiel.fahrAbz = { fa5: 1, fa4: 1 }; o.mMitFA4 = fahrAbzFehlt(PM); o.sOhneErfolg = fahrAbzFehlt(P); o.sDu = reiterOptionen(n, T, P).find(x => x.id === 'du').ok; spiel.fahrM = FAHR_S_ERFOLGE; o.sMitErfolg = fahrAbzFehlt(P);
+    o.ponyMin = [fahrPonyMin({ anspann: 1 }), fahrPonyMin({ anspann: 2 }), fahrPonyMin({ anspann: 4 })]; const sh = spiel.boxen[1].pferd, sm = sh.stockmass; sh.stockmass = 115; o.shetty = [fahrSperre(sh, { pony: true, anspann: 1 }, null, true), fahrSperre(sh, { pony: true, anspann: 2 }, null, true)]; sh.stockmass = sm;
+    spiel.fahrAbz = keep; spiel.fahrM = keepM; return o; });
+  ok('Klasse M verlangt FA 4, Klasse A FA 5; Klasse S zusätzlich 3 Erfolge in Kombination Kl. M (klare Meldung)', /FA 4/.test(g2.mOhneFA4) && g2.aMitFA5 === '' && g2.mMitFA4 === '' && /erst nach Erfolgen in Klasse M/.test(g2.sOhneErfolg) && /Klasse S/.test(g2.sDu) && g2.sMitErfolg === '', JSON.stringify(g2));
+  ok('Pony-Mindestgröße: Einspänner 120 cm, Zwei-/Vierspänner 108 cm', g2.ponyMin.join() === '120,108,108' && /ab 120 cm/.test(g2.shetty[0]) && !/zu klein/.test(g2.shetty[1] || ''), JSON.stringify(g2.shetty));
+  await ev(() => { spiel.fahrM = FAHR_S_ERFOLGE; });
+  ok('mit FA 4 fehlt für Klasse S nur noch der Erfolgsnachweis', /erst nach Erfolgen/.test(g.fa), JSON.stringify(g));
 
   // ===== 5. Nennen mit echten Klicks, Turniertag, Ergebnis =====
   await ev(() => { spiel.admin = false; spiel.reiter.koennen.fahren = 50; });

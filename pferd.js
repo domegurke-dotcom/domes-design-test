@@ -93,15 +93,15 @@ const RASSEN = [
     text: "Barockes Rappenpferd mit hoch aufgesetztem Hals, üppiger Mähne und langem Kötenbehang.",
     farben: ["rappe"],
     k: { nk: 1, len: 1.0, depth: .47, legT: .095, neck: .6, nAng: 64, crest: .08, head: .44, hAng: 62, profile: -.1, hw: 1, jw: 1, muz: 1, ear: .11, mane: "lang", maneLen: .38, vol: 1.1, fore: 1, tail: .95, tvol: 1.2, tset: .1, feather: .75, croup: .5, hq: 1, eye: 1 } },
-  { id: "marwari", name: "Marwari", herkunft: "Indien (Rajasthan)", h: [145, 163],
+  { id: "marwari", name: "Marwari", herkunft: "Indien (Rajasthan)", h: [142, 157],   /* Batch 2 2.12.2026: ICAR n=226 Ø 150 cm, Profile 142–157 */
     text: "Kriegspferd der Rajputen – berühmt für die nach innen gebogenen Ohren, deren Spitzen sich berühren.",
-    farben: ["brauner", "fuchs", "dfuchs", "schimmel", "braunfalbe", "braunschecke"],
+    farben: ["brauner", "fuchs", "dfuchs", "rappe", "schimmel", "braunfalbe", "palomino", "bayroan", "braunschecke"],
     k: { nk: 0.3, len: 1.0, depth: .41, legT: .075, neck: .56, nAng: 58, crest: .04, head: .42, hAng: 55, profile: .3, hw: .95, jw: 1, muz: .9, ear: .115, curl: true, mane: "lang", maneLen: .12, vol: .6, fore: .4, tail: .7, tvol: .8, tset: .5, feather: 0, croup: .3, hq: 1, eye: 1.1 } },
   { id: "fjord", name: "Fjordpferd (Norweger)", herkunft: "Norwegen", h: [135, 150],
     text: "Kompaktes Falbpferd aus Norwegen. Fünf Farbschläge: Braunfalbe (norweg. brunblakk, rund 90 %), Rotfalbe (rødblakk), Mausfalbe (grå), Weißfalbe (ulsblakk) und Gelbfalbe (gulblakk, sehr selten). Typisch sind die Urzeichnung – Aalstrich vom Schweif über den Rücken bis in die Mähne, oft Zebrastreifen an den Beinen und dunkle Streifen am Widerrist bzw. an der Schulter – und die kurz und aufrecht geschnittene Stehmähne mit dunklem Mittelstreifen. Weiße Abzeichen sind im Zuchtstandard unerwünscht: höchstens ein kleiner Stern bei Stuten und Wallachen, bei Hengsten gar keines",
     farben: ["braunfalbe", "rotfalbe", "mausfalbe", "weissfalbe", "gelbfalbe"], farbAnteil: { braunfalbe: .885, rotfalbe: .05, mausfalbe: .04, weissfalbe: .02, gelbfalbe: .005 },
     k: { nk: 1, len: .98, depth: .52, legT: .1, neck: .45, nAng: 48, crest: .08, head: .44, hAng: 50, profile: 0, hw: 1.1, jw: 1.1, muz: 1, ear: .085, mane: "fjord", maneLen: 0, vol: 1, fore: .5, tail: .75, tvol: 1, tset: .2, feather: .15, croup: .5, hq: 1.05, eye: 1 } },
-  { id: "haflinger", name: "Haflinger", herkunft: "Südtirol / Österreich", h: [138, 150],
+  { id: "haflinger", name: "Haflinger", herkunft: "Südtirol / Österreich", h: [144, 152],   /* Batch 2 2.12.2026: Zuchtziel Rheinland 144–152 */
     text: "Kräftiges Gebirgspferd, immer fuchsfarben mit heller Flachsmähne.",
     farben: ["hellfuchs", "dunkelfuchs"],
     k: { nk: 0.8, len: 1.0, depth: .5, legT: .095, neck: .48, nAng: 50, crest: .06, head: .42, hAng: 52, profile: 0, hw: 1.05, jw: 1.05, muz: 1, ear: .09, mane: "lang", maneLen: .2, vol: .9, fore: .8, tail: .8, tvol: 1, tset: .3, feather: .1, croup: .6, hq: 1.05, eye: 1 } },
@@ -123,18 +123,18 @@ const RASSEN = [
     text: "Kleines, robustes Pony mit kurzen Beinen, dichtem Fell, üppiger Mähne und großem Kopf im Verhältnis.",
     farben: ["rappe", "brauner", "fuchs", "dfuchs", "schimmel", "windfarben", "rappschecke", "braunschecke"],
     k: { nk: 1, kb: 0.04, kw: 6, ts: 0.56, len: .98, depth: .56, legT: .12, neck: .38, nAng: 45, crest: .06, head: .47, hAng: 52, profile: 0, hw: 1.1, jw: 1.1, muz: 1, ear: .08, mane: "lang", maneLen: .28, vol: 1.3, fore: 1.2, tail: .9, tvol: 1.3, tset: .2, feather: .2, croup: .5, hq: 1, eye: 1.05 } },
-  { id: "shire", name: "Shire Horse", herkunft: "England", h: [168, 190],
+  { id: "shire", name: "Shire Horse", herkunft: "England", h: [163, 190],
     text: "Eines der größten Pferde der Welt: massiger Kaltblüter mit Ramsnase und langem Fesselbehang.",
     farben: ["rappe", "brauner", "sa_brauner", "dunkelbrauner", "sa_rappe", "schimmel"],
     k: { nk: 1, len: 1.08, depth: .5, legT: .125, neck: .55, nAng: 55, crest: .08, head: .48, hAng: 55, profile: .6, hw: 1.1, jw: 1, muz: 1.05, ear: .1, mane: "lang", maneLen: .15, vol: 1, fore: .6, tail: .6, tvol: 1, tset: .2, feather: 1, croup: .6, hq: 1.05, eye: .95 } },
-  { id: "andalusier", name: "Andalusier (PRE)", herkunft: "Spanien", h: [152, 166],
-    text: "Barockpferd mit leicht geramsnastem Kopf, kräftigem, hoch aufgesetztem Hals und welliger Langmähne.",
-    farben: ["schimmel", "apfelschimmel", "fliegenschimmel", "brauner", "rappe"],
-    k: { nk: 0.9, len: .98, depth: .46, legT: .085, neck: .57, nAng: 62, crest: .09, head: .42, hAng: 60, profile: .45, hw: 1, jw: 1, muz: 1, ear: .1, mane: "lang", maneLen: .3, vol: 1.1, fore: .9, tail: .85, tvol: 1.1, tset: .2, feather: .05, croup: .7, hq: 1, eye: 1 } },
+  { id: "andalusier", name: "Andalusier (PRE)", herkunft: "Spanien", h: [152, 172],
+    text: "Barockpferd mit ausdrucksvollem, geradem bis leicht gewölbtem Kopf, kräftigem, hoch aufgesetztem Hals und welliger Langmähne.",
+    farben: ["schimmel", "apfelschimmel", "fliegenschimmel", "brauner", "rappe", "braunfalbe", "mausfalbe"], farbAnteil: { schimmel: .5, apfelschimmel: .15, fliegenschimmel: .1, brauner: .12, rappe: .07, braunfalbe: .04, mausfalbe: .02 },   /* 2.12.2026: Falben laut Rheinland-Zuchtprogramm häufig; Anteile selbst gesetzt */
+    k: { nk: 0.9, len: .98, depth: .46, legT: .085, neck: .57, nAng: 62, crest: .09, head: .42, hAng: 60, profile: .2, hw: 1, jw: 1, muz: 1, ear: .1, mane: "lang", maneLen: .3, vol: 1.1, fore: .9, tail: .85, tvol: 1.1, tset: .2, feather: .05, croup: .7, hq: 1, eye: 1 } },
   { id: "lipizzaner", name: "Lipizzaner", herkunft: "Slowenien / Österreich", h: [148, 158],
-    text: "Die weißen Pferde der Spanischen Hofreitschule – kompakt, mit Ramskopf. Fohlen kommen dunkel zur Welt.",
-    farben: ["schimmel", "apfelschimmel", "fliegenschimmel", "brauner", "rappe"],
-    k: { nk: 0.8, len: .97, depth: .47, legT: .09, neck: .52, nAng: 58, crest: .08, head: .44, hAng: 58, profile: .6, hw: 1, jw: 1, muz: 1, ear: .1, mane: "lang", maneLen: .2, vol: .9, fore: .7, tail: .75, tvol: 1, tset: .3, feather: 0, croup: .6, hq: 1, eye: 1 } },
+    text: "Die weißen Pferde der Spanischen Hofreitschule – kompakt, mit geradem bis leicht gewölbtem Kopf. Fohlen kommen dunkel zur Welt.",
+    farben: ["schimmel", "apfelschimmel", "fliegenschimmel", "brauner", "rappe", "fuchs"], farbAnteil: { schimmel: .62, apfelschimmel: .17, fliegenschimmel: .12, brauner: .05, rappe: .02, fuchs: .02 },   /* 2.12.2026: Piber heute über 90 % Schimmel, dunkle Farben selten (Ursprungszuchtbuch) */
+    k: { nk: 0.8, len: .97, depth: .47, legT: .09, neck: .52, nAng: 58, crest: .08, head: .44, hAng: 58, profile: .35, hw: 1, jw: 1, muz: 1, ear: .1, mane: "lang", maneLen: .2, vol: .9, fore: .7, tail: .75, tvol: 1, tset: .3, feather: 0, croup: .6, hq: 1, eye: 1 } },
   { id: "vollblut", name: "Englisches Vollblut", herkunft: "England", h: [155, 172],
     text: "Das Rennpferd schlechthin: lange Beine, tiefe Brust, langer schräger Hals und feiner Kopf.",
     farben: ["brauner", "dunkelbrauner", "fuchs", "dfuchs", "rappe", "schimmel"],
@@ -149,7 +149,7 @@ const RASSEN = [
     k: { len: 1.03, depth: .44, legT: .08, neck: .56, nAng: 42, crest: .04, head: .45, hAng: 48, profile: 0, hw: .96, jw: 1, muz: .96, ear: .11, mane: "kurz", maneLen: .1, vol: .75, fore: .35, tail: .65, tvol: .7, tset: .32, feather: 0, croup: .34, hq: 1.06, eye: 1 } },
   { id: "standardbred", name: "Standardbred (Amerikanischer Traber)", herkunft: "USA", h: [152, 163],
     text: "Der schnellste Traber der Welt und Grundlage fast aller Traberzuchten; läuft im Trab oder – als Passgänger – im Pass. Etwas schwerer als ein Vollblut, großer Kopf, oft mit Ramsnase.",
-    farben: ["brauner", "dunkelbrauner", "rappe", "fuchs"],
+    farben: ["brauner", "dunkelbrauner", "rappe", "fuchs", "schimmel", "bayroan", "blueroan"], farbAnteil: { brauner: .45, dunkelbrauner: .2, rappe: .1, fuchs: .22, schimmel: .015, bayroan: .01, blueroan: .005 },   /* 2.12.2026: USTA ohne Farbvorschrift, Schimmel/Roan selten belegt; Anteile selbst gesetzt */
     k: { len: 1.04, depth: .43, legT: .08, neck: .54, nAng: 40, crest: .04, head: .46, hAng: 48, profile: .25, hw: .97, jw: 1.02, muz: .97, ear: .12, mane: "kurz", maneLen: .08, vol: .7, fore: .3, tail: .65, tvol: .65, tset: .32, feather: 0, croup: .33, hq: 1.08, eye: 1 } },
   { id: "quarter", name: "Quarter Horse", herkunft: "USA", h: [142, 163],
     text: "Muskulöses Westernpferd mit kurzem Kopf, großen Ganaschen und extrem kräftiger Hinterhand.",
@@ -158,19 +158,19 @@ const RASSEN = [
     k: { nk: 0.7, len: .96, depth: .47, legT: .09, neck: .5, nAng: 54, crest: .05, head: .42, hAng: 56, profile: 0, hw: 1.08, jw: 1.06, muz: .95, ear: .085, mane: "kurz", maneLen: .06, vol: .8, fore: .3, tail: .65, tvol: .8, tset: .1, feather: 0, croup: .5, hq: 1.2, eye: 1 } },
   { id: "hannoveraner", name: "Hannoveraner", herkunft: "Deutschland", h: [160, 175],
     text: "Großrahmiges Warmblut für Dressur und Springen – langer Hals, gerader Kopf, viel Rahmen.",
-    farben: ["brauner", "dunkelbrauner", "fuchs", "dfuchs", "rappe", "schimmel"],
+    farben: ["brauner", "dunkelbrauner", "fuchs", "dfuchs", "rappe", "schimmel", "palomino", "buckskin", "isabell", "to_brauner", "to_fuchs", "to_rappe"], farbAnteil: { brauner: .348, dunkelbrauner: .2, fuchs: .2, dfuchs: .08, rappe: .08, schimmel: .06, palomino: .008, buckskin: .008, isabell: .002, to_brauner: .008, to_fuchs: .004, to_rappe: .002 },   /* 2.12.2026: seit 4.5.2023 alle Farben im Zuchtprogramm zugelassen (Hannoveraner Verband); Anteile selbst gesetzt */
     k: { nk: 0.4, len: 1.03, depth: .45, legT: .09, neck: .6, nAng: 52, crest: .05, head: .44, hAng: 55, profile: 0, hw: 1, jw: 1, muz: 1, ear: .1, mane: "kurz", maneLen: .05, vol: .7, fore: .3, tail: .65, tvol: .8, tset: .3, feather: 0, croup: .4, hq: 1, eye: 1 } },
   // Holsteiner und Oldenburger (v1033, Dome 14.11.2026) – Spielkopf wie Hannoveraner, bis Dome eigene Köpfe zeichnet
   { id: "holsteiner", name: "Holsteiner", herkunft: "Schleswig-Holstein / Deutschland", h: [160, 175],
     text: "Großrahmiges, kräftiges Warmblut aus Holstein mit viel Vollblut im Pedigree – vor allem für das Springen gezüchtet, mit starker Hinterhand und viel Vermögen.",
     farben: ["brauner", "dunkelbrauner", "fuchs", "dfuchs", "rappe", "schimmel"],
     k: { nk: 0.4, len: 1.02, depth: .46, legT: .092, neck: .58, nAng: 52, crest: .06, head: .44, hAng: 55, profile: 0, hw: 1, jw: 1.02, muz: 1, ear: .1, mane: "kurz", maneLen: .05, vol: .7, fore: .3, tail: .65, tvol: .8, tset: .3, feather: 0, croup: .45, hq: 1.06, eye: 1 } },
-  { id: "oldenburger", name: "Oldenburger", herkunft: "Oldenburger Land / Deutschland", h: [162, 175],
+  { id: "oldenburger", name: "Oldenburger", herkunft: "Oldenburger Land / Deutschland", h: [160, 170],
     text: "Modernes Sportpferd aus dem Oldenburger Land – vor allem für die Dressur gezüchtet, langbeinig, mit langem Hals und schwungvollen, raumgreifenden Gängen.",
     farben: ["brauner", "dunkelbrauner", "rappe", "fuchs", "dfuchs", "schimmel"],
     k: { nk: 0.35, len: 1.03, depth: .44, legT: .088, neck: .62, nAng: 54, crest: .05, head: .43, hAng: 55, profile: 0, hw: .98, jw: 1, muz: .98, ear: .1, mane: "kurz", maneLen: .05, vol: .7, fore: .3, tail: .65, tvol: .8, tset: .32, feather: 0, croup: .38, hq: 1, eye: 1.02 } },
   // Westfale (26.11.2026, Dome: Westfale/Connemara/Welsh Pony einbauen) – Spielkopf wie die anderen Warmblüter (Keilkopf), bis Dome eigene Köpfe zeichnet
-  { id: "westfale", name: "Westfale", herkunft: "Westfalen / Deutschland", h: [160, 175],
+  { id: "westfale", name: "Westfale", herkunft: "Westfalen / Deutschland", h: [158, 178],
     text: "Vielseitiges Sportpferd aus Westfalen, einem der größten Warmblut-Zuchtgebiete der Welt – im Springen und in der Dressur erfolgreich, kräftig gebaut und leistungsbereit. Erkennbar am Brand „W“ im gekrönten Schild.",
     farben: ["brauner", "dunkelbrauner", "fuchs", "dfuchs", "rappe", "schimmel", "palomino", "buckskin", "russbuckskin"],
     k: { nk: 0.4, len: 1.025, depth: .455, legT: .09, neck: .59, nAng: 52, crest: .055, head: .44, hAng: 55, profile: 0, hw: 1, jw: 1.01, muz: 1, ear: .1, mane: "kurz", maneLen: .05, vol: .7, fore: .3, tail: .65, tvol: .8, tset: .3, feather: 0, croup: .42, hq: 1.03, eye: 1 } },
@@ -190,33 +190,33 @@ const RASSEN = [
     farben: ["brauner", "dunkelbrauner", "fuchs", "dfuchs", "rappe", "schimmel", "palomino", "buckskin"],
     k: { nk: 0.38, len: 1.03, depth: .45, legT: .088, neck: .6, nAng: 53, crest: .05, head: .44, hAng: 55, profile: 0, hw: .99, jw: 1, muz: 1, ear: .1, mane: "kurz", maneLen: .05, vol: .7, fore: .3, tail: .65, tvol: .8, tset: .32, feather: 0, croup: .4, hq: 1.03, eye: 1 } },
   // Selle Français (Etappe H, 28.11.2026) – Spielkopf wie die anderen Warmblüter, bis Dome eigene Köpfe zeichnet
-  { id: "selle", name: "Selle Français", herkunft: "Frankreich (Normandie)", h: [160, 175],
+  { id: "selle", name: "Selle Français", herkunft: "Frankreich (Normandie)", h: [155, 180],
     text: "Das französische Springpferd schlechthin: 1958 aus den Halbblut-Schlägen der Normandie, des Limousin und der Vendée zusammengelegt, mit viel Vollblut, Anglo-Araber und Traber im Pedigree – sportlich, rittig und leichtfüßig, häufig Braune und Füchse mit weißen Abzeichen.",
     farben: ["brauner", "dunkelbrauner", "fuchs", "dfuchs", "rappe", "schimmel", "palomino", "buckskin"],
     k: { nk: 0.38, len: 1.01, depth: .44, legT: .088, neck: .59, nAng: 52, crest: .05, head: .42, hAng: 54, profile: -.05, hw: .98, jw: 1.02, muz: .98, ear: .1, mane: "kurz", maneLen: .05, vol: .65, fore: .3, tail: .62, tvol: .75, tset: .35, feather: 0, croup: .4, hq: 1.04, eye: 1.04 } },
   // Lusitano (Etappe H, 28.11.2026) – Spielkopf wie der Andalusier (Barock), bis Dome eigene Köpfe zeichnet
   { id: "lusitano", name: "Lusitano (PSL)", herkunft: "Portugal", h: [150, 166],
     text: "Das portugiesische Reitpferd mit leicht gewölbtem Profil, rundlicher Kruppe und beweglichem, bequemem Gang – seit Jahrhunderten Stierkampf-, Kriegs- und Hofreitpferd, heute in Dressur und Working Equitation zu Hause.",
-    farben: ["schimmel", "apfelschimmel", "fliegenschimmel", "brauner", "dunkelbrauner", "rappe", "fuchs"],
+    farben: ["schimmel", "apfelschimmel", "fliegenschimmel", "brauner", "dunkelbrauner", "rappe", "fuchs", "buckskin", "palomino", "isabell"], farbAnteil: { schimmel: .38, apfelschimmel: .08, fliegenschimmel: .06, brauner: .17, dunkelbrauner: .074, rappe: .06, fuchs: .036, buckskin: .081, isabell: .036, palomino: .019 },   /* 2.12.2026 Batch 5: APSL-Zuchttiere 1990–2021 (Vicente et al. 2024, n = 24.693): Schimmel 51,9, Braun 24,4, baio 8,1, Rappe 6,0, Fuchs 3,6, Isabell 3,6, Palomino 1,9 % */
     k: { nk: .85, len: .97, depth: .46, legT: .085, neck: .55, nAng: 60, crest: .08, head: .42, hAng: 60, profile: .35, hw: 1, jw: 1, muz: 1, ear: .1, mane: "lang", maneLen: .3, vol: 1.05, fore: .9, tail: .85, tvol: 1.1, tset: .2, feather: .05, croup: .65, hq: 1, eye: 1 } },
   { id: "isi", name: "Islandpferd", herkunft: "Island", h: [125, 145],
     text: "Robustes Gangpferd (Tölt!) mit dichter Doppelmähne und fast allen Farben der Pferdewelt.",
-    farben: ["fuchs", "dfuchs", "brauner", "rappe", "schimmel", "braunfalbe", "mausfalbe", "palomino", "windfarben", "isabell", "fuchsschecke", "braunschecke"],
+    farben: ["fuchs", "dfuchs", "brauner", "rappe", "schimmel", "braunfalbe", "mausfalbe", "palomino", "windfarben", "isabell", "fuchsschecke", "braunschecke", "rappschecke"],   /* 2.12.2026 Batch 5: FEIF G3.1 – Tobiano recht häufig auf allen Grundfarben */
     k: { nk: 0.7, len: 1.0, depth: .53, legT: .1, neck: .45, nAng: 50, crest: .06, head: .44, hAng: 52, profile: 0, hw: 1.05, jw: 1.05, muz: 1, ear: .08, mane: "lang", maneLen: .25, vol: 1.3, fore: 1.1, tail: .9, tvol: 1.3, tset: .2, feather: .15, croup: .6, hq: 1, eye: 1 } },
   { id: "tinker", name: "Tinker (Irish Cob)", herkunft: "Irland / Großbritannien", h: [135, 160],
     text: "Kräftiger Cob, meist gescheckt, mit langer Mähne, Bart und üppigem Fesselbehang.",
-    farben: ["rappschecke", "braunschecke", "fuchsschecke", "rappe"],
+    farben: ["rappschecke", "braunschecke", "fuchsschecke", "rappe", "brauner", "fuchs", "schimmel", "palomino", "isabell", "bayroan"], farbAnteil: { rappschecke: .3, braunschecke: .2, fuchsschecke: .16, rappe: .12, brauner: .08, fuchs: .06, schimmel: .02, palomino: .03, isabell: .01, bayroan: .02 },   /* 2.12.2026 Batch 5: Zuchtprogramm 2025 „alle Farben“, Irish Cob Standard: alle Volltöne inkl. Schimmel/Palomino/Roan, Isabell selten; Anteile selbst gesetzt */
     k: { nk: 1, len: 1.02, depth: .52, legT: .115, neck: .5, nAng: 52, crest: .1, head: .46, hAng: 55, profile: .4, hw: 1.1, jw: 1, muz: 1.05, ear: .09, mane: "lang", maneLen: .3, vol: 1.3, fore: 1.1, tail: .9, tvol: 1.3, tset: .15, feather: 1, croup: .7, hq: 1.05, eye: 1 } },
-  { id: "tekke", name: "Achal-Tekkiner", herkunft: "Turkmenistan", h: [147, 163],
+  { id: "tekke", name: "Achal-Tekkiner", herkunft: "Turkmenistan", h: [150, 168],
     text: "Schlankes Wüstenpferd mit langem Hals, feiner, kurzer Mähne und einzigartigem metallischem Fellglanz.",
     farben: ["isabell", "palomino", "buckskin", "brauner", "fuchs", "dfuchs", "rappe", "schimmel"],
     k: { len: 1.06, depth: .41, legT: .07, neck: .56, nAng: 56, crest: .02, head: .41, hAng: 54, profile: -.1, hw: .92, jw: 1, muz: .92, ear: .11, earDx: -1.6, mane: "kurz", maneLen: .03, vol: .4, fore: .15, tail: .55, tvol: .45, tset: .4, feather: 0, croup: .3, hq: .95, eye: 1.1, metallic: true } },
   // ---------- Veredler-Rassen (v316) – Spielkopf, bis Dome eigene Köpfe zeichnet ----------
   { id: "trakehner", name: "Trakehner", herkunft: "Ostpreußen / Deutschland", h: [160, 170],
     text: "Edles Reitpferd mit feinem Kopf, langem Hals und viel Ausdruck – ältestes deutsches Warmblut, darf auch andere Warmblutrassen veredeln.",
-    farben: ["brauner", "dunkelbrauner", "fuchs", "dfuchs", "rappe", "schimmel"],
+    farben: ["brauner", "dunkelbrauner", "fuchs", "dfuchs", "rappe", "schimmel", "palomino", "buckskin", "isabell"], farbAnteil: { brauner: .33, dunkelbrauner: .2, fuchs: .2, dfuchs: .08, rappe: .1, schimmel: .06, palomino: .005, buckskin: .004, isabell: .001 },   /* 2.12.2026 Batch 5: Zuchtprogramm „alle Farben“, Cream/Palomino vereinzelt; Anteile selbst gesetzt */
     k: { nk: 0.3, len: 1.01, depth: .43, legT: .084, neck: .61, nAng: 53, crest: .04, head: .41, hAng: 54, profile: -.15, hw: .96, jw: 1.05, muz: .94, ear: .1, mane: "kurz", maneLen: .05, vol: .65, fore: .3, tail: .65, tvol: .75, tset: .4, feather: 0, croup: .35, hq: 1, eye: 1.08 } },
-  { id: "welshcob", name: "Welsh Cob (Sektion D)", herkunft: "Wales", h: [137, 155],
+  { id: "welshcob", name: "Welsh Cob (Sektion D)", herkunft: "Wales", h: [137, 158],
     text: "Kraftvoller, temperamentvoller Cob aus Wales mit spektakulärem Trab, dichter Mähne und leichtem Fesselbehang – robust und genügsam.",
     farben: ["fuchs", "dfuchs", "brauner", "rappe", "dunkelbrauner", "palomino", "buckskin", "schimmel"],
     k: { nk: 0.9, len: .98, depth: .5, legT: .1, neck: .52, nAng: 58, crest: .09, head: .42, hAng: 55, profile: -.1, hw: 1.04, jw: 1.1, muz: .95, ear: .085, mane: "lang", maneLen: .22, vol: 1.1, fore: .8, tail: .8, tvol: 1.1, tset: .35, feather: .35, croup: .5, hq: 1.05, eye: 1.1 } },
@@ -236,12 +236,12 @@ const RASSEN = [
     k: { nk: .9, len: .96, depth: .5, legT: .1, neck: .5, nAng: 56, crest: .07, head: .4, hAng: 55, profile: -.35, hw: 1, jw: 1.1, muz: .88, ear: .08, mane: "lang", maneLen: .2, vol: 1, fore: .7, tail: .85, tvol: 1, tset: .55, feather: .08, croup: .35, hq: 1.04, eye: 1.18 } },
   { id: "welshc", name: "Welsh Pony im Cob-Typ (Sektion C)", herkunft: "Wales", h: [125, 137],
     text: "Das Welsh Pony im Cob-Typ, bis 137 cm: kräftiger und knochenstärker als das Reitpony, mit Fesselbehang, hoher Aktion und ruhigem Wesen – für Erwachsene und Kinder und im Fahrsport (A × C, B × C, C × C und A × D = C).",
-    farben: ["brauner", "dunkelbrauner", "fuchs", "dfuchs", "rappe", "palomino", "buckskin", "schimmel", "braunfalbe", "mausfalbe", "weissfalbe", "windfarben"],
-    k: { nk: .85, len: .97, depth: .5, legT: .1, neck: .5, nAng: 57, crest: .08, head: .41, hAng: 55, profile: -.2, hw: 1.03, jw: 1.1, muz: .92, ear: .085, mane: "lang", maneLen: .2, vol: 1.05, fore: .75, tail: .8, tvol: 1.05, tset: .4, feather: .25, croup: .45, hq: 1.05, eye: 1.12 } },
+    farben: ["brauner", "dunkelbrauner", "fuchs", "dfuchs", "rappe", "palomino", "buckskin", "schimmel", "braunfalbe", "mausfalbe", "weissfalbe", "windfarben", "bayroan", "blueroan", "rotschimmel"],
+    k: { nk: .85, len: .97, depth: .5, legT: .1, neck: .5, nAng: 57, crest: .08, head: .41, hAng: 55, profile: -.1, hw: 1.03, jw: 1.1, muz: .92, ear: .085, mane: "lang", maneLen: .2, vol: 1.05, fore: .75, tail: .8, tvol: 1.05, tset: .4, feather: .25, croup: .45, hq: 1.05, eye: 1.12 } },
   { id: "clydesdale", name: "Clydesdale", herkunft: "Schottland", h: [163, 183],
     text: "Schottischer Kaltblüter mit viel Weiß (Sabino), hohem Gang und langem, seidigem Fesselbehang – etwas leichter und höherbeiniger als das Shire.",
-    farben: ["sa_brauner", "sa_rappe", "brauner", "sa_fuchs", "rappe"],
-    k: { nk: 1, len: 1.05, depth: .49, legT: .118, neck: .57, nAng: 57, crest: .08, head: .47, hAng: 56, profile: .45, hw: 1.08, jw: 1, muz: 1.05, ear: .1, mane: "lang", maneLen: .14, vol: .95, fore: .6, tail: .6, tvol: .95, tset: .2, feather: 1, croup: .55, hq: 1.05, eye: .95 } },
+    farben: ["sa_brauner", "sa_rappe", "brauner", "sa_fuchs", "rappe", "bayroan", "blueroan", "rotschimmel"],
+    k: { nk: 1, len: 1.05, depth: .49, legT: .118, neck: .57, nAng: 57, crest: .08, head: .47, hAng: 56, profile: 0, hw: 1.08, jw: 1, muz: 1.05, ear: .1, mane: "lang", maneLen: .14, vol: .95, fore: .6, tail: .6, tvol: .95, tset: .2, feather: 1, croup: .55, hq: 1.05, eye: .95 } },
   { id: "fell", name: "Fell-Pony", herkunft: "England (Cumbria)", h: [132, 142],
     text: "Robustes Bergpony aus Nordengland, meist schwarz, mit üppiger Mähne und Fesselbehang – trittsicher, ausdauernd und sehr genügsam.",
     farben: ["rappe", "brauner", "dunkelbrauner", "schimmel"],
@@ -259,12 +259,12 @@ const RASSEN = [
     farben: ["schimmel", "apfelschimmel", "fliegenschimmel", "brauner", "fuchs", "dfuchs", "rappe"],
     k: { len: .98, depth: .43, legT: .075, neck: .57, nAng: 54, crest: .03, head: .37, hAng: 52, profile: -.6, hw: .93, jw: 1.15, muz: .84, ear: .09, mane: "lang", maneLen: .12, vol: .6, fore: .45, tail: .62, tvol: .7, tset: .85, feather: 0, croup: .1, hq: 1, eye: 1.25 } },
   // v442 (Dome): Appaloosa, Knabstrupper, Paint Horse – Tigerpferde (Leopard-Komplex) und gescheckter Quarter-Typ
-  { id: "appaloosa", name: "Appaloosa", herkunft: "USA (Nez Percé)", h: [142, 160],
+  { id: "appaloosa", name: "Appaloosa", herkunft: "USA (Nez Percé)", h: [142, 165],
     text: "Kompaktes, trittsicheres Westernpferd mit Tigerscheckung – dazu gefleckte Haut, weiße Lederhaut, gestreifte Hufe und oft eine dünne Mähne.",
     farben: ["sb_brauner", "sb_rappe", "sb_fuchs", "tg_brauner", "tg_fuchs", "fs_brauner", "sk_brauner", "brauner", "fuchs", "dfuchs", "rappe"],
     warnung: "Appaloosas tragen das Leopard-Gen (Lp). Werden zwei Lp-Träger verpaart, ist jedes vierte Fohlen Lp/Lp und damit nachtblind (CSNB). Außerdem neigen Tigerpferde stark zur Mondblindheit (periodische Augenentzündung).",
     k: { nk: 0.5, len: .98, depth: .46, legT: .085, neck: .52, nAng: 52, crest: .04, head: .42, hAng: 55, profile: 0, hw: 1.04, jw: 1.04, muz: .95, ear: .085, mane: "kurz", maneLen: .05, vol: .45, fore: .15, tail: .5, tvol: .45, tset: .15, feather: 0, croup: .45, hq: 1.12, eye: 1 } },
-  { id: "knabstrupper", name: "Knabstrupper", herkunft: "Dänemark", h: [145, 168],
+  { id: "knabstrupper", name: "Knabstrupper", herkunft: "Dänemark", h: [148, 168],
     text: "Dänisches Tigerpferd vom Pony- bis zum Sporttyp – meist Tigerschecke, vielseitig in Dressur und Springen, menschenbezogen und klug.",
     farben: ["tg_brauner", "tg_rappe", "tg_fuchs", "fs_rappe", "sb_brauner", "sb_fuchs", "brauner", "fuchs", "dfuchs", "rappe"],
     warnung: "Knabstrupper tragen das Leopard-Gen (Lp). Werden zwei Lp-Träger verpaart, ist jedes vierte Fohlen Lp/Lp und damit nachtblind (CSNB). Außerdem neigen Tigerpferde stark zur Mondblindheit (periodische Augenentzündung).",
@@ -1394,7 +1394,7 @@ function zeichnePferd(rasseId, farbId, opt = {}) {
 const PROFIL = {
   lusitano: { gang: [6.2, 6, 6], char: [60, 65, 75, 80, 80, 65, 70], dress: .95, koerper: [75, 65, 55, 60, 75, 80, 75, 65, 65, 70], kopf: [75, 70, 70] },
   selle: { gang: [6.5, 6.5, 6.5], char: [70, 62, 75, 68, 82, 58, 70], dress: .85, koerper: [78, 76, 75, 72, 68, 80, 75, 68, 70, 68], kopf: [75, 70, 78] },
-  reitpony: { gang: [6, 6.5, 6], char: [60, 65, 75, 75, 80, 70, 55], dress: .9, koerper: [72, 72, 60, 64, 70, 76, 72, 72, 70, 72], kopf: [72, 66, 72] },   // Etappe H: raumgreifend, elastisch, vielseitig; alles selbst gesetzt
+  reitpony: { gang: [6, 6.5, 6], char: [52, 65, 75, 75, 80, 78, 48], dress: .9, koerper: [72, 72, 60, 64, 70, 76, 72, 72, 70, 72], kopf: [72, 66, 72] },   // Etappe H: raumgreifend, elastisch, vielseitig; alles selbst gesetzt
   orlow: { gang: [6, 7.5, 5.5], char: [70, 65, 80, 75, 80, 70, 70], dress: .65, koerper: [75, 80, 82, 85, 62, 72, 66, 80, 72, 78], kopf: [72, 65, 70] },   // Etappe H: Trab etwas unter dem Standardbred, mehr Zähigkeit/Konstitution; selbst gesetzt nach VNIIK-Zuchtplan
   kwpn: { gang: [6.5, 6.5, 6.5], char: [60, 60, 70, 70, 80, 60, 65], dress: 1.02, koerper: [76, 70, 65, 65, 65, 80, 75, 65, 65, 65], kopf: [75, 70, 70] },
   araber:       { gang: [5.5, 5.5, 6],   char: [80, 50, 85, 75, 70, 45, 80], dress: .75, koerper: [55, 90, 75, 70, 70, 75, 70, 85, 85, 80], kopf: [75, 55, 80] },
@@ -1407,16 +1407,16 @@ const PROFIL = {
   shetty:       { gang: [4.5, 5, 4.5],   char: [55, 70, 80, 60, 40, 75, 30], dress: .55, koerper: [75, 70, 30, 50, 70, 55, 60, 85, 70, 85], kopf: [55, 45, 65] },
   shire:        { gang: [5.5, 5, 4.5],   char: [20, 75, 45, 85, 70, 90, 30], dress: .5, koerper: [85, 55, 30, 30, 30, 45, 50, 75, 55, 65], kopf: [55, 70, 40] },
   andalusier:   { gang: [6, 6, 6],       char: [60, 65, 75, 80, 80, 65, 70], dress: .95, koerper: [75, 65, 55, 60, 75, 80, 75, 65, 65, 70], kopf: [75, 70, 70] },
-  lipizzaner:   { gang: [5.5, 6, 5.5],   char: [55, 65, 75, 75, 85, 70, 65], dress: 1, koerper: [80, 65, 50, 60, 70, 80, 75, 70, 65, 75], kopf: [80, 75, 65] },
+  lipizzaner:   { gang: [5.5, 6, 5.5],   char: [55, 65, 75, 75, 85, 70, 75], dress: 1, koerper: [80, 65, 50, 60, 70, 80, 75, 70, 65, 75], kopf: [80, 75, 65] },
   vollblut:     { gang: [5.5, 5.5, 7.5], char: [90, 55, 85, 60, 80, 35, 85], dress: .7, koerper: [65, 80, 95, 90, 60, 70, 65, 60, 70, 55], kopf: [70, 55, 85] },
   traber:       { gang: [5.5, 8, 5.5], char: [80, 60, 80, 65, 75, 45, 80], dress: .55, koerper: [65, 80, 85, 92, 60, 75, 65, 60, 70, 60], kopf: [65, 60, 75] },   // Trab im Mittelpunkt (selbst gesetzt)
   franztraber:  { gang: [6, 8, 6], char: [70, 65, 80, 65, 70, 50, 75], dress: .6, koerper: [70, 80, 80, 95, 65, 75, 65, 60, 70, 60], kopf: [65, 60, 75] },
   standardbred: { gang: [5.5, 8.5, 5], char: [80, 60, 80, 65, 75, 45, 80], dress: .5, koerper: [65, 85, 88, 90, 60, 75, 65, 60, 70, 60], kopf: [65, 60, 75] },
   quarter:      { gang: [5.5, 5, 6],     char: [35, 75, 65, 80, 80, 85, 40], dress: .75, koerper: [80, 60, 75, 90, 90, 65, 75, 75, 70, 75], kopf: [65, 70, 85] },
   hannoveraner: { gang: [6.5, 6.5, 6.5], char: [60, 60, 70, 70, 80, 60, 65], dress: 1, koerper: [75, 70, 65, 65, 65, 80, 75, 65, 65, 65], kopf: [75, 70, 70] },
-  holsteiner: { gang: [6.5, 6.5, 6.5], char: [60, 60, 70, 70, 80, 60, 65], dress: .95, koerper: [80, 70, 65, 65, 65, 80, 75, 65, 65, 65], kopf: [75, 70, 70] },
-  oldenburger: { gang: [6.5, 6.5, 6.5], char: [60, 60, 70, 70, 80, 60, 65], dress: 1.06, koerper: [75, 70, 65, 65, 65, 80, 75, 65, 65, 65], kopf: [75, 70, 70] },
-  westfale:     { gang: [6.5, 6.5, 6.5], char: [60, 60, 70, 70, 80, 60, 65], dress: 1, koerper: [78, 70, 65, 65, 65, 80, 75, 65, 65, 65], kopf: [75, 70, 70] },   // Westfale: wie Hannoveraner, etwas mehr Kraft (Springen)
+  holsteiner: { gang: [6.5, 6.5, 6.5], char: [52, 60, 70, 70, 80, 68, 65], dress: .95, koerper: [80, 70, 65, 65, 65, 80, 75, 65, 65, 65], kopf: [75, 70, 70] },
+  oldenburger: { gang: [6.5, 6.5, 6.5], char: [60, 60, 70, 70, 80, 65, 65], dress: 1.06, koerper: [75, 70, 65, 65, 65, 80, 75, 65, 65, 65], kopf: [75, 70, 70] },
+  westfale:     { gang: [6.5, 6.5, 6.5], char: [55, 60, 70, 70, 80, 66, 60], dress: 1, koerper: [78, 70, 65, 65, 65, 80, 75, 65, 65, 65], kopf: [75, 70, 70] },   // Westfale: wie Hannoveraner, etwas mehr Kraft (Springen)
   isi:          { gang: [5.5, 5, 5.5],   char: [60, 70, 80, 75, 80, 75, 45], dress: .7, toelt: 1, pass: .55, koerper: [65, 80, 50, 55, 65, 60, 70, 90, 80, 90], kopf: [65, 60, 65] },
   tinker:       { gang: [5, 5, 4.5],     char: [30, 70, 55, 85, 60, 85, 30], dress: .6, koerper: [75, 65, 40, 45, 50, 55, 55, 80, 65, 80], kopf: [55, 60, 50] },
   tekke:        { gang: [6, 5.5, 7],     char: [85, 55, 85, 55, 75, 40, 80], dress: .7, koerper: [60, 90, 85, 80, 65, 70, 65, 85, 80, 75], kopf: [70, 55, 80] },
@@ -1424,7 +1424,7 @@ const PROFIL = {
   welshcob:     { gang: [5.5, 7, 5.5],   char: [65, 70, 75, 75, 75, 70, 50], dress: .75, koerper: [75, 75, 50, 60, 60, 65, 65, 82, 72, 82], kopf: [65, 60, 65] },
   connemara:    { gang: [6, 6, 6.5],     char: [55, 70, 70, 75, 80, 80, 45], dress: .75, koerper: [74, 76, 52, 60, 66, 66, 70, 84, 76, 84], kopf: [66, 64, 68] },   // Connemara: trittsicher, springfreudig, hart (selbst gesetzt nach Zuchtziel)
   welsha:       { gang: [5.5, 6.5, 5.5], char: [60, 70, 80, 75, 75, 70, 55], dress: .7, koerper: [62, 70, 50, 62, 80, 72, 70, 80, 74, 80], kopf: [65, 62, 70] },   // Welsh Mountain Pony (Sektion A): kleiner, leichter, Fahr- und Kinderpony (selbst gesetzt)
-  welshc:       { gang: [5.5, 7, 5.5],   char: [65, 70, 75, 75, 75, 70, 50], dress: .75, koerper: [72, 74, 50, 60, 62, 66, 66, 82, 72, 82], kopf: [65, 60, 65] },   // Welsh Pony im Cob-Typ (Sektion C): zwischen Pony und Cob (selbst gesetzt)
+  welshc:       { gang: [5.5, 7, 5.5],   char: [55, 75, 75, 75, 75, 72, 50], dress: .75, koerper: [72, 74, 50, 60, 62, 66, 66, 82, 72, 82], kopf: [65, 60, 65] },   // Welsh Pony im Cob-Typ (Sektion C): zwischen Pony und Cob (selbst gesetzt)
   welshpony:    { gang: [5.5, 6.5, 5.5], char: [60, 70, 80, 75, 75, 70, 55], dress: .75, koerper: [68, 72, 50, 62, 78, 72, 70, 80, 74, 80], kopf: [65, 62, 70] },   // Welsh Pony: raumgreifender Trab, wendig (selbst gesetzt nach Zuchtziel)
   clydesdale:   { gang: [6, 5.5, 4.5],   char: [30, 75, 55, 85, 75, 85, 35], dress: .55, koerper: [85, 60, 30, 35, 35, 50, 55, 75, 60, 70], kopf: [55, 65, 45] },
   fell:         { gang: [5.5, 6, 5],     char: [40, 75, 65, 80, 75, 80, 35], dress: .65, koerper: [75, 80, 45, 50, 60, 60, 62, 88, 75, 90], kopf: [60, 60, 60] },
@@ -1574,8 +1574,8 @@ const ABZ_VARIANTE = { "schmaleBlesse~geschwungen": { name: "geschwungen", freq:
 const OHR_RASSE = { reitpony: .92, orlow: .95, lusitano: 1, selle: 1, kwpn: 1, traber: .95, franztraber: .95, standardbred: .95, araber: .82, partbred: .9, scheckaraber: .82, shagya: .85, angloaraber: .88, quarter: .88, shetty: .85, isi: .88, welshcob: .88, fell: .9, dales: .92, fjord: .9, haflinger: .95, edelhaflinger: .95, vollblut: .95, lipizzaner: .95,
   appaloosa: .9, paint: .88, knabstrupper: 1, lewitzer: .88, noriker: 1.05, barockpinto: 1, tekke: 1.08, marwari: 1, shire: 1.12, clydesdale: 1.12, tinker: 1.05, friese: 1, andalusier: 1, hannoveraner: 1, holsteiner: 1, oldenburger: 1, trakehner: 1, westfale: 1, connemara: .9, welshpony: .85, welsha: .85, welshc: .87 };
 // typische Kopfform je Rasse (fehlt die Rasse: gerader Kopf)
-const KOPFFORM_RASSE = { reitpony: "gerade", orlow: "gerade", lusitano: "ramsnase", selle: "gerade", kwpn: "keil", traber: "gerade", franztraber: "gerade", standardbred: "ramsnase", araber: "hecht", partbred: "hecht", scheckaraber: "hecht", shagya: "hecht", angloaraber: "hecht", welshcob: "hecht", welshpony: "hecht", welsha: "hecht", welshc: "hecht", westfale: "keil", vollblut: "keil", trakehner: "keil", hannoveraner: "keil", holsteiner: "keil", oldenburger: "keil", tekke: "keil",
-  shire: "ramsnase", clydesdale: "ramsnase", tinker: "ramsnase", friese: "ramsnase", barockpinto: "ramsnase", andalusier: "ramsnase", lipizzaner: "rams" };
+const KOPFFORM_RASSE = { reitpony: "gerade", orlow: "gerade", lusitano: "ramsnase", kwpn: "keil", traber: "gerade", franztraber: "gerade", standardbred: "ramsnase", araber: "hecht", partbred: "hecht", scheckaraber: "hecht", shagya: "hecht", angloaraber: "hecht", welshcob: "hecht", welshpony: "hecht", welsha: "hecht", westfale: "keil", vollblut: "keil", trakehner: "keil", hannoveraner: "keil", holsteiner: "keil", oldenburger: "keil", tekke: "keil",
+  shire: "ramsnase", friese: "ramsnase", barockpinto: "ramsnase", andalusier: "gerade", lipizzaner: "ramsnase" };   /* 2.12.2026: Andalusier Profil subkonvex bis gerade (Ramsnase = Fehler), Lipizzaner gerade oder leicht konvex */
 // alte Admin-Wahl (p.nase) → neue Form
 const RASSE_KOPF = new Proxy({}, { get: (t, r) => typeof r === "string" ? kopfKey({ f: KOPFFORM_RASSE[r] || "gerade", s: 2 }) : undefined });
 const kopfKey = k => !k || k.f === "gerade" || !k.s ? "gerade" : k.f + k.s;

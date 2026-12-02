@@ -34,7 +34,7 @@ const { chromium } = require('playwright'); const path = require('path');
     o.koerung = Object.values(S).map(id => [id, HENGST[id] && HENGST[id].sys, HENGST[id] && HENGST[id].note, HENGST[id] && HENGST[id].lp && HENGST[id].lp.note]);
     o.stufen = Object.values(S).map(id => VERBAND[id] && VERBAND[id].stufen.map(x => x.n).join('/'));
     o.auktion = Object.values(S).map(id => !!ST_AUK[id]);
-    o.gestuete = { leybucht: GESTUETE.leybucht.r.join(), cnst: !!GESTUETE.cnst, menai: GESTUET_ECHT.welshpony[0], conn: GESTUET_ECHT.connemara[0], redefin: GESTUETE.redefin && GESTUETE.redefin.r.join(), lew: GESTUET_ECHT.lewitzer[0], lindenhof: !!GESTUETE.lindenhof, ekholt: GESTUETE.ekholt && GESTUETE.ekholt.r.join() };
+    o.gestuete = { leybucht: GESTUETE.leybucht.r.join(), cnst: !!GESTUETE.cnst, menai: GESTUET_ECHT.welshpony[0], conn: GESTUET_ECHT.connemara[0], redefin: GESTUETE.redefin && GESTUETE.redefin.r.join(), lew: GESTUET_ECHT.lewitzer[0], lindenhof: !!(GESTUETE.lindenhof && GESTUETE.lindenhof.r.includes("lewitzer")), ekholt: GESTUETE.ekholt && GESTUETE.ekholt.r.join() };
     // keine Tobiano/Overo-Farben bei den Welsh-Sektionen (Zuchtprogramm: alle Farben außer Tobiano und Overo-Scheckung)
     o.schecke = Object.values(S).filter(id => rasseById(id).farben.some(f => /^to_|tobiano|overo|tovero|sabino|splash/.test(f)));
     // Marktwert / Pferd erzeugen

@@ -27,7 +27,7 @@ const { chromium } = require('playwright'); const path = require('path');
   ok('Rasse vorhanden', r.rasse === 'Scheck-Araber', r.rasse);
   ok('Tobiano häufig beim Scheck-Araber, nie beim Vollblutaraber', r.toScheck > 120 && r.toAraber === 0, r.toScheck + ' / ' + r.toAraber);
   ok('Stockmaß 147–158', r.sm >= 140 && r.sm <= 160, r.sm);
-  ok('Zuchtbuch VZAP/ZSAA + Körung 7,0 ab 30 Monaten, Feldprüfung ab 4', /Partbred/.test(r.zb || '') && r.koer && r.koer[0] === 7 && r.koer[1] === 10 && r.koer[2] === 16, JSON.stringify([r.zb, r.koer]));
+  ok('Zuchtbuch VZAP/ZSAA + Körung 7,0 ab 2 Jahren, Feldprüfung ab 4', /Partbred/.test(r.zb || '') && r.koer && r.koer[0] === 7 && r.koer[1] === 8 && r.koer[2] === 16, JSON.stringify([r.zb, r.koer]));
   ok('Preis, CA, Veredler', r.preis === 7500 && r.ca === 0.06 && (r.vered || []).includes('araber'), JSON.stringify([r.preis, r.ca, r.vered]));
   ok('Zeichnung', typeof r.svg === 'number' && r.svg > 1000, r.svg);
   ok('Yeguada-Militar-Gestüte (Écija, Jerez, Lore-Toki)', r.gest.every(Boolean), r.gest.join(' | '));

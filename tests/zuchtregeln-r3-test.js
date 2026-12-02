@@ -65,7 +65,7 @@ const { chromium } = require('playwright'); const path = require('path');
   ok('Vollblut/Araber beim Hannoveraner frei, Araber beim Holsteiner nicht, xx ja', r.xxOk === '' && r.arOk === '' && /nicht zugelassen/.test(r.holAr) && r.holXx === '', JSON.stringify([r.xxOk, r.arOk, r.holAr, r.holXx]));
   ok('Trakehner: Warmblut-Hengst nein, Vollblut ja', /nicht zugelassen/.test(r.trakWb) && r.trakXx === '', JSON.stringify([r.trakWb, r.trakXx]));
   ok('Westfale: Traber nur als Stute', r.traberStute === '' && /Traber/.test(r.traberHengst), JSON.stringify([r.traberStute, r.traberHengst]));
-  ok('KWPN: kein Araber, Holsteiner xx/AA, Haflinger leer', /nicht zugelassen/.test(r.kwpnAr) && r.hbVered === 'vollblut,angloaraber | 0 | false', r.hbVered);
+  ok('KWPN: Araber-Hengst erlaubt (Batch 4), Holsteiner xx/AA + Warmblüter, Haflinger leer', !/nicht zugelassen/.test(r.kwpnAr) && r.hbVered === 'vollblut,angloaraber,hannoveraner,oldenburger,westfale,trakehner,kwpn,selle | 0 | true', r.hbVered);
   ok('Vollblut × Vollblut beim Hannoveraner verboten', /Vollblut × Vollblut/.test(r.selbst), r.selbst);
   ok('Welsh-Schecke: nicht eintragbar, kein Zuchtbuch, Fohlen ohne Papiere, Pinto-Hinweis im Pferdebuch', r.welsh.schecke && !r.welsh.glatt && r.welsh.zb === null && /Pinto/.test(r.welsh.fohlen) && r.welsh.buch, JSON.stringify(r.welsh));
   ok('Knabstrupper: ohne Farbe verboten, mit Farbe ok, Schimmel/Plattenschecke, Hengst nicht körfähig', /ohne Knabstrupper-Farbe/.test(r.knab.ohneFarbe) && r.knab.mitFarbe === '' && /Schimmeln/.test(r.knab.schimmelPaar) && r.knab.schimmelFohlen && r.knab.hengstKoer, JSON.stringify(r.knab));

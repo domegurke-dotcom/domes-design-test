@@ -59,7 +59,7 @@ const { chromium } = require('playwright'); const path = require('path');
     h.hb.titel = {}; hengstVerbandDialog(h, () => {}); o.knoepfe = document.querySelectorAll('[data-hvtitel]').length;
     return o;
   });
-  ok('Körnote Oldenburger 7,0, Holsteiner HLP 7,8, Hannoveraner HLP 7,0', JSON.stringify(r.noten) === JSON.stringify([7, 7.8, 7]), JSON.stringify(r.noten));
+  ok('Körnote Oldenburger 7,0, Holsteiner HLP 7,8, Hannoveraner HLP 7,8 (2.12.2026, Grundsätze Hannoveraner Verband)', JSON.stringify(r.noten) === JSON.stringify([7, 7.8, 7.8]), JSON.stringify(r.noten));
   ok('vorläufig im Hengstbuch: nur Prämienhengst offen, Leistungs-/Elitehengst nicht', JSON.stringify(r.vorl.map(x => x[1])) === JSON.stringify([false, false, false]), JSON.stringify(r.vorl));
   ok('Prüfung 7,2: noch kein Titel; 7,6: Prämienhengst + Leistungshengst', r.lp72.length === 0 && r.lp76.includes('praem') && r.lp76.includes('leist') && !r.lp76.includes('elite'), JSON.stringify([r.lp72, r.lp76]));
   ok('Teilnote 5 verhindert Prämienhengst', r.min5 === false);

@@ -3,7 +3,7 @@
 const { chromium } = require('playwright'); const path = require('path'); const fs = require('fs');
 (async () => {
   const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 1366, height: 768 } }); const errs = []; pg.on('pageerror', e => errs.push(e.message));
-  await pg.addInitScript(() => { window.__altesBuch = true; localStorage.setItem('zuchtstall-boxfenster', '1'); });
+  await pg.addInitScript(() => { window.__altesBuch = true; });
   await pg.goto('file://' + path.resolve(__dirname, '..', 'index.html')); await pg.waitForTimeout(700);
   await pg.click('#smNeu'); await pg.fill('#chName', 'T'); await pg.click('#chLos'); await pg.waitForTimeout(300); await pg.click('#dlgKnoepfe button');
   await pg.click('[data-immo="pension"]'); await pg.fill('#kaufName', 'Plan'); await pg.click('#dlgKnoepfe button:first-child'); await pg.waitForTimeout(300);
@@ -39,7 +39,7 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   ok('Befundrisiko und Disziplinfaktoren laufen mit den neuen Schlüsseln', r.befund === true && r.disz === true, JSON.stringify([r.befund, r.disz]));
   ok('Karte Merkmale: 32 Balken in 8 Gruppen, Stärken/Schwächen-Satz', r.karte.balken === 32 && r.karte.gruppen.length === 8 && r.karte.staerke, JSON.stringify(r.karte));
   ok('Neue Beinmerkmale sichtbar (Sprunggelenk, Stand von der Seite)', r.karte.text);
-  if (process.env.BILDER) { fs.mkdirSync(process.env.BILDER, { recursive: true }); await pg.evaluate(() => { const e = document.querySelector('[data-merk="exterieur"]'); if (e) { e.open = true; e.scrollIntoView(); } }); await pg.screenshot({ path: path.join(process.env.BILDER, 'exterieur-karte.png') }); }
+  if (process.env.BILDER) { fs.mkdirSync(process.env.BILDER, { recursive: true }); await pg.evaluate(() => { zeigeSchirm(null); zeigeStall(); aktenModus = 'steckbrief'; aktenReiter = 'merkmale'; zeigeAkte(); const O = (spiel.merkOffen = spiel.merkOffen || {}); O.exterieur = true; zeigeAkte(); const e = document.querySelector('[data-merk="exterieur"]'); if (e) { e.open = true; e.scrollIntoView(); } }); await pg.screenshot({ path: path.join(process.env.BILDER, 'exterieur-karte.png') }); }
   ok('keine Seitenfehler', errs.length === 0, errs.join(' | '));
   console.log(out.join('\n')); await b.close(); process.exit(out.some(x => x[0] === '✗') ? 1 : 0);
 })();

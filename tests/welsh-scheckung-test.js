@@ -1,5 +1,5 @@
 // Welsh-Scheckung (27.11.2026, Dome): Zuchtprogramm Welsh Ponys und Cobs (Rheinisches Pferdestammbuch 02/2025): Farben „alle Farben, ausgenommen Tobiano und Overo-Scheckung“.
-// Folge im Spiel: Rassemerkmal „Scheckung“ = schwerer Verstoß; Stuten nur Anhang, Hengste nicht gekört, Marktwert × RM_ZAHL.wertSchwer.
+// Folge im Spiel: Rassemerkmal „Scheckung“ = schwerer Verstoß; Stuten nicht eintragbar (zuvor Anhang), Hengste nicht gekört, Marktwert × RM_ZAHL.wertSchwer.
 // Start (PowerShell): $env:NODE_PATH = "C:\Users\Admin\werkzeug-node\pw\node_modules"; node tests/welsh-scheckung-test.js   ·   MOTOR=1 prüft den Motor
 const { chromium } = require('playwright'); const path = require('path');
 (async () => {
@@ -36,7 +36,8 @@ const { chromium } = require('playwright'); const path = require('path');
     ok(id + ': ungeschecktes Pony – Scheckung unproblematisch, normaler Wert', x.glatt[0] === 0 && x.glatt[1] === false && x.glatt[2] === 1 || x.glatt[0] === 0 && x.glatt[1] === false, JSON.stringify(x.glatt));
     ok(id + ': Tobiano/Splash/Overo = schwerer Verstoß', x.tob[0] === 3 && x.tob[1] && x.spl[0] === 3 && x.spl[1] && x.ove[0] === 3 && x.ove[1], JSON.stringify([x.tob, x.spl, x.ove]));
     ok(id + ': Marktwert des gescheckten sinkt (×0,85)', x.tob[2] < 1, String(x.tob[2]));
-    ok(id + ': ungescheckte Stute in Stutbuch I/II, gescheckte nur im Anhang', (x.ig === 0 || x.ig === 1) && x.it === 2 && x.is === 2 && x.io === 2 && x.nameT === 'Anhang', JSON.stringify([x.ig, x.it, x.is, x.io, x.nameG, x.nameT]));
+    /* R3/Auftrag 112: gescheckte Welsh sind laut Zuchtprogramm nicht eintragbar (zrNichtEintragbar), kein Anhang mehr */
+    ok(id + ': ungescheckte Stute in Stutbuch I/II, gescheckte gar nicht eintragbar (kein Zuchtbuch)', (x.ig === 0 || x.ig === 1) && x.it == null && x.is == null && x.io == null && x.nameT == null, JSON.stringify([x.ig, x.it, x.is, x.io, x.nameG, x.nameT]));
   });
   ok('Hengst ohne Scheckung wird gekört, Tobiano-Hengst nicht', r.hengst.glatt !== 'nein' && r.hengst.tob === 'nein' && !r.hengst.zulT, JSON.stringify(r.hengst));
   ok('Körungsbrief nennt Begründung (Tobiano und Overo-Scheckung)', r.brief >= 1, String(r.brief));

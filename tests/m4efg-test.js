@@ -4,7 +4,7 @@
 const { chromium } = require('playwright'); const path = require('path'); const ORD = process.argv[2];
 (async () => { const b = await chromium.launch(); const errs = []; const pg = await b.newPage({ viewport: { width: 1366, height: 768 } });
   pg.on('pageerror', e => errs.push(e.message)); pg.on('console', m => { if (m.type() === 'error' && !/version\.json/.test(m.text())) errs.push(m.text()); });
-  const L = [], ok = (n, c, x = '') => L.push((c ? '✓ ' : '✗ ') + n + (x !== '' ? ' (' + x + ')' : ''));
+  const L = [], ok = (n, c, x = '') => { L.push((c ? '✓ ' : '✗ ') + n + (x !== '' ? ' (' + x + ')' : '')); console.log('  … ' + L[L.length - 1].slice(0, 110)); };   /* 3.12.2026: Teilausgaben, damit ein Hänger sichtbar wird */
   const bild = async n => { if (ORD) await pg.screenshot({ path: ORD + '/' + n + '.png' }); };
   const dlgText = () => pg.evaluate(() => document.getElementById('dlg').hidden ? '' : document.getElementById('dlg').innerText);
   await pg.goto('file://' + path.resolve(__dirname, '..', 'index.html')); await pg.waitForTimeout(400);
@@ -29,7 +29,7 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   await pg.evaluate(() => { const bx = spiel.boxen.filter(x => !x.pferd && !x.reserviert); const S = neuesPferd({ id: 'st1', rasse: 'haflinger', geschlecht: 'Stute', alter: 7, name: 'Resi' }); S.pflege = erzeugePflege(S); bx[0].pferd = S;
     const V = neuesPferd({ id: 'v0', rasse: 'haflinger', geschlecht: 'Hengst', alter: 9, name: 'Vater' }); S.traechtig = { vater: V, seit: jzJetzt() - 4, geburt: jzJetzt() }; const f = geburt(bx[0], V, true); f.gebTag = spiel.tag - 5; bx[0].fohlen = f; delete S.traechtig;
     try { impfen ? 0 : 0; } catch (e) {} S.impfung = { tag: spiel.tag }; S.geimpft = spiel.tag;
-    const S2 = neuesPferd({ id: 'st2', rasse: 'haflinger', geschlecht: 'Stute', alter: 8, name: 'Vroni' }); S2.pflege = erzeugePflege(S2); bx[1].pferd = S2; marktBereich = 'gestuet'; gestuetWahl = 'noriker'; zeigeMarkt(); });
+    const S2 = neuesPferd({ id: 'st2', rasse: 'haflinger', geschlecht: 'Stute', alter: 8, name: 'Vroni' }); S2.pflege = erzeugePflege(S2); bx[1].pferd = S2; marktBereich = 'gestuet'; gestuetWahl = 'schwaiganger'; zeigeMarkt(); });   /* 3.12.2026: per Gestüts-Id; 'noriker' liefert das zuerst eingetragene Noriker-Gestüt (nicht mehr Schwaiganger) */
   const impf1 = await pg.evaluate(() => { const p = spiel.boxen.find(x => x.pferd && x.pferd.id === 'st1').pferd; return impfFaellig(p); });
   if (impf1) await pg.evaluate(() => { const p = spiel.boxen.find(x => x.pferd && x.pferd.id === 'st1').pferd; const alt = impfFaellig; window.__impfTest = true; p.impfungen = p.impfungen || []; });
   await pg.waitForTimeout(400); await bild('m4g-schwaiganger');

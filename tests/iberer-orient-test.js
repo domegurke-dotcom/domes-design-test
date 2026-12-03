@@ -29,7 +29,7 @@ const { chromium } = require('playwright'); const path = require('path');
     return o;
   });
   console.log(JSON.stringify(r));
-  ok('Regeln: Araber/Anglo-Araber ab 30 Monaten (10 Jz) mit Leistungsprüfung, Shagya ab 2 J., Tekke/Lipizzaner/Andalusier ab 2 J. ohne', r.regel.araber[0] === 10 && r.regel.araber[2] && r.regel.angloaraber[2] && r.regel.shagya[0] === 8 && r.regel.shagya[1] === 5 && r.regel.tekke[0] === 8 && !r.regel.lipizzaner[2] && r.regel.andalusier[0] === 8, JSON.stringify(r.regel));
+  ok('Regeln: Araber/Anglo-Araber ab 30 Monaten (10 Jz) mit Leistungsprüfung, Shagya und Andalusier ab 3 J. (Batch 1, 2.12.), Tekke/Lipizzaner ab 2 J. ohne', r.regel.araber[0] === 10 && r.regel.araber[2] && r.regel.angloaraber[2] && r.regel.shagya[0] === 12 && r.regel.shagya[1] === 5 && r.regel.tekke[0] === 8 && !r.regel.lipizzaner[2] && r.regel.andalusier[0] === 12, JSON.stringify(r.regel));
   ok('Andalusier 6 J., Note 7,6: Joven Reproductor Recomendado erfüllt, Mejorante/Élite nicht', r.a1.jrr && !r.a1.mejor && !r.a1.pelite, JSON.stringify(r.a1));
   ok('Andalusier 9 J. ohne Nachkommen: kein JRR (4–7 J.), kein Mejorante', !r.a2.jrr && !r.a2.mejor, JSON.stringify(r.a2));
   ok('Araber mit Prüfung 7,8: Leistungshengst, kein Elitehengst ohne 20 Fohlen', r.ar.leist && !r.ar.elite, JSON.stringify(r.ar));

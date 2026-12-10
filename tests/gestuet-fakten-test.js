@@ -1,5 +1,5 @@
 // 21.11.2026 (Dome „übernehmen“): echte Angaben – Hörstein 4 Hengste, Schwaiganger mit 2 Edelbluthaflingern, Treidelhof 200 € Reservierung je Hengst und Saison,
-// Stute nach dem Decken abholen (Brief-Aktion). Quelle notizen/RECHERCHE-FRAGEN-GESTUETE-2026-11-21.md
+// Stute nach dem Decken abholen (Brief-Aktion). Quelle notizen/recherche/RECHERCHE-FRAGEN-GESTUETE-2026-11-21.md
 // Start: NODE_PATH=<playwright> node tests/gestuet-fakten-test.js [Bilderordner] · Erwartet: „alles ok“.
 const { chromium } = require('playwright'); const path = require('path'); const ORD = process.argv[2];
 (async () => { const b = await chromium.launch(); const errs = []; const pg = await b.newPage({ viewport: { width: 1366, height: 768 } });

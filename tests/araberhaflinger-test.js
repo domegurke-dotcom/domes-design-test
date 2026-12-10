@@ -21,7 +21,7 @@ const { chromium } = require('playwright'); const path = require('path');
     o.paarOk = paarungGrund({ rasse: 'araberhaflinger', farbe: 'fuchs' }, mk('haflinger', 'Stute'), mk('araber', 'Hengst', 'rappe'), false);
     o.paarQ = paarungGrund({ rasse: 'araberhaflinger', farbe: 'fuchs' }, mk('araberhaflinger', 'Stute'), mk('quarter', 'Hengst'), true);
     o.paarSchecke = paarungGrund({ rasse: 'araberhaflinger', farbe: 'to_fuchs' }, mk('araberhaflinger', 'Stute'), mk('araberhaflinger', 'Hengst'), false);
-    o.erb = ['scid', 'ca', 'lfs', 'oaam', 'pssm', 'chf', 'ddb2'].map(k => ERBKRANK[k] && ERBKRANK[k].rassen.araberhaflinger);
+    o.erb = ['scid', 'ca', 'lfs', 'oaam', 'pssm', 'ddb2'].map(k => ERBKRANK[k] && ERBKRANK[k].rassen.araberhaflinger);
     o.ver = ['ekzem', 'ems', 'hautkrebs', 'pfeifen', 'sarkoid', 'krypt', 'biss'].map(k => VERANLAGUNG[k] && VERANLAGUNG[k].rassen.araberhaflinger);
     o.vered = VEREDELUNG.araberhaflinger.join(',');
     try { const svg = zeichnePferd(e.rasse, fb(e), {}); o.svg = svg && svg.svg ? svg.svg.length : 0; } catch (x) { o.svg = 'Fehler ' + x.message; }

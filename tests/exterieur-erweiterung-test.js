@@ -1,4 +1,4 @@
-// 2.12.2026 (Dome: Exterieur-Erweiterung, PLAN-EXTERIEUR-ERWEITERUNG.md E1–E3): 20 neue Körpermerkmale hinter den 12 alten (Swisshorse/KWPN/Danish Warmblood/WBFSH). Prüft: alte Pferde behalten ihre Werte, neue werden fest ergänzt, Vererbung, Marktwert bleibt im Mittel gleich, Karte „Merkmale“ mit Gruppen.
+// 2.12.2026 (Dome: Exterieur-Erweiterung, plaene/PLAN-EXTERIEUR-ERWEITERUNG.md E1–E3): 20 neue Körpermerkmale hinter den 12 alten (Swisshorse/KWPN/Danish Warmblood/WBFSH). Prüft: alte Pferde behalten ihre Werte, neue werden fest ergänzt, Vererbung, Marktwert bleibt im Mittel gleich, Karte „Merkmale“ mit Gruppen.
 // Start: NODE_PATH=C:/Users/Admin/werkzeug-node/pw/node_modules node tests/exterieur-erweiterung-test.js   (BILDER=<Ordner> speichert ein Bild)
 const { chromium } = require('playwright'); const path = require('path'); const fs = require('fs');
 (async () => {

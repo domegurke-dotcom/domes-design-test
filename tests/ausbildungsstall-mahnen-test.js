@@ -25,6 +25,7 @@ const R = [], ok = (n, v, d) => R.push((v ? '✓ ' : '✗ ') + n + (v || d == nu
   const nach = await pg.evaluate(() => ({ stufe: (spiel.rechnungen || []).filter(r => r.art === 'ausbildung').map(r => r.stufe), imStall: spiel.extern.some(e => e.ort === 'ausbildung' && !e.abbruch), boxLeer: !spiel.boxen[0].pferd, mahn: spiel.post.some(b => /^Mahnung/.test(b.betreff)) }));
   ok('Nach Fälligkeit: Mahnung (Stufe 1)', nach.stufe.length === 1 && nach.stufe[0] === 1 && nach.mahn, JSON.stringify(nach));
   ok('Pferd bleibt im Stall (kein Abbruch)', nach.imStall && nach.boxLeer, JSON.stringify(nach));
+  ok('Konto im Minus: Pferd bleibt trotzdem im Ausbildungsstall', await pg.evaluate(() => { const g = spiel.geld; spiel.geld = -500; kontoMinus(); spiel.geld = g; return (spiel.extern || []).some(e => e.ort === 'ausbildung' && !e.abbruch); }));
   const g0 = await pg.evaluate(() => spiel.geld);
   await pg.evaluate(() => { const r = spiel.rechnungen.find(x => x.art === 'ausbildung'); spiel.tag = r.faellig; rechnungenTag(); });
   ok('Mahnung unbezahlt: Abbuchung mit Versäumnisgebühr, Rechnung geschlossen', await pg.evaluate((g) => spiel.geld < g && !(spiel.rechnungen || []).some(r => r.art === 'ausbildung') && spiel.post.some(b => b.betreff === 'Abbuchung'), g0));

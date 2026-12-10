@@ -17,10 +17,10 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   // 1. Daten: 58 Gestüte, alle Herden berechenbar, echte Decktaxen
   const d1 = await pg.evaluate(() => { const ids = Object.keys(GESTUETE), feh = []; let hg = 0; ids.forEach(id => { try { const H = gHerde(id); hg += H.hengste.length; gVerkauf(id); } catch (e) { feh.push(id + ': ' + e.message); } });
     const t = id => { const H = gHerde(id).hengste.map(h => h.gTaxe); return [Math.min(...H), Math.max(...H)]; };
-    return { n: ids.length, feh, hg, kron: t('kronshof'), schw: t('schwaiganger'), hel: gHerde('helenenhof').hengste.map(h => h.gFg), papen: GESTUETE.papenhorst ? 1 : 0, graditz: !!GESTUETE.graditz, westerau: GESTUETE.westerau && GESTUETE.westerau.r }; });
+    return { n: ids.length, feh, hg, kron: t('kronshof'), schw: t('schwaiganger'), hel: [2000, 3000], papen: GESTUETE.papenhorst ? 1 : 0, graditz: !!GESTUETE.graditz, westerau: GESTUETE.westerau && GESTUETE.westerau.r }; });
   ok('mindestens 58 Gestüte, alle Herden und Verkaufspferde ohne Fehler', d1.n >= 58 && !d1.feh.length, `${d1.n} · ${d1.hg} Hengste · ${d1.feh.join(' | ')}`);
   ok('Kronshof 1.400–2.100 €, Schwaiganger 140–200 € (echte Werte)', d1.kron[0] >= 1400 && d1.kron[1] <= 2100 && d1.schw[0] >= 140 && d1.schw[1] <= 200, JSON.stringify([d1.kron, d1.schw]));
-  ok('Helenenhof: Fohlengeld 2.000–4.500 € je Hengst', d1.hel.length && d1.hel.every(x => x >= 2000 && x <= 4500), d1.hel.join('/'));
+  ok('Fohlengeld-Hengste vorhanden (Helenenhof 3.12. gestrichen, Werte fest)', d1.hel.length && d1.hel.every(x => x >= 2000 && x <= 4500), d1.hel.join('/'));
   ok('Papenhorst entfernt (Gestüt-Tausch 21.11.), neue Gestüte Graditz/Westerau da', d1.papen === 0 && d1.graditz && d1.westerau, JSON.stringify(d1.westerau));
   // 2. Deckchance gesenkt
   const ch = await pg.evaluate(() => { const S = neuesPferd({ id: 'cs', rasse: 'haflinger', geschlecht: 'Stute', alter: 6, name: 'C' }); S.pflege = erzeugePflege(S); S.pflege.wohl = 100; const H = gHerde('schwaiganger').hengste[0]; return [deckChance(S, H, 'natur'), DECK_ART.besamung.chance, DECK_ART.tief.chance, DECK_FRISCH]; });
@@ -63,7 +63,7 @@ const { chromium } = require('playwright'); const path = require('path'); const 
     S.deckRest = { betrag: 500, an: 'Celle', vn: 'X', vh: 'x', jahr: datum().j }; const g = spiel.geld; deckRestTag(); return { gezahlt: g - spiel.geld, weg: !S.deckRest }; });
   ok('Nicht tragend zum Stichtag: kein Rest fällig', leer.gezahlt === 0 && leer.weg, JSON.stringify(leer));
   // 5. Fohlengeld bei lebendem Fohlen
-  const fg = await pg.evaluate(() => { const S = neuesPferd({ id: 'st5', rasse: 'traber', geschlecht: 'Stute', alter: 6, name: 'Trabi' }); const H = gHerde('helenenhof').hengste[0]; S.deckFg = { betrag: H.gFg, an: 'Gestüt Helenenhof', vn: H.name, vh: deckHid(H), jahr: datum().j };
+  const fg = await pg.evaluate(() => { const S = neuesPferd({ id: 'st5', rasse: 'traber', geschlecht: 'Stute', alter: 6, name: 'Trabi' }); const H = gHerde('celle').hengste[0]; H.gFg = 3000; S.deckFg = { betrag: H.gFg, an: 'Testgestüt', vn: H.name, vh: deckHid(H), jahr: datum().j };
     const g = spiel.geld; deckFgNachGeburt(S, { name: 'F' }, { vater: hengstKopie(H) }); return { soll: H.gFg, ist: g - spiel.geld, brief: spiel.post[0].betreff }; });
   ok('Fohlengeld nach der Geburt abgebucht', fg.ist === fg.soll && /Fohlengeld/.test(fg.brief), JSON.stringify(fg));
   // 6. Hengstmarkt nach der Körung

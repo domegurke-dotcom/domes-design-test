@@ -159,7 +159,7 @@ const { chromium } = require('playwright'); const path = require('path');
     const gut = fahrErgebnis({ fart: 'kegel' }, 40, rz), schlecht = fahrErgebnis({ fart: 'kegel' }, -40, rz);
     const p = { }; const ich = { note: 7.4, txt: 'Endnote 7,4' }; fahrEfNote(p, { stufe: 1 }, ich); const ich2 = { note: 6.8, txt: 'x' }; fahrEfNote(p, { stufe: 1 }, ich2); const ich3 = { note: 6.6, txt: 'y' }; fahrEfNote(p, { stufe: 3 }, ich3);
     return { o, besser: gut.sort > schlecht.sort, q: [/Qualifikation/.test(ich.txt), /Qualifikation/.test(ich2.txt), /Qualifikation/.test(ich3.txt)] }; });
-  ok('Ergebnistexte: Note, Strafpunkte (Kegel 3 je Fehler), Marathon, Kombination, Endnote', /^Note/.test(E.o.dressur) && /Strafpunkte \(\d+ Fehler × 3/.test(E.o.kegel) && /Strafpunkte \(Zeit/.test(E.o.marathon) && /Dressur \d+ · Marathon \d+ · Kegel \d+/.test(E.o.kombi) && /^Endnote/.test(E.o.ef), JSON.stringify(E.o));
+  ok('Ergebnistexte: Note, Strafpunkte (Kegel 3 je Fehler), Marathon, Kombination, Endnote', /^Note/.test(E.o.dressur) && /Strafpunkte \(\d+ Fehler × 3/.test(E.o.kegel) && /Strafpunkte \(Zeit/.test(E.o.marathon) && /Dressur [\d,]+ · Marathon [\d,]+ · Kegel [\d,]+/.test(E.o.kombi) && /^Endnote/.test(E.o.ef), JSON.stringify(E.o));
   ok('besseres Pferd hat weniger Strafpunkte; Qualifikation Bundeschampionat: A ab 7,0, M ab 6,5', E.besser && E.q.join() === 'true,false,true', JSON.stringify(E));
 
   // ===== 7. Marathon: Tierarztkontrolle =====

@@ -38,7 +38,7 @@ const { chromium } = require('playwright'); const path = require('path');
   await pg.click('#dlg [data-baktion="sta-ja"]'); await pg.waitForTimeout(150);
   const t1 = await pg.evaluate(g0 => { const p = spiel.boxen[0].pferd; return { st: p.stAuk && p.stAuk.st, min: p.stAuk && p.stAuk.min, minus: g0 - spiel.geld, sperre: abgabeSperre(p, spiel.boxen[0], true), info: document.querySelector('#dlg .brief-aktion-info') ? document.querySelector('#dlg .brief-aktion-info').textContent : '' }; }, g0);
   ok('Klick „Anmelden“: angemeldet, 100 € abgebucht, kein Mindestpreis', t1.st === 'angemeldet' && t1.min === 0 && t1.minus === 100, JSON.stringify(t1));
-  ok('Angemeldete Stute kann nicht anders verkauft werden', /Stutenauktion/.test(t1.sperre), t1.sperre);
+  ok('Angemeldete Stute kann nicht anders verkauft werden', /Auktion angemeldet/.test(t1.sperre), t1.sperre);
   // Nora mit dem höchsten Mindestpreis anmelden (echte Auswahl im Feld)
   await pg.evaluate(() => { document.getElementById('dlg').hidden = true; const p = spiel.boxen[2].pferd; briefFenster(spiel.post.find(x => x.aktion && x.aktion.pid === p.id).id); });
   await pg.waitForTimeout(150);
@@ -84,8 +84,8 @@ const { chromium } = require('playwright'); const path = require('path');
   const kach = await pg.evaluate(() => { const k = document.querySelector('[data-mb="stuten"]'); return k ? { an: !k.disabled, txt: k.textContent } : null; });
   ok('Kachel „Stutenauktion“ im Pferdemarkt (Sommer: aktiv)', kach && kach.an, JSON.stringify(kach));
   await pg.click('[data-mb="stuten"]'); await pg.waitForTimeout(300);
-  const liste = await pg.evaluate(() => { const L = stutenLose().filter(a => a.stute !== 'araber' && a.stute !== 'connemara'); /* Araber (Pride of Poland, seit 26.11.) und Connemara (Clifden, 26.11.) haben eigene Regeln, siehe stutenauktion2-/stutenauktion3-test */ return { n: L.length, alle: L.every(a => a.pferd.geschlecht === 'Stute' && zuchtbuchVon(a.pferd) && ['hannoveraner', 'holsteiner', 'oldenburger'].includes(a.stute)), haupt: L.every(a => zuchtbuchVon(a.pferd).rang === 0), trag: L.filter(a => a.pferd.traechtig).length, txt: document.getElementById('marktInhalt') ? '' : '', html: document.body.innerText.includes('Stutenauktion') }; });
-  ok('Sommer-Angebot: nur eingetragene Hauptstutbuch-Stuten der Warmblutverbände, einige tragend', liste.n >= 6 && liste.alle && liste.haupt && liste.trag >= 1, JSON.stringify(liste));
+  const liste = await pg.evaluate(() => { const L = stutenLose().filter(a => a.stute !== 'araber' && a.stute !== 'connemara' && !ST_AUK[a.stute].jg); /* Traber-Jährlinge (10.12.2026): jaehrlingsauktion-test */ /* Araber (Pride of Poland, seit 26.11.) und Connemara (Clifden, 26.11.) haben eigene Regeln, siehe stutenauktion2-/stutenauktion3-test */ return { n: L.length, alle: L.every(a => a.pferd.geschlecht === 'Stute' && zuchtbuchVon(a.pferd) && ['hannoveraner', 'holsteiner', 'oldenburger'].includes(a.stute)), haupt: L.every(a => zuchtbuchVon(a.pferd).rang === 0), trag: L.filter(a => a.pferd.traechtig).length, txt: document.getElementById('marktInhalt') ? '' : '', html: document.body.innerText.includes('Stutenauktion') }; });
+  ok('Sommer-Angebot: nur eingetragene Hauptstutbuch-Stuten der Warmblutverbände (Holsteiner und Oldenburger gestrichen 3.12., nur noch Verden), einige tragend', liste.n >= 2 && liste.alle && liste.haupt && liste.trag >= 1, JSON.stringify(liste));
   await pg.screenshot({ path: path.join(process.env.BILDER_ORDNER || require('os').tmpdir(), 'stutenauktion-markt.png') });
   // Bieten mit echtem Klick auf den Bieten-Knopf der ersten Kachel
   await pg.click('.paar-liste button.paar'); await pg.waitForTimeout(200);   /* Kachel öffnet zuerst die Infos – dort steht der Bieten-Knopf */
@@ -101,7 +101,7 @@ const { chromium } = require('playwright'); const path = require('path');
   ok('Tragende Stute bleibt nach dem Kauf tragend', kauf.trag);
   const fr = await pg.evaluate(() => { bisTag(0, 2); spiel.markt = null; zeigeMarkt(null); const k = document.querySelector('[data-mb="stuten"]'); return { aus: k ? k.disabled : null, txt: k ? k.textContent : '', n: stutenLose().length, fremd: stutenLose().filter(x => x.pferd.rasse !== 'lusitano').length }; });
   /* Etappe H 28.11.2026: Lusitano hat die Jahresauktion in Alter im April (Frühling) – dann ist nur sie im Angebot */
-  ok('Frühling: nur die Lusitano-Auktion in Alter (sonst keine Stutenauktion)', fr.aus === false && fr.n > 0 && fr.fremd === 0, JSON.stringify(fr));
+  ok('Frühling: nur die Lusitano-Auktion in Alter (sonst keine Stutenauktion)', fr.aus === false && fr.n > 0 && fr.fremd === 0 /* Lusitano */, JSON.stringify(fr));
   const wis = await pg.evaluate(() => ({ hin: !!HINWEISE.stutenauktion, stufe: FREI_STUFEN[3].maerkte.includes('stuten') && !FREI_STUFEN[2].maerkte.includes('stuten') }));
   ok('Hinweisblase und Freischaltung ab Stufe 3 (wie Fohlenauktion)', wis.hin && wis.stufe);
   ok('keine Seitenfehler', !errs.length, errs.join(' | '));

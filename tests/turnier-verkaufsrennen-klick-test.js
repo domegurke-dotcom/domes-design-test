@@ -45,7 +45,11 @@ const ORD = process.env.BILDER_ORDNER || null; if (ORD) fs.mkdirSync(ORD, { recu
     for (let k = 0; k < 4 && await ev(() => !document.getElementById('dlg').hidden); k++) { await pg.click('#dlgKnoepfe button'); await pg.waitForTimeout(200); }
     await pg.click('[data-hr="post"]'); await pg.waitForTimeout(300);
     const id = await ev(() => { const br = (spiel.post || []).find(x => /Ergebnis: Anna/.test(x.betreff || '')); return br && br.id; });
-    if (id) { await pg.locator(`[data-brief="${id}"]`).first().click(); await pg.waitForTimeout(300); await bild('brief-turnierergebnis'); } }
+    if (id) { const art = await ev(id => { const br = spiel.post.find(x => x.id === id); return { art: postArt(br), von: br.von }; }, id);   /* 10.12.2026: Turnierergebnisse sind seit v1083 Nachrichten (Reiter Nachrichten → Absender), nicht mehr Briefe */
+      if (art.art === 'nachricht') { await pg.click('[data-ordner="nachr"]'); await pg.waitForTimeout(300); await pg.locator(`[data-chat="${art.von}"]`).first().click(); await pg.waitForTimeout(300);
+        ok('Ergebnis per Klick in den Nachrichten geöffnet', /Ergebnis: Anna/.test(await ev(() => (document.querySelector('.chat') || {}).textContent || '')), art.von); }
+      else await pg.locator(`[data-brief="${id}"]`).first().click();
+      await pg.waitForTimeout(300); await bild('brief-turnierergebnis'); } }
 
   // ===== 2. Verkaufsrennen (Rocket) =====
   const T2 = await nennePerKlick(1, 'verkauf');

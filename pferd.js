@@ -215,7 +215,7 @@ const RASSEN = [
     text: "Das portugiesische Reitpferd mit leicht gewölbtem Profil, rundlicher Kruppe und beweglichem, bequemem Gang – seit Jahrhunderten Stierkampf-, Kriegs- und Hofreitpferd, heute in Dressur und Working Equitation zu Hause.",
     farben: ["schimmel", "apfelschimmel", "fliegenschimmel", "brauner", "dunkelbrauner", "rappe", "fuchs", "buckskin", "palomino", "isabell"], farbAnteil: { schimmel: .38, apfelschimmel: .08, fliegenschimmel: .06, brauner: .17, dunkelbrauner: .074, rappe: .06, fuchs: .036, buckskin: .081, isabell: .036, palomino: .019 },   /* 2.12.2026 Batch 5: APSL-Zuchttiere 1990–2021 (Vicente et al. 2024, n = 24.693): Schimmel 51,9, Braun 24,4, baio 8,1, Rappe 6,0, Fuchs 3,6, Isabell 3,6, Palomino 1,9 % */
     k: { nk: .85, len: .97, depth: .46, legT: .085, neck: .55, nAng: 60, crest: .08, head: .42, hAng: 60, profile: .35, hw: 1, jw: 1, muz: 1, ear: .1, mane: "lang", maneLen: .3, vol: 1.05, fore: .9, tail: .85, tvol: 1.1, tset: .2, feather: .05, croup: .65, hq: 1, eye: 1 } },
-  { id: "isi", name: "Islandpferd", herkunft: "Island", h: [125, 146],
+  { id: "isi", name: "Islandpferd", herkunft: "Island", h: [132, 154],
     text: "Robustes Gangpferd (Tölt!) mit dichter Doppelmähne und fast allen Farben der Pferdewelt.",
     farben: ["fuchs", "dfuchs", "brauner", "rappe", "schimmel", "braunfalbe", "mausfalbe", "palomino", "windfarben", "isabell", "fuchsschecke", "braunschecke", "rappschecke"],   /* 2.12.2026 Batch 5: FEIF G3.1 – Tobiano recht häufig auf allen Grundfarben */
     k: { nk: 0.7, len: 1.0, depth: .53, legT: .1, neck: .45, nAng: 50, crest: .06, head: .44, hAng: 52, profile: 0, hw: 1.05, jw: 1.05, muz: 1, ear: .08, mane: "lang", maneLen: .25, vol: 1.3, fore: 1.1, tail: .9, tvol: 1.3, tset: .2, feather: .15, croup: .6, hq: 1, eye: 1 } },
@@ -296,13 +296,18 @@ const RASSEN = [
     farben: ["brauner", "rappe", "fuchs", "dunkelfuchs", "hellfuchs", "blueroan", "bayroan", "rotschimmel", "sb_brauner", "tg_brauner", "braunschecke"],
     warnung: "Im Noriker kommt das Leopard-Gen (Tiger) vor. Werden zwei Tiger verpaart, ist jedes vierte Fohlen Lp/Lp und damit nachtblind (CSNB).",
     k: { nk: 1, len: 1.05, depth: .5, legT: .118, neck: .53, nAng: 55, crest: .08, head: .46, hAng: 56, profile: .1, hw: 1.08, jw: 1.05, muz: 1.02, ear: .095, mane: "lang", maneLen: .2, vol: 1.1, fore: .8, tail: .7, tvol: 1.1, tset: .2, feather: .3, croup: .6, hq: 1.08, eye: .95 } },
+  /* Etappe C 7.12.2026 (notizen/rassen/rassen-neu/rheinisch-deutsches-kaltblut*.md): Koerperbau-Zahlen geschaetzt (Zuchtprogramm nennt nur Worte); Behang mittelstark bis knapp */
+  { id: "rdk", name: "Rheinisch-Deutsches Kaltblut", herkunft: "Deutschland (Rheinland)", h: [158, 174],
+    text: "Das größte deutsche Kaltblut aus dem Rheinland, auf belgischer Grundlage gezüchtet: mächtig, tief und breit, mit geradem Kopf, kräftigem Hals und mittelstarkem Fesselbehang – ruhig und arbeitswillig, vor allem als Fahr- und Zugpferd. Meist braun oder fuchs, oft mit hellem Langhaar; auffällig ist der Roan („Stichel“). Eine gefährdete Rasse.",
+    farben: ["brauner", "dunkelbrauner", "hellbrauner", "fuchs", "hellfuchs", "dunkelfuchs", "rappe", "bayroan", "blueroan", "rotschimmel", "schimmel"],
+    k: { nk: 1, len: 1.04, depth: .5, legT: .114, neck: .54, nAng: 56, crest: .08, head: .46, hAng: 56, profile: 0, hw: 1.07, jw: 1.05, muz: 1.02, ear: .092, mane: "lang", maneLen: .2, vol: 1.1, fore: .75, tail: .75, tvol: 1.1, tset: .25, feather: .5, croup: .52, hq: 1.08, eye: .98 } },
   { id: "lewitzer", name: "Lewitzer", herkunft: "Deutschland (Mecklenburg)", h: [130, 148],
     text: "Gescheckt gezüchtetes Reitpony aus Mecklenburg – umgänglich, rittig und robust, ideal für Kinder und kleine Erwachsene.",
     farben: ["braunschecke", "rappschecke", "fuchsschecke", "braunschecke", "fuchsschecke", "brauner", "fuchs", "dfuchs"],
     k: { nk: 0.6, len: .98, depth: .47, legT: .09, neck: .54, nAng: 56, crest: .06, head: .42, hAng: 55, profile: -.1, hw: 1, jw: 1.05, muz: .92, ear: .085, mane: "lang", maneLen: .18, vol: 1, fore: .7, tail: .75, tvol: 1, tset: .3, feather: .1, croup: .45, hq: 1.02, eye: 1.05 } },
   { id: "barockpinto", name: "Barock Pinto", herkunft: "Niederlande", h: [150, 168],
     text: "Gescheckter Barocktyp mit viel Friesenblut – hohe Aufrichtung, üppiges Langhaar und Fesselbehang, meist schwarz-weiß (Tobiano).",
-    farben: ["rappschecke", "rappschecke", "braunschecke", "fuchsschecke", "rappe"],
+    farben: ["rappschecke", "rappschecke", "braunschecke", "fuchsschecke", "rappe", "ov_rappe", "sb_rappe", "tg_rappe", "brauner"], farbAnteil: { rappschecke: .45, braunschecke: .12, fuchsschecke: .08, rappe: .1, brauner: .05, ov_rappe: .06, sb_rappe: .06, tg_rappe: .08 },
     k: { nk: 1, len: 1.0, depth: .47, legT: .098, neck: .6, nAng: 62, crest: .08, head: .44, hAng: 60, profile: .1, hw: 1, jw: 1, muz: 1, ear: .105, mane: "lang", maneLen: .34, vol: 1.1, fore: .95, tail: .9, tvol: 1.15, tset: .15, feather: .65, croup: .5, hq: 1, eye: 1 } },
 ];
 
@@ -311,7 +316,7 @@ const RASSEN = [
 // nicht k.head einzeln – so bleiben die Rassen untereinander proportional. Neue Rassen hier mit eintragen.
 const KOPF_STIL = 1.2;
 const KOPF_REAL = { reitpony: .375, orlow: .37, lusitano: .37, selle: .375, kwpn: .37, araber: .35, partbred: .36, partbredde: .36, edelblutpferd: .365, scheckaraber: .35, shagya: .35, angloaraber: .355, tekke: .36, vollblut: .36, traber: .37, franztraber: .37, standardbred: .38, quarter: .36, marwari: .36, trakehner: .365, hannoveraner: .37, holsteiner: .37, oldenburger: .37, andalusier: .37, lipizzaner: .37,
-  knabstrupper: .37, appaloosa: .365, paint: .36, lewitzer: .39, barockpinto: .38, noriker: .40, friese: .38, welshcob: .38, haflinger: .39, edelhaflinger: .38, araberhaflinger: .37, fjord: .39, isi: .39, fell: .39, dales: .39, tinker: .39, shire: .40, clydesdale: .40, shetty: .45, westfale: .37, connemara: .385, welshpony: .37, welsha: .38, welshc: .385 };
+  knabstrupper: .37, appaloosa: .365, paint: .36, lewitzer: .39, barockpinto: .38, noriker: .40, rdk: .40 /* Etappe C: geschätzt, Kaltblutkopf relativ groß */, friese: .38, welshcob: .38, haflinger: .39, edelhaflinger: .38, araberhaflinger: .37, fjord: .39, isi: .39, fell: .39, dales: .39, tinker: .39, shire: .40, clydesdale: .40, shetty: .45, westfale: .37, connemara: .385, welshpony: .37, welsha: .38, welshc: .385 };
 RASSEN.forEach(r => { if (KOPF_REAL[r.id]) r.k.head = Math.round(KOPF_REAL[r.id] * KOPF_STIL * 1000) / 1000; });
 const rasseById = id => RASSEN.find(r => r.id === id);
 
@@ -356,7 +361,7 @@ function bauK(k, bau) {
   if (!bau) return k;
   const f = key => 1 + 0.05 * Math.max(-3, Math.min(3, bau[key] || 0)), fr = f("rahmen"), fm = f("muskel"), s = Math.max(-3, Math.min(3, bau.kruppe || 0)) / 3;
   return { ...k, len: k.len * fr, depth: k.depth * (1 + (fr - 1) / 2), neck: k.neck * f("halsL"), nAng: k.nAng * f("halsA"), legT: k.legT * f("fundament"), hq: (k.hq || 1) * fm, crest: k.crest * (1 + (fm - 1) / 2),
-    croup: (k.croup || 0) - 0.15 * Math.max(0.4, Math.abs(k.croup || 0)) * s };
+    croup: (k.croup || 0) - 0.6 * s };   /* 10.12.2026 (Dome, E5): Kruppenneigung sichtbar – abfallende Kruppe senkt den Schweifansatz, waagerechte hebt ihn (vorher kaum zu sehen) */
 }
 const HALS_KURZ = 0.9, HALS_KURZ_AB = 0.52;   // Dome 25.10.: normale Hälse wirkten zu lang
 // ---------- Skelett (Dome 30.10.): zeichnungen/skelett.svg + skelett-punkte.json → skelett.js (window.SKELETT), wird teilweise verformt über die Pferdeform gelegt. Austauschbar: neue SVG + Punkte, werkzeuge/skelett-export.js ----------
@@ -1453,6 +1458,7 @@ const PROFIL = {
   knabstrupper: { gang: [6, 6, 6],       char: [55, 65, 75, 80, 80, 65, 60], dress: .9, koerper: [72, 72, 65, 65, 70, 78, 75, 72, 70, 72], kopf: [75, 70, 70] },
   paint:        { gang: [5.5, 5, 6],     char: [35, 75, 65, 80, 80, 85, 40], dress: .75, koerper: [80, 60, 75, 90, 90, 65, 75, 75, 70, 75], kopf: [65, 70, 85] },
   noriker:      { gang: [5.5, 5.5, 4.5], char: [30, 75, 55, 85, 80, 85, 35], dress: .55, koerper: [85, 65, 35, 40, 45, 50, 62, 82, 65, 78], kopf: [60, 70, 50] },   // v445: trittsicher (Koordination)
+  rdk:          { gang: [5.5, 5.5, 4.5], char: [28, 72, 50, 85, 85, 85, 40], dress: .55, koerper: [85, 62, 32, 38, 42, 50, 64, 80, 62, 76], kopf: [60, 70, 50] },   /* Etappe C: char aus Zuchtprogramm/Wikipedia (geschätzt), gang Schritt betont, koerper/kopf geschätzt (Zugpferd, Nerven stark) */
   lewitzer:     { gang: [5.5, 6, 5.5],   char: [50, 70, 75, 85, 75, 75, 45], dress: .75, koerper: [68, 75, 55, 60, 70, 65, 68, 80, 72, 80], kopf: [65, 65, 65] },
   barockpinto:  { gang: [6, 6.5, 5.5],   char: [45, 65, 65, 80, 75, 70, 55], dress: .85, koerper: [72, 58, 48, 48, 52, 66, 62, 64, 58, 60], kopf: [65, 68, 58] },
 };
@@ -1590,10 +1596,10 @@ var KOPF_GROESSE = 1.15;
 const ABZ_VARIANTE = { "schmaleBlesse~geschwungen": { name: "geschwungen", freq: .022, scale: 25, seed: 11 }, "blesse~unregelmaessig": { name: "unregelmäßiger Rand", freq: .022, scale: 25, seed: 13 } };
 // Ohrgröße je Rasse (v430, Dome): Araber klein und fein, Ponys und Quarter klein, Kaltblüter groß – alle anderen 1
 const OHR_RASSE = { reitpony: .92, orlow: .95, lusitano: 1, selle: 1, kwpn: 1, traber: .95, franztraber: .95, standardbred: .95, araber: .82, partbred: .9, partbredde: .9, edelblutpferd: .96, scheckaraber: .82, shagya: .85, angloaraber: .88, quarter: .88, shetty: .85, isi: .88, welshcob: .88, fell: .9, dales: .92, fjord: .9, haflinger: .95, edelhaflinger: .95, araberhaflinger: .92, vollblut: .95, lipizzaner: .95,
-  appaloosa: .9, paint: .88, knabstrupper: 1, lewitzer: .88, noriker: 1.05, barockpinto: 1, tekke: 1.08, marwari: 1, shire: 1.12, clydesdale: 1.12, tinker: 1.05, friese: 1, andalusier: 1, hannoveraner: 1, holsteiner: 1, oldenburger: 1, trakehner: 1, westfale: 1, connemara: .9, welshpony: .85, welsha: .85, welshc: .87 };
+  appaloosa: .9, paint: .88, knabstrupper: 1, lewitzer: .88, noriker: 1.05, rdk: .97 /* geschätzt, Ohren mittelgroß bis klein */, barockpinto: 1, tekke: 1.08, marwari: 1, shire: 1.12, clydesdale: 1.12, tinker: 1.05, friese: 1, andalusier: 1, hannoveraner: 1, holsteiner: 1, oldenburger: 1, trakehner: 1, westfale: 1, connemara: .9, welshpony: .85, welsha: .85, welshc: .87 };
 // typische Kopfform je Rasse (fehlt die Rasse: gerader Kopf)
 const KOPFFORM_RASSE = { reitpony: "gerade", orlow: "gerade", selle: "gerade", lusitano: "ramsnase", kwpn: "keil", traber: "gerade", franztraber: "gerade", standardbred: "ramsnase", araber: "hecht", partbred: "hecht", partbredde: "hecht", edelblutpferd: "hecht", scheckaraber: "hecht", araberhaflinger: "hecht", shagya: "hecht", angloaraber: "hecht", welshcob: "hecht", welshpony: "hecht", welsha: "hecht", westfale: "keil", vollblut: "keil", trakehner: "keil", hannoveraner: "keil", holsteiner: "keil", oldenburger: "keil", tekke: "keil",
-  shire: "ramsnase", friese: "ramsnase", barockpinto: "ramsnase", andalusier: "gerade", lipizzaner: "ramsnase" };   /* 2.12.2026: Andalusier Profil subkonvex bis gerade (Ramsnase = Fehler), Lipizzaner gerade oder leicht konvex */
+  shire: "ramsnase", rdk: "gerade", friese: "ramsnase", barockpinto: "ramsnase", andalusier: "gerade", lipizzaner: "ramsnase" };   /* 2.12.2026: Andalusier Profil subkonvex bis gerade (Ramsnase = Fehler), Lipizzaner gerade oder leicht konvex */
 // alte Admin-Wahl (p.nase) → neue Form
 const RASSE_KOPF = new Proxy({}, { get: (t, r) => typeof r === "string" ? kopfKey({ f: KOPFFORM_RASSE[r] || "gerade", s: 2 }) : undefined });
 const kopfKey = k => !k || k.f === "gerade" || !k.s ? "gerade" : k.f + k.s;
@@ -1729,7 +1735,7 @@ const FREMDBLUT = { reitpony: "araber", orlow: "standardbred", lusitano: "araber
   quarter: "vollblut", hannoveraner: "vollblut", holsteiner: "vollblut", oldenburger: "vollblut", isi: "fjord", tinker: "shire", tekke: "araber",
   westfale: "vollblut", connemara: "vollblut", welshpony: "araber", welsha: "araber", welshc: "araber",
   trakehner: "vollblut", welshcob: "araber", clydesdale: "shire", fell: "dales", dales: "fell", angloaraber: "vollblut", shagya: "araber",
-  appaloosa: "quarter", knabstrupper: "trakehner", paint: "quarter", noriker: "haflinger", lewitzer: "araber", barockpinto: "friese",
+  appaloosa: "quarter", knabstrupper: "trakehner", paint: "quarter", noriker: "haflinger", rdk: "noriker", lewitzer: "araber", barockpinto: "friese",
 };
 const FARBBESCHREIBUNG = {
   schimmel: "Weißes Fell – Schimmel werden dunkel geboren und hellen mit dem Alter auf.",
@@ -1792,7 +1798,7 @@ const NAMEN_HOBBY = {
   Mann: ["Max", "Moritz", "Jonny", "Charly", "Fritz", "Sammy", "Benny", "Lucky", "Pepe", "Bruno", "Oskar", "Theo", "Emil", "Felix", "Paul", "Anton", "Balou", "Rocky", "Blacky", "Flash", "Snoopy", "Bambi", "Tommy", "Willi", "Leo", "Tobi", "Pablo", "Joker", "Merlin", "Sunny", "Teddy", "Krümel", "Fips", "Jacky", "Ronny", "Hansi", "Fred", "Louis", "Elvis", "Simba", "Nemo", "Pünktchen", "Dakota", "Cooper", "Milo", "Ole", "Bob", "Jimmy", "Cäsar", "Rudi", "Pumuckl", "Tinto", "Speedy", "Frodo", "Rambo", "Gandalf", "Picasso", "Shadow", "Lasse", "Bento"],
 };
 // Zuchtnamen nach Rassengruppe: [Stuten, Hengste] – teils mit Vorsilbe (Sir, Donna …) zusammengesetzt
-const ZUCHT_GRUPPE = { reitpony: "warm", orlow: "orlow", lusitano: "portugiesisch", selle: "warm", kwpn: "warm", traber: "traber", standardbred: "traber", franztraber: "franztraber", hannoveraner: "warm", holsteiner: "warm", oldenburger: "warm", trakehner: "warm", lipizzaner: "barock", andalusier: "spanisch", araber: "araber", partbred: "warm", partbredde: "araber", edelblutpferd: "warm", scheckaraber: "araber", angloaraber: "araber", shagya: "araber", tekke: "tekke", marwari: "marwari", vollblut: "vollblut", appaloosa: "western", paint: "western", knabstrupper: "knab", noriker: "noriker", lewitzer: "pony", barockpinto: "friese",
+const ZUCHT_GRUPPE = { reitpony: "warm", orlow: "orlow", lusitano: "portugiesisch", selle: "warm", kwpn: "warm", traber: "traber", standardbred: "traber", franztraber: "franztraber", hannoveraner: "warm", holsteiner: "warm", oldenburger: "warm", trakehner: "warm", lipizzaner: "barock", andalusier: "spanisch", araber: "araber", partbred: "warm", partbredde: "araber", edelblutpferd: "warm", scheckaraber: "araber", angloaraber: "araber", shagya: "araber", tekke: "tekke", marwari: "marwari", vollblut: "vollblut", appaloosa: "western", paint: "western", knabstrupper: "knab", noriker: "noriker", rdk: "rdk", lewitzer: "pony", barockpinto: "friese",
   quarter: "western", isi: "isi", friese: "friese", haflinger: "haflinger", edelhaflinger: "haflinger", araberhaflinger: "haflinger", fjord: "fjord", shetty: "pony", welshcob: "welsh", fell: "britpony", dales: "britpony", shire: "britkalt", clydesdale: "britkalt", tinker: "tinker", westfale: "warm", connemara: "connemara", welshpony: "welsh", welsha: "welsh", welshc: "welsh" };
 const ZUCHT_NAMEN = {
   portugiesisch: { S: ["Fada", "Estrela", "Saudade", "Aurora", "Beleza", "Dama", "Alegria", "Esperança", "Ginja", "Marquesa", "Tejo", "Lusa", "Maré", "Oliveira", "Safira"], H: ["Fidalgo", "Novilheiro", "Xaquiro", "Hostil", "Rubi", "Altivo", "Valente", "Cavaleiro", "Bravio", "Oxalá", "Tufão", "Sultão", "Lusitano", "Dragão", "Fenómeno"] },
@@ -1820,6 +1826,7 @@ const ZUCHT_NAMEN = {
   britpony: { S: ["Heather", "Bramble", "Moorland Rose", "Fern", "Lady Mary", "Primrose"], H: ["Laddie", "Highland Lad", "Moorland Prince", "Bracken", "Rowan", "Heathcliff"] },
   britkalt: { S: ["Duchess", "Bonnie", "Molly", "Maggie", "Lady Victoria", "Bluebell"], H: ["Duke", "Hercules", "Big Ben", "Prince Albert", "Clyde", "Sir Winston"] },
   tinker: { S: ["Maggie May", "Bonny", "Lucky Clover", "Molly Malone", "Shannon", "Kathleen"], H: ["Paddy", "Shamrock", "Mister Ben", "Seamus", "Finnegan", "Murphy"] },
+  rdk: { S: ["Nele", "Talia", "Hanni", "Frieda", "Berta", "Emma", "Liesel", "Lotte", "Gerda", "Mimi"], H: ["Haaland", "Frodo", "Opalius", "Nino", "Nepomuk", "Nordlicht", "Caruso", "Flavio", "Loriot", "Hakon der Große"] },   /* Etappe C: Namen aus den Katalogen der NRW-Kaltblutkörung 2025, Hengstnamen beginnen mit dem Buchstaben der Linie */
   noriker: { S: ["Resi", "Vroni", "Liesl", "Burgl", "Zenzi", "Moni", "Gretl", "Steffi", "Wally", "Rosl"], H: ["Arno Vulkan", "Max Nero", "Sepp Diamant", "Franzl Elmar", "Toni Schaunitz", "Hias Vulkan", "Bertl Nero", "Lois Diamant", "Rupert Elmar", "Hansl Schaunitz"] },   // Hengste mit Linienname (Vulkan, Nero, Diamant, Elmar, Schaunitz)
   knab: { S: ["Frida", "Ingeborg", "Karen", "Sigrun", "Dagmar", "Mette", "Freja", "Astrid", "Tilde", "Ronja"], H: ["Valdemar", "Thor", "Frederik", "Knud", "Ragnar", "Mikkel", "Egil", "Sigurd", "Holger", "Leif"], von: ["fra Skovgaard", "fra Ryegaard", "fra Frederiksborg", "fra Knabstrup", "fra Mosegaard"] },
 };

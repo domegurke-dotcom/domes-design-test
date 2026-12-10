@@ -41,13 +41,13 @@ const NEU_VL = ['sarkoid', 'hautkrebs', 'ems', 'aorta', 'megaoes', 'shiver', 'kr
     ['lfs', 'oaam'].forEach(k => { m.erb = { ...(m.erb || {}), [k]: 1 }; v.erb = { ...(v.erb || {}), [k]: 1 }; let betroffen = 0; const N = 800;
       for (let i = 0; i < N; i++) { const f = { rasse: 'araber', zielStockmass: 150 }; erbVererben(f, m, v); if (f.erb[k] === 2) { betroffen++; erbGeburt(f, m); if (!f.erbTod || f.erbTod.k !== k) fehler.push(k + ' erbTod fehlt'); } }
       check(k + ' betroffen ≈ 25 % (' + Math.round(betroffen / N * 100) + ')', betroffen / N > 0.19 && betroffen / N < 0.31); });
-    { const [hm] = neu('haflinger', 'Stute', 8), [hv] = neu('haflinger', 'Hengst', 8); hm.erb = { chf: 1 }; hv.erb = { chf: 1 }; let n = 0; for (let i = 0; i < 400; i++) { const f = { rasse: 'haflinger' }; erbVererben(f, hm, hv); if (f.erb.chf === 2) { n++; erbGeburt(f, hm); if (!f.erbTod || f.erbTod.jz == null) fehler.push('chf Folge'); } } check('chf betroffen vorhanden', n > 40); }
+    { const [hm] = neu('noriker', 'Stute', 8), [hv] = neu('noriker', 'Hengst', 8); hm.erb = { chf: 1 }; hv.erb = { chf: 1 }; let n = 0; for (let i = 0; i < 400; i++) { const f = { rasse: 'noriker' }; erbVererben(f, hm, hv); if (f.erb.chf === 2) { n++; erbGeburt(f, hm); if (!f.erbTod || f.erbTod.jz == null) fehler.push('chf Folge'); } } check('chf betroffen vorhanden', n > 40); }
     // Tod des Fohlens (LFS): erbTodPruefen am nächsten Tag
     { const [mm] = neu('araber', 'Stute', 8); const bx = spiel.boxen[0]; const f = neuesPferd({ name: 'Fohl', rasse: 'araber', geschlecht: 'Hengst', alter: 0.01 }); f.pflege = erzeugePflege(f); f.erb = { lfs: 2 }; erbGeburt(f, mm); bx.fohlen = f; spiel.tag += 2; erbTodPruefen(); check('LFS-Fohlen ist gestorben', !bx.fohlen); }
     // MH: dominant, Befund ab 4 Jahreszeiten
     { const [q] = neu('quarter', 'Hengst', 6); q.erb = { mh: 1 }; q.befunde = []; for (let i = 0; i < 12 && !befundListe(q).some(x => x.art === 'mh'); i++) erbJahreszeit(); check('MH-Befund entsteht', befundListe(q).some(x => x.art === 'mh')); }
     // Labortest zeigt die neuen Krankheiten
-    { const [a] = neu('araber', 'Stute', 8); const h = erbErgebnisHTML(a); check('Labor zeigt LFS/OAAM bei Araber', /LFS/.test(h) && /OAAM/.test(h)); const [q] = neu('quarter', 'Stute', 8); check('Labor zeigt MH bei Quarter', /MH/.test(erbErgebnisHTML(q))); const [hf] = neu('haflinger', 'Stute', 8); check('Labor zeigt Leberfibrose/PSSM bei Haflinger', /Leberfibrose/.test(erbErgebnisHTML(hf)) && /PSSM/.test(erbErgebnisHTML(hf))); }
+    { const [a] = neu('araber', 'Stute', 8); const h = erbErgebnisHTML(a); check('Labor zeigt LFS/OAAM bei Araber', /LFS/.test(h) && /OAAM/.test(h)); const [q] = neu('quarter', 'Stute', 8); check('Labor zeigt MH bei Quarter', /MH/.test(erbErgebnisHTML(q))); const [hf] = neu('noriker', 'Stute', 8); check('Labor zeigt Leberfibrose/PSSM bei Noriker', /Leberfibrose/.test(erbErgebnisHTML(hf)) && /PSSM/.test(erbErgebnisHTML(hf))); }
     A.erb = 'geprüft';
     // ---- 3. Risiken (Rassen- und Zustandsunterschiede) ----
     sommer();

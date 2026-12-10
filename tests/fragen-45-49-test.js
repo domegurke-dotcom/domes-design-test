@@ -14,8 +14,8 @@ const { chromium } = require('playwright'); const path = require('path');
       ['Anna', 'Bella', 'Cora'].forEach((n, i) => mk(n, i)); });
     const pid = n => pg.evaluate(n => spiel.boxen.find(x => x.pferd && x.pferd.name === n).pferd.id, n);
     /* A: Hengstzahlen nach der Regel */
-    const h = await pg.evaluate(() => ({ celle: GESTUETE.celle.h.hannoveraner, marbach: GESTUETE.marbach.h.araber, helenen: GESTUETE.helenenhof.h.traber, ebbs: GESTUETE.ebbs.h.haflinger, max: Math.max(...Object.values(GESTUETE).flatMap(G => Object.values(G.h))) }));
-    ok('Hengstzahlen: Celle 8 (Grenze), Marbach 6, Helenenhof 5, Ebbs 5, nirgends mehr als 8', h.celle === 8 && h.marbach === 6 && h.helenen === 5 && h.ebbs === 5 && h.max <= 8, JSON.stringify(h));
+    const h = await pg.evaluate(() => ({ celle: GESTUETE.celle.h.hannoveraner, marbach: GESTUETE.marbach.h.araber, ebbs: GESTUETE.ebbs.h.haflinger, max: Math.max(...Object.values(GESTUETE).flatMap(G => Object.values(G.h))) }));
+    ok('Hengstzahlen: Celle 8 (Grenze), Marbach 6, Ebbs 5, nirgends mehr als 8', h.celle === 8 && h.marbach === 6 && h.ebbs === 5 && h.max <= 8, JSON.stringify(h));
     /* B1: Lebensversicherung mit Unbrauchbarkeit + 10 % Selbstbehalt (echte Klicks) */
     await pg.evaluate(() => zeigeHof('finanzen')); await pg.waitForTimeout(300); await pg.click('[data-ftab="vers"]'); await pg.waitForTimeout(300);
     const su = await pg.evaluate(() => lebenSumme(spiel.boxen[0].pferd)), g0 = await pg.evaluate(() => spiel.geld);

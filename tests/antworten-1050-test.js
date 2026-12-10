@@ -45,7 +45,7 @@ const { chromium } = require('playwright'); const path = require('path');
   // 3) Körung-Röntgen
   r = await pg.evaluate(() => { const f = neu(5, 'friese', { g: 'Hengst', alter: 3 }), h = neu(6, 'hannoveraner', { g: 'Hengst', alter: 3 }), i4 = neu(7, 'isi', { g: 'Hengst', alter: 4 }), i6 = neu(8, 'isi', { g: 'Hengst', alter: 6 });
     const k = p => a18KoerGesund(p).kosten; return { f: k(f), h: k(h), i4: k(i4), i6: k(i6), t6: /Sprunggelenke/.test(a18KoerGesund(i6).text) }; });
-  ok('Körung-Röntgen: Hannoveraner ja, Friese nein, Islandpferd nur Spat ab 5 J.', (r.h === 400 || r.h === 580) && !r.f && !r.i4 && r.i6 === 200 && r.t6, JSON.stringify(r));
+  ok('Körung-Röntgen: Hannoveraner ja, Friese nein, Islandpferd nur Spat ab 5 J.', (r.h === 400 || r.h === 580) && !r.f && !r.i4 && r.i6 === 250 /* v1075: Spat-Röntgen 250 € */ && r.t6, JSON.stringify(r));
 
   await pg.evaluate(() => { naechsteNacht(); }); await pg.waitForTimeout(300);
   ok('Nacht ohne Fehler', !errs.length, errs.join(' | '));

@@ -341,6 +341,7 @@ const SPLASH_LISTE = [["a","b","ab","01"],["c","d","cd","02","03","07","09","12"
 /* Splash (Dome 11.12.2026): reicht das Kopfweiß der Vorlage ans Auge? (für blaue Augen in index.html kopfZeichen) – gleiche Variante wie in zeichnePferd (Seed + "-splash8") */
 function splashAugeWeiss(seed, mst) {
   if (typeof SPLASH_SPON === "undefined" || typeof KOPF_NEU === "undefined") return null;
+  if (mst === 0) return null;   /* Stufe 0 (wenig Weiß, z. B. SW2): Kopf bekommt das normale Abzeichen statt des Vorlagen-Kopfweißes (Dome 13.12.2026) */
   const SP = SPLASH_SPON, KN = KOPF_NEU, LST = SPLASH_LISTE[Math.max(0, Math.min(3, mst))], wahl = LST[Math.floor(zufall(seed + "-splash8")() * LST.length)], SD = /^\d\d$/.test(wahl) ? SPLASH_FOTO[wahl] : null, PW = SD ? SD.w : 160, PH = SD ? SD.h : 122;
   const welche = SD ? [wahl] : wahl.split("");
   const kh = [[KN.gap.x, KN.gap.y], [KN.kap.basis.x, KN.kap.basis.y], [KN.nase.x, KN.nase.y]];
@@ -357,6 +358,29 @@ function splashAugeWeiss(seed, mst) {
       n += w; }
     return n; };
   return welche.reduce((s, k) => s + weiss(k), 0) / welche.length >= 3;   /* mind. 3 von 9 Punkten um das Auge weiß = Weiß berührt/umschließt das Auge */
+}
+/* Splash ab Stufe 1: welches Kopfabzeichen zeigt die Vorlage? (Dome 13.12.2026: Text im Pferdebuch = Zeichnung) – misst das Weiß der gewählten Vorlage am Auge (9 Punkte), auf dem Nasenrücken (3 Punkte zwischen Auge und Nase) und an der Wange (4 Punkte) */
+function splashKopfMass(wahl) {
+  const SP = SPLASH_SPON, KN = KOPF_NEU, SD = /^\d\d$/.test(wahl) ? SPLASH_FOTO[wahl] : null, PW = SD ? SD.w : 160, PH = SD ? SD.h : 122, welche = SD ? [wahl] : wahl.split("");
+  const kh = [[KN.gap.x, KN.gap.y], [KN.kap.basis.x, KN.kap.basis.y], [KN.nase.x, KN.nase.y]];
+  const inPg = (pg, x, y) => { let c = false; for (let i = 0, j = pg.length - 1; i < pg.length; j = i++) { const [xi, yi] = pg[i], [xj, yj] = pg[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
+  const messen = k => { const r = SD ? SD.m : SP.m[k], a = new Uint8Array(PW * PH); let p = 0, cur = 0; for (let n = 0; n < r.length; n++) { const z = r.charCodeAt(n) - 35; a.fill(cur, p, p + z); p += z; cur ^= 1; }
+    const z = SD ? SD.p : SP.p[k], zi = [z[0], z[1], z[16]], det = (kh[1][0] - kh[0][0]) * (kh[2][1] - kh[0][1]) - (kh[2][0] - kh[0][0]) * (kh[1][1] - kh[0][1]);
+    const abb = (x, y) => { const u = ((x - kh[0][0]) * (kh[2][1] - kh[0][1]) - (kh[2][0] - kh[0][0]) * (y - kh[0][1])) / det, w = ((kh[1][0] - kh[0][0]) * (y - kh[0][1]) - (x - kh[0][0]) * (kh[1][1] - kh[0][1])) / det;
+      return [zi[0][0] + u * (zi[1][0] - zi[0][0]) + w * (zi[2][0] - zi[0][0]), zi[0][1] + u * (zi[1][1] - zi[0][1]) + w * (zi[2][1] - zi[0][1])]; };
+    const wf = (x, y) => { let w = null; if (SD && SD.kopf) for (let i = SD.kopf.length - 1; i >= 0 && w === null; i--) if (inPg(SD.kopf[i][1], x, y)) w = SD.kopf[i][0] ? 1 : 0;
+      if (w === null) { const [px, py] = abb(x, y), i = Math.max(0, Math.min(PW - 1, Math.round(px))), j = Math.max(0, Math.min(PH - 1, Math.round(py))); w = a[j * PW + i] ? 0 : 1; } return w; };
+    const A = KN.augeMitte, Nz = KN.nase; let n = 0, m = 0, c = 0;
+    for (const [dx, dy] of [[0, 0], [30, 0], [-30, 0], [0, 30], [0, -30], [21, 21], [-21, 21], [21, -21], [-21, -21]]) n += wf(A.x + dx, A.y + dy);
+    for (const t of [.35, .65, .95]) m += wf(A.x + (Nz.x - A.x) * t, A.y + (Nz.y - A.y) * t);
+    for (const [dx, dy] of [[45, 40], [60, 70], [20, 70], [80, 20]]) c += wf(A.x + dx, A.y + dy);
+    return [n, m, c]; };
+  const s = welche.map(messen); return s.reduce((t, x) => t.map((v, i) => v + x[i] / s.length), [0, 0, 0]);
+}
+function splashKopfArt(seed, mst) {
+  if (typeof SPLASH_SPON === "undefined" || typeof KOPF_NEU === "undefined" || !(mst > 0)) return null;
+  const LST = SPLASH_LISTE[Math.max(0, Math.min(3, mst))], wahl = LST[Math.floor(zufall(seed + "-splash8")() * LST.length)], [n, m, c] = splashKopfMass(wahl);
+  return n >= 6 && m >= 2.5 ? "laterne" : n >= 3 ? "breiteBlesse" : m >= 2 ? "blesse" : m >= 1 ? "schmaleBlesse" : n >= 1 ? "stern" : "keine";
 }
 function glatt(pts, zu = true, t = 1) {
   const n = pts.length;
@@ -863,7 +887,7 @@ function zeichnePferd(rasseId, farbId, opt = {}) {
   const hufFill = (st, fern) => LP && LP.huf && !weissHuf(st) ? `url(#hs${fern ? "f" : ""}-${uid})` : fern ? dunkel(hufFarbe(st)) : hufFarbe(st);
   if (LP && LP.huf) [["", hoof], ["f", dunkel(hoof)]].forEach(([k, c]) => { defs += `<pattern id="hs${k}-${uid}" patternUnits="userSpaceOnUse" width="2.6" height="10"><rect width="2.6" height="10" fill="${c}"/><rect x="1.5" width="0.9" height="10" fill="${k ? dunkel("#cbbd9c") : "#cbbd9c"}"/></pattern>`; });
   if (!liegt) defs += beinClip("vn", vorderN) + beinClip("hn", hinterN) + beinClip("vf", vorderF) + beinClip("hf", hinterF);
-  let splashD = "", splashF = "", splSchw = null, splKopf = null, splFeld = null, splWelche = null, splashH = "", splashI = "", splV = -1;
+  let splashD = "", splashF = "", splSchw = null, splKopf = null, splFeld = null, splWelche = null, splashH = "", splashI = "", splV = -1, splBein = null, splBeinN = null, splBeinF = null;
   if (C.pattern === "splash") {   /* Splash nach Sponenberg (Dome 11.12.2026: „genau, Bild für Bild“, Vorgehen notizen/fell-genetik/VORGEHEN-MUSTER-NACHBAUEN.md): Farbflächen 1:1 aus Sponenberg a–i, per Messpunkten (Thin-Plate-Spline) aufs Pferd umgerechnet; Stufe 0 = a/b, 1 = c/d, 2 = e/f, 3 = g/h/i, dritte Variante bei 0–2 = Mischung der beiden */
     const rs = zufall((opt.seed || rasseId) + "-splash8");
     const LST = SPLASH_LISTE[MST]; splV = Math.floor(rs() * LST.length); const wahl = LST[splV];
@@ -915,9 +939,12 @@ function zeichnePferd(rasseId, farbId, opt = {}) {
     const beinF = (paare, fn) => { const L = paare.filter(([k]) => BE[k] === 1 || BE[k] === 0).map(([k, a]) => [BE[k], bp(a)]); const EX = ((SD && SD.spiel) || []).filter(([z]) => z === 2).map(([, pg]) => pg); return !L.length ? fn : (x, y) => { if (EX.some(pg => inPg(pg, x, y))) return ueber(SD && SD.spielAlt, fn)(x, y);   /* 2 = Stand von vorher (Dome 12.12.) */ if (y > bottom - 2) for (const [z, pg] of L) if (inPg(pg, x, y)) return z ? 0.5 : -0.5; return fn(x, y); }; };
     const SPON_KORR = {"a":[[0,[[13.1,-52],[23.2,-52],[23.2,-35.4],[13.1,-35.4]]]]};   /* Dome 12.12.: Korrekturen der Splash-Vorlagen (a: fernes Vorderbein oben kein Weiß) */
     const sk = !SD && welche.length === 1 ? SPON_KORR[welche[0]] : null;
-    splashD = linie(ueber(sk || (SD && SD.spiel), beinF([["vn", vorderN], ["hn", hinterN]], feld)), sMinX - 14, maxX + 10, Math.min(top, Pn.y, Wn.y) - 14, 6, 150);
+    splBeinN = ueber(sk || (SD && SD.spiel), beinF([["vn", vorderN], ["hn", hinterN]], feld)); splashD = linie(splBeinN, sMinX - 14, maxX + 10, Math.min(top, Pn.y, Wn.y) - 14, 6, 150);
     if (SD && SD.p2) { const eigF = eig.slice(), zF = (SD.pf || SD.p).slice(); /* pf = eigene Messpunkte nur fuer ferne Beine (Dome 12.12.) */ [P(fx2, -0.46 * Lg), P(fx2, -hh), P(hx2 + 0.3 * w, -0.5 * Lg), P(hx2, -hh)].forEach((q, j) => { eigF[9 + j] = [q.x / H, q.y / H]; zF[9 + j] = SD.p2[j]; });
-      const qf = { m: maske(wahl), f: tps(zF, eigF) }; splashF = linie(ueber(SD.spiel, beinF([["vf", vorderF], ["hf", hinterF]], (x, y) => { const pq = qf.f(x, y); return 0.5 - probe(qf.m, pq[0], pq[1]); })), sMinX - 14, maxX + 10, Math.min(top, Pn.y, Wn.y) - 14, 6, 150); }   /* ferne Beine eigene Messpunkte */
+      const qf = { m: maske(wahl), f: tps(zF, eigF) }; splBeinF = ueber(SD.spiel, beinF([["vf", vorderF], ["hf", hinterF]], (x, y) => { const pq = qf.f(x, y); return 0.5 - probe(qf.m, pq[0], pq[1]); })); splashF = linie(splBeinF, sMinX - 14, maxX + 10, Math.min(top, Pn.y, Wn.y) - 14, 6, 150); }   /* ferne Beine eigene Messpunkte */
+    /* Beinweiß aus der Vorlage ablesen (Dome 13.12.2026): Höhe des Weiß je Bein in Stufen, damit das Pferdebuch das echte Beinweiß nennt statt ausgewürfelter Abzeichen */
+    { const hBein = (fn, xc) => { if (!(fn(xc, -hh - 1) > 0)) return 0; let y = -hh - 1; const ym = -(0.95 * Lg + hh); while (y > ym && fn(xc, y - 0.5) > 0) y -= 0.5; return (-y - hh) / Lg; }, stBein = h => h < .02 ? null : h < .065 ? "krone" : h < .1 ? "halbeFessel" : h < .21 ? "fessel" : h < .4 ? "halberFuss" : h < .625 ? "fuss" : "hochweiss", fF = splBeinF || splBeinN;
+      splBein = { bvl: stBein(hBein(splBeinN, fx)), bvr: stBein(hBein(fF, fx2)), bhl: stBein(hBein(splBeinN, hx)), bhr: stBein(hBein(fF, hx2)) }; }
     const KN = typeof KOPF_NEU !== "undefined" ? KOPF_NEU : null;
     if (KN) {   /* Kopf und Ohren nach derselben Vorlage: Genick, Kehle, Auge, Nase von Domes Kopf -> Vorlage (affin, kleinste Quadrate) */
       const kh = [[KN.gap.x, KN.gap.y], [KN.kap.basis.x, KN.kap.basis.y], [KN.nase.x, KN.nase.y]];
@@ -928,7 +955,7 @@ function zeichnePferd(rasseId, farbId, opt = {}) {
       const hq = welche.map(k => ({ m: maske(k), f: fit(k) }));
       const hfeld = (x, y) => { let s = 0; hq.forEach(q => { const pq = q.f(x, y); s += probe(q.m, pq[0], pq[1]); }); return 0.5 - s / hq.length; };
       /* Ohren aus der Vorlage abgelesen (Dome 11.12.: Kopf- und Ohrenfarbe beachten): a–e und g schwarz, f, h, i weiß */
-      splKopf = { d: linie(ueber(SD && SD.kopf, hfeld), 80, 700, -60, 720, 110), genick: SD ? SD.genick : null, schopf: SD ? SD.schopf : null, /*schopf-schalter*/ ohr: SD ? (SD.ohr === "L" || SD.ohr === "R" ? SD.ohr : !!SD.ohr) : welche.filter(k => "fhi".includes(k)).length * 2 > welche.length };
+      if (MST > 0) splKopf = { d: linie(ueber(SD && SD.kopf, hfeld), 80, 700, -60, 720, 110), genick: SD ? SD.genick : null, schopf: SD ? SD.schopf : null, /*schopf-schalter*/ ohr: SD ? (SD.ohr === "L" || SD.ohr === "R" ? SD.ohr : !!SD.ohr) : welche.filter(k => "fhi".includes(k)).length * 2 > welche.length };
     }
   }
   g = `<defs>${defs}</defs>`;
@@ -1497,7 +1524,7 @@ function zeichnePferd(rasseId, farbId, opt = {}) {
         hufVornNah: eckig(huf(fx)), hufVornFern: eckig(huf(fx2)), hufHintenNah: eckig(huf(hx)), hufHintenFern: eckig(huf(hx2)), maehne: maehneD, schweif: schweifD, kopf: glatt(kopf) },
     punkte: { widerrist: Wn, brust: Cn, genick: Pn, kehle: T, nase: hp(0.95, -0.01) }, kopfMatrix: ekMatrix, L, H, D, top, bottom };
   if (opt.punkte) return { svg: `<g>${g}</g>`, box: { minX, maxX, minY }, kopf: glatt(kopf), stirn: hp(0.2, -0.06), nase: hp(0.95, -0.01), genick: hp(-0.03, -0.03), maul: hp(1.0, 0.22 * m), auge, er };
-  return { svg: `<g transform="translate(0,${f(dLiegen)})">${g}</g>`, box: { minX, maxX, minY: minY + dLiegen } };
+  return { svg: `<g transform="translate(0,${f(dLiegen)})">${g}</g>`, box: { minX, maxX, minY: minY + dLiegen }, splBein };
 }
 
 // =====================================================================

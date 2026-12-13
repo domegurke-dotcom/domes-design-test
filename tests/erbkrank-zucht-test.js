@@ -86,7 +86,7 @@ const { chromium } = require('playwright'); const path = require('path');
     for (let i = 0; i < n; i++) { const f = geburt({ pferd: M }, V, true); hoch += f.vl.ocd; ek += f.vl.ekzem; }
     return { gross, normal, lyH, lyS, lp2, lp0, e0, e1, h3, h1, isl, ocd: hoch / n, ekzem: ek / n, raA: VERANLAGUNG.eru.rassen.appaloosa, raK: VERANLAGUNG.eru.rassen.knabstrupper, hb: VL_INFO.hufrolle }; });
   ok('Kehlkopfpfeifen: 180 cm öfter als 160 cm; CPL: Hengste ×5', r.gross > 1.9 && r.normal === 1 && Math.abs(r.lyH / r.lyS - 5) < 1e-9, JSON.stringify(r));
-  ok('Mondblindheit: LP/LP 4× lp/lp, Rassenwert Appaloosa .2 ≤ Knabstrupper', Math.abs(r.lp2 / r.lp0 - 4) < 1e-9 && r.raA === .2 && r.raK >= r.raA, JSON.stringify(r));
+  ok('Mondblindheit: LP/LP 6× lp/lp (FG5 Sandmeyer 2020), Rassenwert Appaloosa .2 ≤ Knabstrupper', Math.abs(r.lp2 / r.lp0 - 6) < 1e-9 && r.raA === .2 && r.raK >= r.raA, JSON.stringify(r));
   ok('Sommerekzem: „Import aus Island“ ×7, etwa 20 % der Markt-Islandpferde (v1050)', Math.abs(r.e1 / r.e0 - 7) < 1e-9 && r.isl > 35 && r.isl < 90, JSON.stringify(r));
   ok('Erblichkeit: OCD (h² .4) folgt den Eltern stärker als Ekzem (h² .15)', r.ocd > r.ekzem + .1, JSON.stringify(r));
   ok('Hufrolle als Veranlagung: 0,3 → ×1, 0,1 → ×0,6', Math.abs(r.h3 - 1) < 1e-9 && Math.abs(r.h1 - .6) < 1e-9 && !!r.hb, JSON.stringify(r));

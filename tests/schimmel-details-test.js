@@ -25,7 +25,7 @@ const { chromium } = require('playwright');
     let blut = 0, vit = 0, lang = 0, n = 2000;
     for (let i = 0; i < n; i++) { const p = mk("sd-z" + i, 16); if (anl(p, "blutA") < SCHIMMEL_X.blut) blut++; if (anl(p, "vitA") < SCHIMMEL_X.vit) vit++; if (anl(p, "ldA") < SCHIMMEL_X.langDunkel) lang++; }
     ok("Blutmale etwa 4 %", blut / n > .02 && blut / n < .07, blut / n);
-    ok("Vitiligo etwa 10 %", vit / n > .07 && vit / n < .13, vit / n);
+    ok("Vitiligo etwa 40 % (FG1: echt 26–67 % der alten Schimmel)", vit / n > .33 && vit / n < .47, vit / n);
     ok("dunkles Langhaar etwa 20 %", lang / n > .16 && lang / n < .24, lang / n);
     // Zeichnung
     const z = zeichnePferd("araber", "schimmel", { seed: "t", blutmal: 1, vitiligo: 1 }).svg, zf = zeichnePferd("araber", "rappe", { seed: "t", alterStufe: "fohlen", grauFohlen: 1 }).svg;

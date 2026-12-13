@@ -20,7 +20,7 @@ const { chromium } = require('playwright'); const path = require('path');
   ok('Quarter Champagne .008', d.q[0] === .008, d.q[0]);
   ok('Quarter Sabino .001', d.q[1] === .001, d.q[1]);
   ok('Quarter übrige Gene unverändert (SW1 .017, O .002, Cr .07, D .08, Rn .04)', d.q[2] === .017 && d.q[3] === .002 && d.q[4] === .07 && d.q[5] === .08 && d.q[6] === .04, d.q.join('/'));
-  ok('Quarter SW2 .0083, SW3 .00036; Paint unverändert', d.sw[0] === .0083 && d.sw[1] === .00036 && d.paintSw === .002, d.sw.join('/') + ' paint ' + d.paintSw);
+  ok('Quarter SW2 .0083, SW3 .00036; Paint SW2 .0078 (FG1 Avila)', d.sw[0] === .0083 && d.sw[1] === .00036 && d.paintSw === .0078, d.sw.join('/') + ' paint ' + d.paintSw);
   ok('Westfale Auktionsquote .79', d.auk[0] === .79, d.auk[0]);
   ok('KWPN E .65, Braune (Genotyp) ≥ 78 %', d.kE === .65 && d.kBraun >= .78, d.kE + ' / ' + (d.kBraun * 100).toFixed(1) + ' %');
   ok('Westfale E unverändert .55', d.wE === .55, d.wE);

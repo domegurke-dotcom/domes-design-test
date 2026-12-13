@@ -165,6 +165,10 @@ const { chromium } = require('playwright'); const path = require('path');
     ok('Mischling: keine Rassenprüfung, kein Typ-Abzug', rasseMerkmale(Mi).misch && rmTypAbzug(Mi) === 0);
     const Fr = neu({ rasse: 'friese', geschlecht: 'Stute', alter: 8, name: 'Fr', id: 'rm3' }); Fr.ex = Fr.ex || {}; Fr.ex.weiss = 1; ['bvl', 'bvr', 'bhl', 'bhr'].forEach(k => { Fr.ex[k] = 1; });
     const RF = rasseMerkmale(Fr); ok('Friese mit viel Weiß: Abzeichen = schwerer Verstoß, Marktwert ×0,85', RF.z.find(x => x.n === 'Abzeichen').st >= 2 && rasseWertFaktor(Fr) <= RM_ZAHL.wertVerstoss, RF.z.find(x => x.n === 'Abzeichen').st + ' / ' + rasseWertFaktor(Fr));
+    const Hf = neu({ rasse: "haflinger", geschlecht: "Stute", alter: 8, name: "Hf", id: "rm-hf" }); Hf.ex = Hf.ex || {}; Hf.ex.weiss = 0; ["bvl", "bvr", "bhl", "bhr"].forEach(k => { Hf.ex[k] = 1; }); const RHf = rasseMerkmale(Hf).z.find(x => x.n === "Abzeichen") || { st: -1, t: "keine Abzeichen-Zeile" };
+    ok("FG5 Haflinger mit vier weißen Beinen: nicht herdbuchfähig (Stufe 3)", RHf.st === 3 && /Haflinger/.test(RHf.t), RHf.st + " " + RHf.t);
+    const Hg = neu({ rasse: "haflinger", geschlecht: "Stute", alter: 8, name: "Hg", id: "rm-hg" }); Hg.ex = Hg.ex || {}; Hg.ex.weiss = 0; ["bvl", "bvr", "bhl", "bhr"].forEach(k => { Hg.ex[k] = 0; }); const RHg = rasseMerkmale(Hg).z.find(x => x.n === "Abzeichen") || { st: 0, t: "" };
+    ok("FG5 Haflinger ohne Beinabzeichen: keine Haflinger-Rüge", !/Haflinger/.test(RHg.t), RHg.st + " " + RHg.t);
     const hv = JSON.stringify(besondListe(H)) + JSON.stringify(rasseMerkmale(H)) + merkmaleHTML(H, null, () => '', () => '', () => '');
     ok('Versteckte Gene (Cr, Lp, ex.…) stehen nicht auf der Karte', !/\bCr\b|\bLp\b|Patn|ex\./.test(hv));
     // --- Hahnentritt ---

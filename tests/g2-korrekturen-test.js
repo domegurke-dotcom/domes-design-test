@@ -19,10 +19,10 @@ const { chromium } = require('playwright'); const path = require('path');
       st: [GESTUETE.schlenderhan.st.vollblut, GESTUETE.roettgen.st.vollblut]
     };
   });
-  ok('Andalusier E .9, G .48', d.and[0] === .9 && d.and[1] === .48, d.and.join('/'));
-  ok('Lipizzaner E .97, A .6, G .7', d.lip[0] === .97 && d.lip[1] === .6 && d.lip[2] === .7, d.lip.join('/'));
+  ok('Andalusier E .9, G .25 (12.12.2026: PRE-Zuchtbuch 2005–2021 Schimmel 40 %, vorher .48)', d.and[0] === .9 && d.and[1] === .25, d.and.join('/'));
+  ok('Lipizzaner E .97, A .6, G .83 (11.12. Piber-Studie)', d.lip[0] === .97 && d.lip[1] === .6 && d.lip[2] === .83, d.lip.join('/'));
   ok('Lipizzaner leichtfuttrig', d.lf);
-  ok('Shetty Mu .12, kein Silver (Z 0, keine Windfarben-Auswahl)', d.shMu === .12 && d.shZ === 0 && !d.shWind, `${d.shMu}/${d.shZ}/${d.shWind}`);
+  ok('Shetty Mu .12, Silver Z .03 (belegt, 11.12.2026), keine Windfarben-Auswahl', d.shMu === .12 && d.shZ === .03 && !d.shWind, `${d.shMu}/${d.shZ}/${d.shWind}`);
   ok('Franz. Traber Stockmaß 155–170', d.frH[0] === 155 && d.frH[1] === 170, d.frH.join('–'));
   ok('Andalusier OCD .25', d.ocd === .25, d.ocd);
   ok('Kippkamm: Andalusier .25, Lusitano .12, sonst 0, Info-Text', d.kipp && d.kipp[0] === .25 && d.kipp[1] === .12 && d.kipp[2] === 0 && d.kippInfo, JSON.stringify(d.kipp));

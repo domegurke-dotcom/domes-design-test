@@ -4,7 +4,7 @@
 // Ergebnis: <Ausgabeordner>/optik_<gruppe>_<n>.png (Bilder NICHT im Projektordner speichern – Scratchpad nehmen)
 const { chromium } = require("playwright");
 const path = require("path");
-const R = path.join(__dirname, "..") + "/";
+const R = (process.env.MOTOR ? path.join(__dirname, "..", "..", "zuchtstall-app", "motor") : path.join(__dirname, "..")) + "/";   // MOTOR=1: Zeichnung aus dem Motor der App prüfen
 const AUS = process.argv[2], NUR = process.argv[3];
 if (!AUS) { console.log("Ausgabeordner fehlt"); process.exit(1); }
 
@@ -25,6 +25,10 @@ const GRUPPEN = {
     ["Krötenmaul Isabell", "quarter", "isabell", { kroete: true }],
     ["Beine weiß", "hannoveraner", "fuchs", { beinAbz: { vn: "hochweiss", vf: "fuss", hn: "fessel", hf: "krone" } }],
     ["Zebra Falbe", "fjord", "braunfalbe", { zebra: true, schulter: true }]],
+  russung: () => { const l = []; for (const f of ["brauner", "dunkelbrauner", "fuchs", "dfuchs", "buckskin", "russbuckskin", "palomino", "rotfalbe"]) for (let s = (/^(dunkel|dfuchs|russ)/.test(f) ? 2 : 0); s < 4; s++) for (let v = 0; v < 5; v++) l.push([`Rußung ${f} Stufe ${s + 1} Form ${v + 1}`, "hannoveraner", f, { russStufe: 1, russInt: s, russVar: v }]);
+    for (const f of ["rappe", "schimmel", "isabell"]) l.push([`${f} mit Rußung (${f === "isabell" ? "im Spiel nie angefordert, Doppel-Cream" : "soll ohne sein"})`, "hannoveraner", f, { russStufe: 1, russInt: 2, russVar: 0 }]);
+    for (const f of ["brauner", "fuchs"]) l.push([`${f} Fohlen`, "hannoveraner", f, { alterStufe: "fohlen", russStufe: 1, russInt: 2, russVar: 1 }]);
+    for (const m of [0, 3, 6, 12]) l.push([`Buckskin Fohlen ${m} Monate (Rußung Stufe 4 wächst mit dem Alter)`, "hannoveraner", "buckskin", { alterStufe: m < 12 ? "fohlen" : "jaehrling", fohlenFell: m < 3 ? 1 : m < 6 ? (6 - m) / 3 : 0, russStufe: 1, russInt: 3, russVar: 0, russAlter: m }]); return l; },   /* Rußung 15.12.2026: 4 Stufen x 5 Formen, Fohlen nach Alter */
   pangare: () => { const l = []; for (const f of ["brauner", "fuchs", "dunkelbrauner"]) for (const s of [1, 2, 3]) l.push([`Pangaré ${f} Stufe ${s}`, "noriker", f, { pangareK: s, pangare: true }]); return l; },   /* Dome 21.11.2026: auch ferne Beine innen */
   tekke: () => { const l = []; for (const f of ["rappe", "schwarzbrauner", "dunkelbrauner", "brauner", "dfuchs", "fuchs", "russbuckskin", "buckskin", "palomino", "isabell", "schimmel"])
     for (const g of [0, 1]) l.push([`Tekke ${f} ${g ? "Glanz" : "matt"}`, "tekke", f, { glanz: g }]);

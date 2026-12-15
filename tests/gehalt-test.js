@@ -19,14 +19,14 @@ const { chromium } = require('playwright'); const path = require('path');
     spiel.mitarbeiter = [mk('Anna', 400), mk('Berta', 400), mk('Carla', 400), mk('Dora', 2000)];
     nachtBisJz();
     const br = n => spiel.post.find(x => /bittet um mehr Gehalt/.test(x.betreff) && x.betreff.startsWith(n));
-    return { meister, pf0, pw0, pfX, pwX, bw: bw.every(Boolean), sb: sb.every(Boolean), briefe: ['Anna', 'Berta', 'Carla'].map(n => !!br(n)), dora: !!br('Dora'), ids: ['Anna', 'Berta'].map(n => br(n) && br(n).id), soll: gehaltSoll(spiel.mitarbeiter[0]) }; });
+    return { meister, pf0, pw0, pfX, pwX, bw: bw.every(Boolean), sb: sb.every(Boolean), briefe: ['Anna', 'Berta', 'Carla'].map(n => !!br(n)), dora: !!br('Dora'), ids: ['Anna', 'Berta'].map(n => br(n) && br(n).id), von: ['Anna', 'Berta'].map(n => br(n) && br(n).von), soll: gehaltSoll(spiel.mitarbeiter[0]) }; });
   ok('Grundgehalt Pfleger 250, Pferdewirt 400', R.pf0 === 250 && R.pw0 === 400, R.pf0 + '/' + R.pw0);
   ok('Pfleger mit Erfahrung/Lehrgang/Stärke verdient mehr, bleibt unter erfahrenem Pferdewirt', R.pfX > 250 && R.pfX < R.pwX && R.pwX > 400, R.pfX + '/' + R.pwX);
   ok('Pferdewirtschaftsmeister (Start-Wissen) verdient mehr als ein erfahrener Pferdewirt', R.meister > R.pwX, R.meister + '/' + R.pwX);
   ok('Pferdewirt-Bewerber verlangen genau das Soll-Gehalt, Stallbursche unverändert', R.bw && R.sb);
   ok('Gehaltswunsch-Briefe für unterbezahlte Pferdewirte, keiner für den gut bezahlten', R.briefe.every(Boolean) && !R.dora, JSON.stringify(R.briefe) + ' Dora ' + R.dora);
   // Zustimmen (Anna) und Ablehnen (Berta) über das Postfach
-  for (const [i, knopf] of [[0, 'gehalt-ja'], [1, 'gehalt-nein']]) { await pg.evaluate(() => { zu(); zeigeHof('post'); const z = document.getElementById('briefZurueck'); if (z) z.click(); }); await pg.waitForTimeout(250); await klick(`[data-brief="${R.ids[i]}"]`); await klick(`[data-baktion="${knopf}"]`); }
+  for (const [i, knopf] of [[0, 'gehalt-ja'], [1, 'gehalt-nein']]) { /* Mitarbeiter-Briefe liegen seit dem Postfach-Umbau im Ordner Nachrichten (typ mitarbeiter): erst Unterhaltung, dann Brief öffnen */ await pg.evaluate(von => { zu(); offenerBrief = null; postOrdner = 'nachr'; chatVon = von; zeigeHof('post'); }, R.von[i]); await pg.waitForTimeout(250); await klick(`[data-chatbrief="${R.ids[i]}"]`); await klick(`[data-baktion="${knopf}"]`); }
   const S = await pg.evaluate(() => { const [A, B, C] = spiel.mitarbeiter; const z = { a: A.gehalt, b: B.gehalt, bNein: B.gehaltNein, cFrage: !!C.gehaltFrage, cZ: zufr(C) };
     zu(); nachtBisJz(); const n = spiel.post.filter(x => /bittet um mehr Gehalt/.test(x.betreff)).length; return { ...z, c2: !C.gehaltFrage, cNein: C.gehaltNein != null, cZ2: zufr(C), bWieder: !!B.gehaltFrage, n }; });
   ok('Zustimmen: Gehalt = Soll', S.a === R.soll, S.a + ' / ' + R.soll);

@@ -55,7 +55,7 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   const R2 = await pg.evaluate(() => { const out = [], ok = (n, c, x) => out.push((c ? '✓ ' : '✗ ') + n + (x ? ' – ' + x : '')); document.getElementById('dlg').hidden = true;
     window.zeigeStall = () => {}; window.zeigeTag = () => {}; window.zeigeAkte = () => {}; window.reaktionZeigen = () => {};
     const t = spiel.turniere.find(x => x.id === window.__hs), f = spiel.boxen[0].fohlen; const g0 = spiel.geld;
-    for (let i = 0; i < 30 && !f.fohlenschau; i++) { try { naechsteNacht(); } catch (e) { out.push('✗ Nacht: ' + e.message); break; } document.getElementById('dlg').hidden = true; }
+    for (let i = 0; i < 30 && !f.fohlenschau; i++) { spiel.boxen.forEach(b => { [b.pferd, b.fohlen].forEach(q => { if (q && q.pflege) { q.pflege.gesundheit = 100; q.pflege.impf = spiel.tag; } }); b.krippeVoll = true; b.mistig = false; b.wasserTag = spiel.tag; }); /* 14.12.2026: ohne Futter im Testhof sinkt die Gesundheit unter 50 % und die Stute startet nicht */ try { naechsteNacht(); } catch (e) { out.push('✗ Nacht: ' + e.message); break; } document.getElementById('dlg').hidden = true; }
     ok('Fohlen gerichtet', !!f.fohlenschau, f.fohlenschau && (f.fohlenschau.gesamt + ' ' + (f.fohlenschau.stufe || 'keine Prämie')));
     const s = JSON.stringify(spiel); ok('Fahrt gebucht', /Fahrt zur Fohlenschau/.test(s));
     const br = (spiel.post || spiel.briefe || []).map(x => x.text || x.t || '').find(x => /🚚/.test(x) && /Fohlen-hannoveraner/.test(x)); ok('Brief nennt Fahrt', !!br);

@@ -3,7 +3,7 @@
 const { chromium } = require('playwright'); const path = require('path');
 (async () => {
   const b = await chromium.launch(); const pg = await b.newPage(); const errs = []; pg.on('pageerror', e => errs.push(e.message));
-  await pg.goto('file://' + path.resolve(__dirname, '..', 'index.html')); await pg.waitForTimeout(700);
+  await pg.goto('file://' + (process.env.MOTOR ? path.resolve(__dirname, '..', '..', 'zuchtstall-app', 'motor', 'index.html') : path.resolve(__dirname, '..', 'index.html'))); await pg.waitForTimeout(700);
   await pg.click('#smNeu'); await pg.waitForTimeout(150); await pg.fill('#chName', 'Test'); await pg.click('#chLos'); await pg.waitForTimeout(150);
   await pg.click('#dlgKnoepfe button'); await pg.click('[data-immo="pension"]'); await pg.fill('#kaufName', 'Testhof'); await pg.click('#dlgKnoepfe button:first-child'); await pg.waitForTimeout(400);
   const R = await pg.evaluate(() => {
@@ -82,7 +82,7 @@ const { chromium } = require('playwright'); const path = require('path');
   });
   // ==================== S2: Pinnwand in der Box (eigene Seite, echte Stallzeichnung) ====================
   const pg2 = await b.newPage({ viewport: { width: 1366, height: 768 } }); pg2.on('pageerror', e => errs.push(e.message));
-  await pg2.goto('file://' + path.resolve(__dirname, '..', 'index.html')); await pg2.waitForTimeout(700);
+  await pg2.goto('file://' + (process.env.MOTOR ? path.resolve(__dirname, '..', '..', 'zuchtstall-app', 'motor', 'index.html') : path.resolve(__dirname, '..', 'index.html'))); await pg2.waitForTimeout(700);
   await pg2.click('#smNeu'); await pg2.waitForTimeout(150); await pg2.fill('#chName', 'Test'); await pg2.click('#chLos'); await pg2.waitForTimeout(150);
   await pg2.click('#dlgKnoepfe button'); await pg2.click('[data-immo="pension"]'); await pg2.fill('#kaufName', 'Testhof'); await pg2.click('#dlgKnoepfe button:first-child'); await pg2.waitForTimeout(400);
   const R2 = await pg2.evaluate(() => {
@@ -97,9 +97,9 @@ const { chromium } = require('playwright'); const path = require('path');
     const svg = pinnwandSVG(p, 266.5, 84); ok('Wand zeigt höchstens 9 Schleifen (3 × 3)', (svg.match(/class="schleife"/g) || []).length === 9);
     ok('Ohne Schleife keine Pinnwand', pinnwandSVG(neu({ rasse: 'hannoveraner', geschlecht: 'Stute', alter: 9, name: 'Leer' }), 0, 0) === '');
     const b0 = spiel.boxen[0]; b0.pferd = p; b0.tot = false; b0.leckstein = jzJetzt(); aktBox = 0; spiel.aktBox = 0;
-    const zeig = f => { delete b0.paddock; delete b0.abfohl; f(b0); zeigeSchirm(null); zeigeStall(); const g = document.querySelector('#stall .sPinn'); return g; };
+    const zeig = f => { delete b0.paddock; delete b0.abfohl; b0.geb = ''; /* 24.11.2026: Stufe kommt aus der Ausstattung – ohne Gebäude zählt b.stufe */ f(b0); zeigeSchirm(null); zeigeStall(); const g = document.querySelector('#stall .sPinn'); return g; };
     [[1, [260.5, 86]], [2, [266.5, 84]], [3, [272.5, 82]]].forEach(([st, l]) => { const g = zeig(x => { x.stufe = st; }); const r = g && g.querySelector('rect[rx="3"]');
-      ok(`Stufe ${st}: Pinnwand 60 × 55 an ${l.join(' / ')}`, !!r && +r.getAttribute('x') === l[0] && +r.getAttribute('y') === l[1] && +r.getAttribute('width') === 60 && +r.getAttribute('height') === 55 && g.style.display !== 'none'); });
+      ok(`Stufe ${st}: Pinnwand 60 × 55 an ${l.join(' / ')}`, !!r && +r.getAttribute('x') === l[0] && +r.getAttribute('y') === l[1] && +r.getAttribute('width') === 60 && +r.getAttribute('height') === 55 && g.style.display !== 'none', r && [r.getAttribute('x'), r.getAttribute('y'), g.dataset.lage].join(' ')); });
     { const g = zeig(x => { x.stufe = 3; x.paddock = true; }), r = g && g.querySelector('rect[rx="3"]'); ok('Paddockbox (Stufe 3): Lage wie Stufe 2 (266,5 / 84)', !!r && +r.getAttribute('x') === 266.5 && +r.getAttribute('y') === 84); }
     { const g = zeig(x => { x.stufe = 2; }), wand = g.parentNode, pf = document.getElementById('pferdPlatz') || document.getElementById('pferd');
       ok('Pinnwand liegt in der Wand-Gruppe (hinter dem Pferd)', wand.classList.contains('stufeEl') && !!pf && !!(wand.compareDocumentPosition(pf) & Node.DOCUMENT_POSITION_FOLLOWING)); }

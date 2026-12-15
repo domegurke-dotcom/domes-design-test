@@ -20,13 +20,15 @@ const { chromium } = require('playwright'); const path = require('path');
     /* Test mit 79 bzw. 81 Punkten simulieren über die Schwelle */
     const B = alt.hb; const thr = (B.komp ? 8.0 : null);
     const post = (spiel.post || []).map(x => x.betreff || '').join(' | ');
-    return { o1: { s: ohne.hb.s, komp: !!ohne.hb.komp }, a1, j1, thr, post, sm, raus: (alt.hb.gesund || {}).raus };
+    return { txt: String(hengstText(alt)), txtJung: String(hengstText(jung)), o1: { s: ohne.hb.s, komp: !!ohne.hb.komp }, a1, j1, thr, post, sm, raus: (alt.hb.gesund || {}).raus };
   });
   ok('KWPN 5 J. nicht gekört → Hengstencompetitie (vorläufig, komp)', r.a1.komp && r.a1.s === 'vorl', JSON.stringify(r.a1) + ' raus ' + JSON.stringify(r.raus));
   ok('vor dem Test keine Deckerlaubnis', r.a1.z === null);
   ok('Brief „Hengstencompetitie“ kommt', /Hengstencompetitie/.test(r.post), r.post.slice(0, 200));
   ok('KWPN 3 J. nicht gekört → nein (kein komp)', r.j1.s === 'nein' && !r.j1.komp, JSON.stringify(r.j1));
   ok('KWPN 5 J. ohne Sporterfolg → nein', r.o1.s === 'nein' && !r.o1.komp, JSON.stringify(r.o1));
+  ok('Status-Text nennt die Hengstencompetitie (15.12.2026)', /Hengstencompetitie: 21-Tage-Test, mindestens 80 Punkte; Decken erst nach bestandenem Test/.test(r.txt) && !/Noch nicht gekört/.test(r.txt), r.txt);
+  ok('Jungpferd ohne Competitie: kein Competitie-Text', !/Hengstencompetitie/.test(r.txtJung), r.txtJung);
   ok('Schwelle 8,0 (80 Punkte)', r.thr === 8.0);
   ok('keine Seitenfehler', !errs.length, errs.join('|')); console.log(out.join('\n')); await b.close(); process.exit(out.some(l => l[0] === '✗') ? 1 : 0);
 })();

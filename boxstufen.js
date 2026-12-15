@@ -99,5 +99,14 @@ st3.wandTuer = st3.wand.replace('id="w3"', 'id="w3t"').replace('url(#w3)', 'url(
 const tuerZu = (f, g) => `<g stroke="#2b1d14" stroke-width="1.4"><rect x="152" y="88" width="96" height="124" fill="${f}"/></g><g stroke="#2b1d14" stroke-width="1" opacity=".55">${[168, 184, 200, 216, 232].map(x => `<line x1="${x}" y1="90" x2="${x}" y2="210"/>`).join('')}</g><g fill="none" stroke="#2b1d14" stroke-width="3.2" opacity=".75"><line x1="152" y1="110" x2="248" y2="110"/><line x1="152" y1="190" x2="248" y2="190"/></g><g fill="${g}" stroke="#2b1d14" stroke-width="1"><rect x="232" y="146" width="10" height="22" rx="3"/></g><g fill="#2b1d14"><circle cx="156" cy="110" r="2"/><circle cx="156" cy="190" r="2"/></g>`;
 st1.tuerZu = tuerZu('#8f6a45', '#c9a24a'); st2.tuerZu = tuerZu('#a98357', '#c9a24a'); st3.tuerZu = tuerZu('#5a3a24', '#c9a24a');
 
+/* 15.12.2026 Altbau zufällig (Etappe 2A): Tabelle der fünf Altbau-Wände D–H und der drei Verfallsstufen – nur Gerüst (Namen/Beschreibung), die Zeichnungen kommen in Etappe 2B. */
+window.ALT_WAND = {
+  altD: { n: "Wand D", look: "dunkles Holz, oben Gitter" },
+  altE: { n: "Wand E", look: "grünes Blech, oben Querstangen" },
+  altF: { n: "Wand F", look: "weiß verwittert, oben Gitter" },
+  altG: { n: "Wand G", look: "grün-weiß, oben Gitter" },
+  altH: { n: "Wand H", look: "helle Bretter, oben offen" },
+  verfall: { 1: "einzelne Bretter schief", 2: "Bretter fehlen", 3: "stark verfallen" },
+  rueck: { 1: "Putz kaputt 1", 2: "Putz kaputt 2", 3: "Putz kaputt 3" } };
 window.BOXSTUFE = { 1: st1, 2: st2, 3: st3, boden: { sand: sand(), pflaster: pflaster(), beton: beton(), gummi: gummi() } };
 })();

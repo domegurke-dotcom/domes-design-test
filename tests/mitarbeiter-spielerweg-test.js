@@ -23,8 +23,8 @@ const { chromium } = require('playwright'); const path = require('path');
   // 2. Urlaubsplanung: Sammelbrief im Postfach → Plan öffnen → verschieben → genehmigen → abschicken
   const U = await pg.evaluate(() => { const A = angestellte('pfleger')[0]; return { wunsch: !!A.uWunsch, brief: spiel.post.find(x => /Urlaubsplanung/.test(x.betreff)) ? spiel.post.find(x => /Urlaubsplanung/.test(x.betreff)).id : null }; });
   ok('Sammelbrief „Urlaubsplanung“ ist da, Probezeit-Mitarbeiter hat keinen Wunsch', U.wunsch && !!U.brief);
-  await pg.evaluate(id => { zu(); const A = angestellte('pfleger')[0]; A.uWunsch.fest = false; A.uWunsch.vor = false; zeigeHof('post'); }, U.brief); await pg.waitForTimeout(250);
-  await klick(`[data-brief="${U.brief}"]`); await klick('[data-baktion="uplan"]');
+  await pg.evaluate(id => { zu(); const A = angestellte('pfleger')[0]; A.uWunsch.fest = false; A.uWunsch.vor = false; const br = spiel.post.find(x => x.id === id); offenerBrief = null; postOrdner = 'nachr'; chatVon = br.von; zeigeHof('post'); }, U.brief); await pg.waitForTimeout(250);
+  await klick(`[data-chatbrief="${U.brief}"]`); await klick('[data-baktion="uplan"]');
   ok('Urlaubsplan-Fenster öffnet aus dem Brief', await pg.evaluate(() => /Urlaubsplanung/.test(document.getElementById('dlgInhalt').textContent)));
   const von0 = await pg.evaluate(() => angestellte('pfleger')[0].uWunsch.von);
   const richtung = await pg.evaluate(() => (document.querySelector('[data-uschieb="0:1"]') || {}).disabled ? -1 : 1);   // der Wunsch liegt zufällig am Rand des Fensters: dann geht nur die andere Richtung

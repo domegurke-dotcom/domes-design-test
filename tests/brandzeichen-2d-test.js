@@ -8,7 +8,7 @@ const GR = [[1366, 768, 'pc'], [844, 390, 'quer'], [390, 844, 'hoch']];
   for (const [W, H, nm] of GR) {
     const pg = await b.newPage({ viewport: { width: W, height: H } }); const errs = []; pg.on('pageerror', e => errs.push(e.message));
     await pg.addInitScript(() => { window.__altesBuch = true; });
-    await pg.goto('file://' + path.resolve(__dirname, '..', 'index.html')); await pg.waitForTimeout(900);
+    await pg.goto('file://' + (process.env.MOTOR ? path.resolve(__dirname, '..', '..', 'zuchtstall-app', 'motor', 'index.html') : path.resolve(__dirname, '..', 'index.html'))); await pg.waitForTimeout(900);
     await pg.click('#smNeu'); await pg.waitForTimeout(150); await pg.fill('#chName', 'Test'); await pg.click('#chLos'); await pg.waitForTimeout(150);
     await pg.click('#dlgKnoepfe button'); await pg.click('[data-immo="pension"]'); await pg.fill('#kaufName', 'Testhof'); await pg.click('#dlgKnoepfe button:first-child'); await pg.waitForTimeout(500);
     ok(nm + ': Brandzeichen-Datei geladen', await pg.evaluate(() => typeof window.brandSvg === 'function' && typeof window.brandNamen === 'function'));

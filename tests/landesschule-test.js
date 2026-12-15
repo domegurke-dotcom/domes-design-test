@@ -2,7 +2,7 @@
 // Start: NODE_PATH=C:/Users/Admin/werkzeug-node/pw/node_modules node tests/landesschule-test.js   ·   MOTOR=1 prüft den Motor
 const { chromium } = require('playwright'); const path = require('path');
 (async () => {
-  const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 1366, height: 768 } }); const errs = []; pg.on('pageerror', e => errs.push(e.message));
+  const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 1366, height: 768 } }); await pg.addInitScript(() => { window.FAHREN_AN_TEST = true; });   /* Fahren ist im Spiel ausgeblendet (FAHREN_AN), dieser Test schaltet es ein */ const errs = []; pg.on('pageerror', e => errs.push(e.message));
   const out = [], ok = (n, c, x) => { out.push((c ? '✓ ' : '✗ ') + n + (c ? '' : ' – ' + (x || ''))); };
   const datei = process.env.MOTOR ? path.resolve(__dirname, '..', '..', 'zuchtstall-app', 'motor', 'index.html') : path.resolve(__dirname, '..', 'index.html');
   await pg.goto('file://' + datei); await pg.waitForTimeout(700);

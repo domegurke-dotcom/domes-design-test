@@ -3,7 +3,7 @@
 const { chromium } = require('playwright'); const path = require('path');
 (async () => {
   const b = await chromium.launch(); const pg = await b.newPage(); const errs = []; pg.on('pageerror', e => errs.push(e.message));
-  await pg.addInitScript(() => { window.__altesBuch = true; }); await pg.goto('file://' + path.resolve(__dirname, '..', 'index.html')); await pg.waitForTimeout(700);
+  await pg.addInitScript(() => { window.__altesBuch = true; }); await pg.goto('file://' + (process.env.MOTOR ? path.resolve(__dirname, '..', '..', 'zuchtstall-app', 'motor', 'index.html') : path.resolve(__dirname, '..', 'index.html'))); await pg.waitForTimeout(700);
   await pg.click('#smNeu'); await pg.waitForTimeout(150); await pg.fill('#chName', 'Test'); await pg.click('#chLos'); await pg.waitForTimeout(150);
   await pg.click('#dlgKnoepfe button'); await pg.click('[data-immo="pension"]'); await pg.fill('#kaufName', 'Testhof'); await pg.click('#dlgKnoepfe button:first-child'); await pg.waitForTimeout(400);
   const R = await pg.evaluate(() => {
@@ -66,7 +66,7 @@ const { chromium } = require('playwright'); const path = require('path');
     const k0 = { len: 1, depth: .5, neck: .5, nAng: 50, legT: .09, hq: 1, crest: .06, croup: .5 };
     const kx = bauK(k0, { rahmen: 9, halsL: -9, halsA: 9, kruppe: 9, fundament: -9, muskel: 9 }), ky = bauK(k0, { rahmen: -9, halsL: 9, halsA: -9, kruppe: -9, fundament: 9, muskel: -9 });
     ok('Bild: höchstens ±15 % vom Rassenwert (ab ±3 σ)', nah(kx.len, 1.15, 0.001) && nah(ky.len, 0.85, 0.001) && nah(kx.neck, 0.425, 0.001) && nah(ky.neck, 0.575, 0.001) && nah(kx.nAng, 57.5, 0.01) && nah(kx.legT, 0.0765, 0.0001) && nah(kx.hq, 1.15, 0.001) && nah(kx.depth, .5 * 1.075, 0.001), JSON.stringify(kx));
-    ok('Bild: Kruppe waagerecht → weniger Neigung, abfallend → mehr (höchstens ±15 % von max(0,4; Wert))', kx.croup < k0.croup && ky.croup > k0.croup && Math.abs(kx.croup - k0.croup) <= 0.15 * 0.5 + 1e-9);
+    ok('Bild: Kruppe waagerecht → weniger Neigung, abfallend → mehr (E5 10.12.2026: sichtbar, höchstens ±0,6 bei ±3 σ)', kx.croup < k0.croup && ky.croup > k0.croup && Math.abs(kx.croup - k0.croup) <= 0.6 + 1e-9 && Math.abs(ky.croup - k0.croup) <= 0.6 + 1e-9);
     ok('Bild: ohne bau oder mit 0 ändert sich nichts', bauK(k0, undefined) === k0 && JSON.stringify(bauK(k0, { rahmen: 0, halsL: 0, halsA: 0, kruppe: 0, fundament: 0, muskel: 0 })) === JSON.stringify(k0));
     const nm = s => s.replace(/p\d+/g, 'p'), svgA0 = zeichnePferd('hannoveraner', 'rappe', { seed: 's', statisch: 1 }).svg, svgB0 = zeichnePferd('hannoveraner', 'rappe', { seed: 's', statisch: 1, bau: { rahmen: 3, halsL: -3, halsA: 3, kruppe: 3, fundament: 3, muskel: 3 } }).svg, svgC0 = zeichnePferd('hannoveraner', 'rappe', { seed: 's', statisch: 1, bau: { rahmen: 0, halsL: 0, halsA: 0, kruppe: 0, fundament: 0, muskel: 0 } }).svg, svgA = nm(svgA0), svgB = nm(svgB0), svgC = nm(svgC0);
     ok('Bild: Extremwerte ändern die Zeichnung, Null nicht', svgA !== svgB && svgA === svgC);
@@ -83,7 +83,7 @@ const { chromium } = require('playwright'); const path = require('path');
   });
   // ==================== M2: Karte „Merkmale“ (eigene Seite mit echter Akte) ====================
   const pg2 = await b.newPage({ viewport: { width: 390, height: 844 } }); await pg2.addInitScript(() => { window.__altesBuch = true; }); pg2.on('pageerror', e => errs.push(e.message));
-  await pg2.goto('file://' + path.resolve(__dirname, '..', 'index.html')); await pg2.waitForTimeout(700);
+  await pg2.goto('file://' + (process.env.MOTOR ? path.resolve(__dirname, '..', '..', 'zuchtstall-app', 'motor', 'index.html') : path.resolve(__dirname, '..', 'index.html'))); await pg2.waitForTimeout(700);
   await pg2.click('#smNeu'); await pg2.waitForTimeout(150); await pg2.fill('#chName', 'Test'); await pg2.click('#chLos'); await pg2.waitForTimeout(150);
   await pg2.click('#dlgKnoepfe button'); await pg2.click('[data-immo="pension"]'); await pg2.fill('#kaufName', 'Testhof'); await pg2.click('#dlgKnoepfe button:first-child'); await pg2.waitForTimeout(400);
   const R2 = await pg2.evaluate(() => {
@@ -135,11 +135,11 @@ const { chromium } = require('playwright'); const path = require('path');
     { const x = idealP('Mw'), a = marktwert(x); setze(x, 'schulter', 2); const b2 = marktwert(x); BAU_KEYS.forEach(k => setze(x, k, 3)); const c = marktwert(x); ok('Marktwert sinkt mit schlechterem Exterieur (gleiches Pferd)', c < b2 && b2 < a, c + ' < ' + b2 + ' < ' + a); }
     ok('Faktor immer zwischen 60 % und 125 %', (() => { for (let i = 0; i < 300; i++) { const x = { id: 'mw' + i, rasse: 'hannoveraner', name: 'x', anteile: { hannoveraner: 100 } }; bauErgaenzen(x); const f = bauWertFaktor(x); if (f < 0.6 || f > 1.25) return false; } return true; })());
     // Disziplin
-    const D0 = idealP('D0'), D1 = idealP('D1'); BAU_KEYS.forEach(k => setze(D1, k, 3));
+    const D0 = idealP('D0'), D1 = idealP('D1'); D1.werte = JSON.parse(JSON.stringify(D0.werte)); D1.fz = D0.fz; BAU_KEYS.forEach(k => setze(D1, k, 3));
     const f0 = bauDisziplinFaktor(D0, 'dressur'), f1 = bauDisziplinFaktor(D1, 'dressur');
     ok('Disziplin: ideal +4 %, alles weit weg bis −4 % (am Rand 0/100 etwas weniger)', Math.abs(f0 - 1.04) < 0.004 && f1 >= 0.96 && f1 < 0.99, f0.toFixed(3) + ' / ' + f1.toFixed(3));
     ok('Gewichte je Disziplin summieren zu 1 (11 Disziplinen, alle in DISZ)', Object.entries(BAU_DISZ).every(([k, G]) => DISZ[k] && Math.abs(Object.values(G).reduce((a, b) => a + b, 0) - 1) < 1e-9) && Object.keys(DISZ).every(k => BAU_DISZ[k]), Object.keys(DISZ).filter(k => !BAU_DISZ[k]).join());
-    ok('diszWert: Pferd mit gutem Exterieur etwas besser als mit schlechtem (gleiche Werte)', diszWert(D0, 'dressur').wert > diszWert(D1, 'dressur').wert);
+    ok('diszWert: Pferd mit gutem Exterieur etwas besser als mit schlechtem (gleiche Werte)', diszWert(D0, 'dressur').wert > diszWert(D1, 'dressur').wert, diszWert(D0, 'dressur').wert + ' vs ' + diszWert(D1, 'dressur').wert);
     // Gesundheit
     const G = idealP('G'), r = () => Object.fromEntries(befundRisiko(G, spiel.boxen[0], 'box')), a0 = r(), alt = { ...G.bau };
     setze(G, 'stV', 2); setze(G, 'huf', 3); setze(G, 'ruecken', 2); const a1 = r();
@@ -228,7 +228,7 @@ const { chromium } = require('playwright'); const path = require('path');
   R.push(...R2);
   // --- Nachbau v598: Fremd-Vergleich (Interieur nur grob), Admin Kryptorchismus, Pferdebild in der Rassenansicht ---
   const pg3 = await b.newPage(); await pg3.addInitScript(() => { window.__altesBuch = true; }); pg3.on('pageerror', e => errs.push(e.message));
-  await pg3.goto('file://' + path.resolve(__dirname, '..', 'index.html')); await pg3.waitForTimeout(700);
+  await pg3.goto('file://' + (process.env.MOTOR ? path.resolve(__dirname, '..', '..', 'zuchtstall-app', 'motor', 'index.html') : path.resolve(__dirname, '..', 'index.html'))); await pg3.waitForTimeout(700);
   await pg3.click('#smNeu'); await pg3.waitForTimeout(150); await pg3.fill('#chName', 'Test'); await pg3.click('#chLos'); await pg3.waitForTimeout(150);
   await pg3.click('#dlgKnoepfe button'); await pg3.click('[data-immo="pension"]'); await pg3.fill('#kaufName', 'Testhof'); await pg3.click('#dlgKnoepfe button:first-child'); await pg3.waitForTimeout(400);
   const R6 = await pg3.evaluate(() => {
@@ -255,7 +255,7 @@ const { chromium } = require('playwright'); const path = require('path');
     return out;
   });
   R.push(...R6);
-  const html = require('fs').readFileSync(path.resolve(__dirname, '..', 'index.html'), 'utf8'), ras = (html.match(/\.\.\.kopfOpt\(wahl\), bau: wahlBauOpt\(\)/g) || []).length, alle = (html.match(/kopfOpt\(wahl\)/g) || []).length;
+  const html = require('fs').readFileSync((process.env.MOTOR ? path.resolve(__dirname, '..', '..', 'zuchtstall-app', 'motor', 'index.html') : path.resolve(__dirname, '..', 'index.html')), 'utf8'), ras = (html.match(/\.\.\.kopfOpt\(wahl\), bau: wahlBauOpt\(\)/g) || []).length, alle = (html.match(/kopfOpt\(wahl\)/g) || []).length;
   R.push((ras === alle && alle >= 2 ? '✓ ' : '✗ ') + 'Rassenansicht/Gene selbst wählen: kopfOpt(wahl) immer mit bau: wahlBauOpt() (gewählte Exterieur-Werte oder keine) – ' + ras + ' von ' + alle);
   R.forEach(l => console.log(l)); console.log(errs.length ? 'Seitenfehler: ' + errs.join(' | ') : 'keine Seitenfehler');
   const bad = R.filter(l => l.startsWith('✗')).length + errs.length; console.log(bad ? 'Fehler ' + bad : 'alles ok'); await b.close(); process.exit(bad ? 1 : 0);

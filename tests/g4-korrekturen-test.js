@@ -13,7 +13,7 @@ const { chromium } = require('playwright'); const path = require('path');
       bt: bauZielRasse('tekke'), bv: bauZielRasse('vollblut'), ba: bauZielRasse('araber'), btr: bauZielRasse('trakehner'), bh: bauZielRasse('hannoveraner'), bi: bauZielRasse('isi') };
   });
   ok('Tinker Stockmaß 135–165', d.tk[0] === 135 && d.tk[1] === 165, d.tk.join('–'));
-  ok('Isländer Stockmaß 125–146', d.isi[0] === 125 && d.isi[1] === 146, d.isi.join('–'));
+  ok('Isländer Stockmaß 132–154 (Etappe A 6.12.2026, vorher 125–146)', d.isi[0] === 132 && d.isi[1] === 154, d.isi.join('–'));
   ok('PSSM1 Tinker .05 (Shire .03, Quarter .08 unverändert)', d.pssm.tinker === .05 && d.pssm.shire === .03 && d.pssm.quarter === .08, d.pssm.tinker);
   ok('Sommerekzem Lusitano .15–.2 (nicht mehr sonst .08), Isländer .6 unverändert', d.ekz.lusitano >= .15 && d.ekz.lusitano <= .2 && d.ekz.isi === .6 && d.ekzS === .08, d.ekz.lusitano);
   ok('Tekke: Hals länger, Brust schmaler, Fundament trockener als Vollblut/Araber', d.bt.halsL > d.bv.halsL && d.bt.halsL > d.ba.halsL && d.bt.brust < 50 && d.bt.fundament < d.ba.fundament && d.bt.fundament < d.bv.fundament, [d.bt.halsL, d.bt.brust, d.bt.fundament].join('/'));

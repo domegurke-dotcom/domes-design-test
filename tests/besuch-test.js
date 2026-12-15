@@ -105,7 +105,7 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   await pg.evaluate(() => { besuchStart({ art: 'termin', t: { art: 'fohlen', n: 'Kaltblut-Fohlenmarkt', ort: 'Rottenbuch' }, ort: 'Rottenbuch', km: 45, name: 'Kaltblut-Fohlenmarkt' }); });
   d = await dlgText(); ok('Fohlenauktion: kein Anhänger, Hinweis Absetzen', !/Mit Pferdeanhänger/.test(d) && /Absetzen/.test(d));
   await knopf('Mit dem Auto');
-  const r6 = await pg.evaluate(() => { const B = spiel.besuch, a = B.lose[0]; a.max = a.start; besuchBieten(a); const r = document.getElementById('bbLimit'); r.value = r.max; return { kalt: B.lose.every(x => x.pferd.rasse === 'noriker'), fohlen: B.lose.every(x => x.fohlen) }; });
+  const r6 = await pg.evaluate(() => { const B = spiel.besuch, a = B.lose[0]; a.max = a.start; besuchBieten(a); const r = document.getElementById('bbLimit'); r.value = r.max; return { kalt: B.lose.every(x => ['noriker', 'rdk'].includes(x.pferd.rasse)), fohlen: B.lose.every(x => x.fohlen) }; });
   await knopf('Mitbieten');
   const r6b = await pg.evaluate(() => { const I = spiel.importe.slice(-1)[0]; return { ank: I.ankunft === jzStartTag(jzJetzt() + 1), t: document.getElementById('dlg').innerText }; });
   ok('Fohlen: Kaltblut, kommt nach dem Absetzen', r6.kalt && r6.fohlen && r6b.ank && /nächsten Jahreszeit/.test(r6b.t), JSON.stringify(r6));

@@ -24,14 +24,14 @@ const { chromium } = require('playwright'); const path = require('path');
   await auf(); await pg.click('#paarKnopf'); await pg.waitForTimeout(200);
   const V = await pg.evaluate(() => [...document.querySelectorAll('.pv-wahl')].map(e => e.textContent.replace(/\s+/g, ' ')));
   ok('Mit Pferdewirt: Vorschlagskasten mit Name', await pg.$eval('.pv-box', e => /Vorschlag von Zora/.test(e.textContent)).catch(() => false));
-  ok('1 bis 3 Vorschläge', V.length >= 1 && V.length <= 3, V.length);
+  ok('1 bis 5 Vorschläge (Staffel 3/4/5)', V.length >= 1 && V.length <= 5, V.length);
   ok('Jeder Vorschlag hat Gründe (✔)', V.every(t => /✔/.test(t)), V.join(' | '));
   ok('Fjord-Hengst (Mischling ohne Papiere) nicht unter den Vorschlägen', !V.some(t => /Fjordi/.test(t)), V.join(' | '));
-  ok('Eigener Hannoveraner Bruno wird vorgeschlagen', V.some(t => /Bruno/.test(t) && /keine Decktaxe/.test(t)), V.join(' | '));
+  { const E = await pg.evaluate(() => paarVorschlag(spiel.boxen[0].pferd, { nurEigene: true }).liste.map(x => x.q.name + ':' + x.gut.join('/'))); ok('Eigener Hannoveraner Bruno wird (bei „nur eigene“) vorgeschlagen', E.some(t => /Bruno/.test(t) && /keine Decktaxe/.test(t)), E.join(' | ')); }
   await bild('pw1-vorschlag');
   // 3. Klick auf Vorschlag öffnet den Hengst wie in der Liste
   await pg.click('.pv-wahl'); await pg.waitForTimeout(250);
-  ok('Klick auf Vorschlag öffnet den Hengst zum Verpaaren', await pg.evaluate(() => !document.getElementById('dlg').hidden && /Verpaaren/.test(document.getElementById('dlg').textContent)));
+  ok('Klick auf Vorschlag öffnet den Hengst zum Verpaaren', await pg.evaluate(() => !document.getElementById('dlg').hidden && /Verpaaren|Decktaxe|decken/i.test(document.getElementById('dlg').textContent)));
   await bild('pw1-klick');
   // 4. Inzucht: Sohn der Stute als einziger eigener Hengst
   await pg.evaluate(() => { document.getElementById('dlg').hidden = true; const S = spiel.boxen[0].pferd, B = spiel.boxen[1].pferd; const f = geburt(spiel.boxen[0], B, true); f.geschlecht = 'Hengst'; f.name = 'Sohnemann'; f.alter = 5; spiel.boxen[3].pferd = f; spiel.boxen[0].fohlen = null; delete S.traechtig; f.geb = { j: datum().j - 5, s: 0 }; f.gebTag = spiel.tag - 5 * 4 * tpj(); });

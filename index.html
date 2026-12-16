@@ -1505,7 +1505,7 @@
 <script>
   window.ladeFehler = []; addEventListener("error", e => { if (!window.spielGestartet) window.ladeFehler.push(e.message); });   // v307: Fehler beim Start für das Sicherheitsnetz merken
   // Versionsprüfung: lädt automatisch neu, wenn auf GitHub eine neuere Version liegt
-  const SPIEL_VERSION = "1113";
+  const SPIEL_VERSION = "1114";
   const fahrRichter = e => FAHREN_AN ? e : [e[0].replace(", Fahren", ""), e[1].replace(/Fahren: Gewonnen hat.*?(?=Distanzritt:)/, "")];
   const FAHREN_AN = false || (typeof window !== "undefined" && window.FAHREN_AN_TEST === true);   /* Dome 15.12.2026: Fahren im 2D noch nicht ins Spiel nehmen (Kutschen fehlen) – hier auf true setzen, dann ist alles wieder da; Spielstände bleiben unberührt, Tests schalten über window.FAHREN_AN_TEST ein */
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(v => {
@@ -1515,15 +1515,15 @@
     }
   }).catch(() => {});
 </script>
-<script src="lz-string.min.js?v=1113"></script>
-<script src="ausbildungsstaelle.js?v=1113"></script>
-<script src="aufzuchtbetriebe.js?v=1113"></script>
-<script src="pferd.js?v=1113"></script>
-<script src="boxstufen.js?v=1113"></script>
-<script src="kopfneu.js?v=1113"></script>
-<script src="waschbild.js?v=1113"></script>
-<script src="avatare.js?v=1113"></script>
-<script src="daten/brandzeichen.js?v=1113" defer></script>
+<script src="lz-string.min.js?v=1114"></script>
+<script src="ausbildungsstaelle.js?v=1114"></script>
+<script src="aufzuchtbetriebe.js?v=1114"></script>
+<script src="pferd.js?v=1114"></script>
+<script src="boxstufen.js?v=1114"></script>
+<script src="kopfneu.js?v=1114"></script>
+<script src="waschbild.js?v=1114"></script>
+<script src="avatare.js?v=1114"></script>
+<script src="daten/brandzeichen.js?v=1114" defer></script>
 <script>
   // ---------- Spielzustand ----------
   const SPEICHER = "zuchtstall-v2";   // Autospeicher (PLAN-SPIELSTAND.md S1): der laufende Stand, wird nach jeder Aktion geschrieben
@@ -5189,6 +5189,8 @@ const TAUB_ZWEI = .8, TAUB_BLAU = 3, TAUB_SW5 = .6;   /* FG6: zwei Allele 70–9
     erbJahreszeit();   // Erbkrankheiten und Veranlagungen zeigen sich mit dem Alter
     lecksteinJahreszeit();   // jede Box bekommt einen neuen Salzleckstein aus der Futterkammer
     futterexperteJahreszeit();   // angestellter Fütterungsberater prüft die Pläne
+    try { fvJahreszeit(); } catch (e) { console.error("Futtervorschlag:", e); }   /* PB2a */
+    try { ebJahreszeit(); } catch (e) { console.error("Einsteller-Beratung:", e); }   /* PB2b */
     // ungeplante Bedeckung fällt nach einer Jahreszeit auf
     alleEigenenPferde().forEach(({ p }) => { if (!p.heimlich || jzJetzt() < p.heimlich.seit + 1) return;
       const hv = p.heimlich.vater; p.traechtig = p.heimlich; delete p.heimlich;
@@ -8250,20 +8252,68 @@ const TAUB_ZWEI = .8, TAUB_BLAU = 3, TAUB_SW5 = .6;   /* FG6: zwei Allele 70–9
       p.rosse = { ep: r.ep, bis: r.bis, von: wer.name, tag: spiel.tag }; delete p.rosseOffen;
       brief("Hofverwaltung", `${wer.name}: ${p.name} ist rossig`, `${maTitel(wer)} <b>${esc(wer.name)}</b> hat bei <b>${esc(p.name)}</b> (${boxOrtText(p, i)}) bemerkt: ${r.fohlen ? "die <b>Fohlenrosse</b> hat eingesetzt" : "die Stute ist <b>rossig</b>"} – jetzt kann sie gedeckt werden (noch etwa bis Tag ${datum(r.bis).t}).${r.fohlen ? " Mit dem Fohlen bei Fuß ist die Chance etwas kleiner." : ""}`, { pferde: [p] }); });
   }
+  /* PB2d (PW7 Punkt 4, Dome 14.12.2026): Gesundheits-Rundgang = zweiter Blick auf Pferde, die der Mitarbeiter nicht selbst versorgt.
+     Zuständig: Pferdewirt Haltung und Service (Erfahrenster zuerst), im Aufzucht-Offenstall der Pferdewirt Zucht, der Pferdewirtschaftsmeister nur als Einspringer.
+     Kapazität: 1 Tätigkeit je RG.je Pferde, nur aus seiner freien Kapazität. Ohne zuständigen Rundgänger bleibt alles wie bisher. */
+  const RG = { je: 8, fehlalarm: 0.012 };
+  function rgFrei(m) {
+    let last = 0; maZuteilung("stall").forEach(x => { if (x.m === m) last += boxAufwand(spiel.boxen[x.i]); }); maZuteilung("pfleger").forEach(x => { if (x.m === m) last += 1; });
+    return Math.max(0, maKapazitaet(m) - last);
+  }
+  function rgZuteilung(bei) {
+    const out = {}, aktiv = { false: false, true: false }, wiss = m => Object.values(m.wissen || {}).reduce((s, x) => s + x, 0);
+    const alle = (spiel.mitarbeiter || []).map(maErgaenzen).filter(m => maDa(m) && !m.probetag && maDarf(m, "gesundheitskontrolle"));
+    [false, true].forEach(o => {
+      const reg = alle.filter(m => m.typ === (o ? "pferdewirt" : "pferdewirtHS")).sort((a, b) => wiss(b) - wiss(a)); if (!reg.length) return;
+      aktiv[o] = true;
+      let rest = spiel.boxen.map((b, i) => i).filter(i => { const b = spiel.boxen[i]; return b.pferd && !b.pferd.klinik && !b.tot && !!b.offen === o; });
+      rest.sort((a, b) => ((bei[a] || []).length ? 1 : 0) - ((bei[b] || []).length ? 1 : 0));   /* wer niemanden hat, der ihn versorgt, zuerst */
+      [...reg, ...alle.filter(m => m.typ === "stallmeister")].forEach(m => {
+        let n = Math.floor(rgFrei(m) * RG.je + 0.01);
+        rest = rest.filter(i => { if (n <= 0 || (bei[i] || []).includes(m)) return true; out[i] = m; n--; return false; });
+      });
+    });
+    return { out, aktiv };
+  }
+  const rgPool = (i, box, bei, alle, rg) => rg.aktiv[!!box.offen] ? [...(bei[i] || []), ...(rg.out[i] ? [rg.out[i]] : [])] : [...new Set([...(bei[i] || []), ...alle])];
+  function rgZusatz(wer, p, b, rg, i) {
+    if (rg.out[i] !== wer) return "";
+    const t = `<br><br>Das ist bei der Gesundheitskontrolle aufgefallen – ${p.name} ${fremd(p) ? "ist ein Pensionspferd; der Tierarzt geht auf Kosten des Besitzers." : "gehört nicht zu den Pferden, die " + maPron(wer).er + " selbst versorgt."}`;
+    const P = maPron(wer);
+    return t + (b.art === "kolik" || b.grad >= 4 ? `<br><br>${P.Er} hat gleich Puls und Temperatur gemessen – beides deutlich daneben. <b>${P.Sein} Rat: sofort den Tierarzt rufen (Notfall).</b>` : b.grad === 3 ? `<br><br>Puls und Temperatur sind erhöht. <b>${P.Sein} Rat: den Tierarzt für morgen bestellen.</b>` : b.grad === 2 ? `<br><br>Der Puls ist leicht erhöht – ${P.er} würde das heute noch im Auge behalten.` : "");
+  }
+  function rgBemerkt(wer, p, b, K, rg, i) {
+    if (rg.out[i] !== wer) return;
+    b.rgRat = b.art === "kolik" || b.grad >= 4 ? "notfall" : b.grad === 3 ? "termin" : null;   /* Rat des Rundgängers: Knopf im Brief */
+    maAufgabeTat(wer, "gesundheitskontrolle"); try { maLernt(wer, K.bereich, 0.3 * 7 / tpj()); } catch (e) { }
+    const e = fremd(p) ? einstellerVon(p) : null; if (e) eZufr(e, 0.6, "der Pferdewirt hat früh bemerkt, dass es " + p.name + " nicht gut ging");
+  }
+  function rgUebersehen(p, b, rg, i) {
+    if (!rg.out[i]) return;
+    maAufgabeTat(rg.out[i], "gesundheitskontrolle");
+    const e = fremd(p) ? einstellerVon(p) : null; if (e && b.grad >= 3 && !b.rgMiss) { b.rgMiss = true; eZufr(e, -0.6, "beim Rundgang wurde nicht bemerkt, dass es " + p.name + " schlecht ging"); }
+  }
+  function rgFehlalarm(p, box, i, rg) {   /* Unerfahrene melden manchmal grundlos – höchstens einmal am Tag */
+    const m = rg.out[i]; if (!m || rg.fehl || befundListe(p).length) return;
+    const w = Math.max(0, ...["haut", "huf", "verhalten", "ruecken", "futter"].map(k => (m.wissen || {})[k] || 0)); if (w >= 40) return;
+    if (Math.random() >= RG.fehlalarm * (1 - w / 40)) return; rg.fehl = true;
+    maMelde(m, `${m.name}: ${p.name} kam mir komisch vor`, `${maTitel(m)} <b>${esc(m.name)}</b> hat bei <b>${esc(p.name)}</b> (${boxOrtText(p, i)}) etwas gesehen, das komisch aussah – bei genauem Hinsehen war aber nichts: ${esc(p.name)} wirkt gesund. Alles in Ordnung.`);
+  }
   function befundeMorgen() {
     const bei = {};   // Box → Mitarbeiter
     ["stall", "pfleger", "bereiter"].forEach(art => maZuteilung(art).forEach(({ i, m }) => (bei[i] = bei[i] || []).push(m)));
-    const alle = [...aktive("pferdewirt"), ...aktive("stallmeister")];
+    const alle = [...aktive("pferdewirt"), ...aktive("stallmeister")], rg = rgZuteilung(bei);
     spiel.boxen.forEach((box, i) => {
       const p = box.pferd; if (!p || p.klinik || box.tot) return;
+      rgFehlalarm(p, box, i, rg);
       befundListe(p).filter(b => !b.bemerkt && !b.diagnose && !imInkub(b)).forEach(b => {
         const K = KRANK[b.art];
-        const wer = [...new Set([...(bei[i] || []), ...alle])].find(m => Math.random() < 0.25 + 0.1 * b.grad + (m.wissen[K.bereich] || 0) / 250 + (hatEig(m, "aufmerksam") ? 0.2 : 0) + (m.typ === "bereiter" && (K.bereich === "huf" || K.bereich === "ruecken") ? 0.25 : 0));
-        if (!wer) { if (hatKamera(box) && b.grad >= 2 && Math.random() < KAMERA_BEMERKT) { b.bemerkt = { von: "Boxenkamera", tag: spiel.tag }; b.meldungen.push({ von: "Boxenkamera", titel: "", tipp: "auf der Kamera fiel nachts etwas auf", sicher: false, tag: spiel.tag }); brief("Hofverwaltung", `Boxenkamera: ${p.name} ist auffällig`, `auf der Boxenkamera ist nachts aufgefallen: <b>${esc(p.name)}</b> (${boxOrtText(p, i)}) ${anzeichenText(b)}. Bitte nachsehen.`, { pferde: [p] }); } return; }   // Dome (v357): Kamera in Stufe 3
+        const wer = rgPool(i, box, bei, alle, rg).find(m => Math.random() < 0.25 + 0.1 * b.grad + (m.wissen[K.bereich] || 0) / 250 + (hatEig(m, "aufmerksam") ? 0.2 : 0) + (m.typ === "bereiter" && (K.bereich === "huf" || K.bereich === "ruecken") ? 0.25 : 0));
+        if (!wer) { rgUebersehen(p, b, rg, i); if (hatKamera(box) && b.grad >= 2 && Math.random() < KAMERA_BEMERKT) { b.bemerkt = { von: "Boxenkamera", tag: spiel.tag }; b.meldungen.push({ von: "Boxenkamera", titel: "", tipp: "auf der Kamera fiel nachts etwas auf", sicher: false, tag: spiel.tag }); brief("Hofverwaltung", `Boxenkamera: ${p.name} ist auffällig`, `auf der Boxenkamera ist nachts aufgefallen: <b>${esc(p.name)}</b> (${boxOrtText(p, i)}) ${anzeichenText(b)}. Bitte nachsehen.`, { pferde: [p] }); } return; }   // Dome (v357): Kamera in Stufe 3
         const e = einschaetzen(b.art, wer.wissen[K.bereich], hatEig(wer, "aufmerksam"));
         b.bemerkt = { von: wer.name, mid: wer.id, tag: spiel.tag }; b.meldungen.push({ von: wer.name, mid: wer.id, titel: maTitel(wer), tipp: e.tipp, sicher: e.sicher, tag: spiel.tag });
-        if (b.grad >= 4) b.gewarnt = true;
-        brief("Hofverwaltung", `${wer.name}: ${p.name} ist auffällig`, `${maTitel(wer)} <b>${esc(wer.name)}</b> hat bei <b>${esc(p.name)}</b> (${boxOrtText(p, i)}) bemerkt: ${esc(p.name)} ${anzeichenText(b)}.${b.grad >= 4 ? " <b>Es sieht ernst aus!</b>" : ""}<br><br>Einschätzung: ${e.tipp ? `${maPron(wer).Er} ${sicherText[e.sicher]}: <b>${KRANK[e.tipp].n}</b>.` : `${maPron(wer).Er} ${sicherText[e.sicher]}.`}<br><br>Was {du tun willst, entscheidest du|Sie tun wollen, entscheiden Sie} gleich hier oder unter Box → Pferdepflege → Versorgung.`, { pferde: [p], aktion: { typ: "befund", pid: p.id, bid: b.id } });
+        if (b.grad >= 4) b.gewarnt = true; rgBemerkt(wer, p, b, K, rg, i);
+        brief("Hofverwaltung", `${wer.name}: ${p.name} ist auffällig`, `${maTitel(wer)} <b>${esc(wer.name)}</b> hat bei <b>${esc(p.name)}</b> (${boxOrtText(p, i)}) bemerkt: ${esc(p.name)} ${anzeichenText(b)}.${b.grad >= 4 ? " <b>Es sieht ernst aus!</b>" : ""}<br><br>Einschätzung: ${e.tipp ? `${maPron(wer).Er} ${sicherText[e.sicher]}: <b>${KRANK[e.tipp].n}</b>.` : `${maPron(wer).Er} ${sicherText[e.sicher]}.`}${rgZusatz(wer, p, b, rg, i)}<br><br>Was {du tun willst, entscheidest du|Sie tun wollen, entscheiden Sie} gleich hier oder unter Box → Pferdepflege → Versorgung.`, { pferde: [p], aktion: { typ: "befund", pid: p.id, bid: b.id } });
       });
     });
   }
@@ -17043,11 +17093,74 @@ if (HENGST.lewitzer) HENGST.lewitzer.gentest = { pflicht: ["ca"], empf: [] };   
   const planGleich = (P, E) => P.mahl === E.mahl && [...new Set([...Object.keys(P.kg), ...Object.keys(E.kg)])].every(k => Math.abs((P.kg[k] || 0) - (E.kg[k] || 0)) < 0.01);
   // v383 (Dome): Vorschlag von Besitzer oder Fütterungsberater mit einem Knopf übernehmen (über 3 Tage umstellen)
   function planUebernehmen(p, box, plan, vom) { planAendernStart(p, box); p.futterplan = { mahl: plan.mahl, kg: { ...plan.kg }, vom }; planAendernEnde(p, box); if (vom === "experte") p.expertEmpf = plan; speichern(); }
+  /* PB2a (Etappe PW7 Punkt 1, Dome 14.12.2026): Futterplan-Vorschlag des Pferdewirts Haltung und Service (oder des Pferdewirtschaftsmeisters).
+     Er geht vom Standardplan aus und passt grob an (Arbeit, Alter, Gewicht, Befunde, Leicht-/Schwerfuttrigkeit); der Spieler übernimmt per Knopf, nie automatisch. Genauigkeit nach Futter-Wissen:
+     unter FV.grob nur Standardplan + Hinweis, bis FV.gut mit Zufallsabweichung und ohne Spezialfutter, darüber wie ein Rechenplan ohne Gewichtskorrektur. Der Fütterungsberater bleibt Spezialist: seine Pferde fasst der Pferdewirt nicht an. Zahlen selbst gesetzt. */
+  const FV = { grob: 30, gut: 70 };
+  const fvAlle = () => (spiel.mitarbeiter || []).map(maErgaenzen).filter(m => maDa(m) && !m.probetag && (m.typ === "pferdewirtHS" || m.typ === "stallmeister") && maDarf(m, "futtervorschlag")).sort((a, b) => ((b.wissen || {}).futter || 0) - ((a.wissen || {}).futter || 0));
+  function fvVorschlag(p, box, m) {
+    m = m || fvAlle()[0]; if (!m || !p || !p.pflege || p.klinik || fremd(p) || (expertDa() && expertZustaendig(p))) return null;
+    const w = (m.wissen || {}).futter || 0; let P, grob = false;
+    if (w < FV.grob) { P = standardPlan(p, box); grob = true; }
+    else { const korr = p.expertKorr; p.expertKorr = 1; try { P = expertenPlan(p, box).P; } finally { if (korr === undefined) delete p.expertKorr; else p.expertKorr = korr; } }
+    const kg = {}; Object.entries(P.kg || {}).forEach(([k, x]) => { if (!FUTTER[k] || k.startsWith("sp_") || !(x > 0)) return; kg[k] = x; });
+    if (!grob && w < FV.gut) { const r = zufall("fv-" + p.id + "-" + Math.floor(jzJetzt()))(), f = 1 + (r - 0.5) * (FV.gut - w) / FV.gut * 0.4;
+      Object.keys(kg).forEach(k => { const A = FUTTER[k].art; if (A === "kraftfutter") kg[k] = Math.max(0.25, Math.round(kg[k] * f * 4) / 4); else if (A === "raufutter") kg[k] = Math.max(0.5, Math.round(kg[k] * 2) / 2); }); }
+    if (!Object.keys(kg).length) return null;
+    return { plan: { mahl: P.mahl || 2, kg, vom: "pferdewirt" }, m, w, grob };
+  }
+  const fvRot = (p, box, plan) => bedarfCheck(planWerte(p, box, plan)).filter(r => r[2] !== "passt").length;
+  function fvBrauchbar(p, box, m) {   /* nur ein Vorschlag, wenn der jetzige Plan nicht passt und der neue besser ist */
+    try { const V = fvVorschlag(p, box, m); if (!V) return null; const jetzt = futterplanVon(p, box); if (planGleich(jetzt, V.plan)) return null;
+      const alt = fvRot(p, box, jetzt); if (!alt || fvRot(p, box, V.plan) >= alt) return null; return V; } catch (e) { return null; }
+  }
+  function fvJahreszeit() {   /* zu Beginn jeder Jahreszeit: eine Meldung mit allen Pferden, deren Plan nicht mehr passt (je Pferd höchstens einmal je Jahreszeit) */
+    if (spiel.tutorial) return; const m = fvAlle()[0]; if (!m) return; const L = [];
+    spiel.boxen.forEach(b => { const p = b.pferd; if (!p || b.tot || fremd(p) || p.fvJz === jzJetzt()) return; const V = fvBrauchbar(p, b, m); if (!V) return; p.fvJz = jzJetzt();
+      L.push("<b>" + esc(p.name) + ":</b> " + Object.entries(V.plan.kg).map(([k, x]) => FUTTER[k].n + " " + fmtKg(x)).join(", ") + (V.grob ? " (grob nach Standard)" : "")); });
+    if (!L.length) return; maAufgabeTat(m, "futtervorschlag");
+    maMelde(m, "Futterpläne: Vorschläge", "<p>" + esc(m.name) + " hat sich die Futterpläne angesehen. Bei diesen Pferden passt der jetzige Plan nicht mehr gut:</p><ul>" + L.slice(0, 12).map(x => "<li>" + x + "</li>").join("") + "</ul>" + (L.length > 12 ? "<p>… und " + (L.length - 12) + " weitere.</p>" : "") + "<p>Übernehmen kannst du jeden Vorschlag im Futterplan des Pferdes (Versorgung · Fütterung heute). Ich ändere nichts von allein.</p>");
+  }
+  /* PB2b (Etappe PW7 Punkt 2, Dome 14.12.2026): Einsteller-Beratung. Der Pferdewirt Haltung und Service betreut die Einsteller (Vorrang), der Pferdewirtschaftsmeister kann es auch, aber weniger intensiv.
+     Wirkung: Zufriedenheit leicht plus; sein Eindruck nur in Worten (Grund je nach Können treffsicher, grob oder gar nicht); warnt vor einer Kündigung und gibt einen Rat; schlägt Zusatzleistungen und Preisanpassung vor – der Spieler entscheidet.
+     Ohne ihn bleibt alles wie bisher. Zahlen selbst gesetzt. */
+  const EB = { grob: 35, gut: 65, plus: 0.15, meister: 0.5, warnPuffer: 10 };
+  const ebAlle = () => { const L = (spiel.mitarbeiter || []).map(maErgaenzen).filter(m => maDa(m) && !m.probetag && (m.typ === "pferdewirtHS" || m.typ === "stallmeister") && maDarf(m, "einstellerberatung")), w = m => (m.wissen || {}).einsteller || 0;
+    return [...L.filter(m => m.typ === "pferdewirtHS").sort((a, b) => w(b) - w(a)), ...L.filter(m => m.typ === "stallmeister").sort((a, b) => w(b) - w(a))]; };
+  const ebFaktor = m => m.typ === "stallmeister" ? EB.meister : 1;
+  function ebEindruck(e, m) {
+    const w = (m.wissen || {}).einsteller || 0, z = e.zufr, stim = z >= 75 ? "sehr zufrieden" : z >= 55 ? "zufrieden" : z >= 40 ? "noch geduldig, aber nicht ganz zufrieden" : "unzufrieden";
+    const gr = (e.log || []).filter(x => spiel.tag - x.tag <= tpj()).map(x => x.grund); let g = "";
+    if (z < 55) g = w >= EB.gut && gr.length ? " – vor allem: " + gr.slice(0, 2).join(", ") : w >= EB.grob && gr.length ? " – etwas stört: " + gr[0] : " – irgendetwas stört";
+    return { stim, grund: g, text: stim + g, gr };
+  }
+  function ebRat(gr) {
+    const t = (gr || []).join(" ");
+    return /Hunger|gefüttert|Futter/.test(t) ? "Futterplan und Futterkammer prüfen" : /gemistet|Mist/.test(t) ? "die Box täglich misten lassen" : /ungepflegt|Mähne|Shampoo|Pflege/.test(t) ? "mehr Pflege (Putzen, Mähne) einplanen" : /trainiert|Training|Bewegen/.test(t) ? "das Training nach dem Wunsch des Besitzers machen" : /verletzt|angesteckt|krank/.test(t) ? "den Besitzer offen informieren und den Tierarzt rufen" : /Weide|Auslauf|Paddock/.test(t) ? "mehr Auslauf geben" : /Stall|Box|Zustand/.test(t) ? "Stall und Box instand setzen" : "das persönliche Gespräch suchen und nachfragen";
+  }
+  function ebWarnung(e, p) {   /* aus pensionNacht: kurz vor der Beschwerde – der Pferdewirt merkt es und rät */
+    const m = ebAlle()[0]; if (!m || e.ebWarn === jzJetzt() || e.kuendigt) return; const w = (m.wissen || {}).einsteller || 0;
+    if (zufall("ebw-" + e.eid + "-" + spiel.tag)() < (EB.gut - Math.min(w, EB.gut)) / EB.gut * 0.5) return;   /* wenig Erfahrung: übersieht es manchmal */
+    e.ebWarn = jzJetzt(); maAufgabeTat(m, "einstellerberatung"); const I = ebEindruck(e, m);
+    maMelde(m, "Einsteller: " + eName(e) + " wird unzufrieden", "<p>" + esc(m.name) + ": <b>" + esc(eName(e)) + "</b> (" + esc(p.name) + ") ist " + I.text + ". Wenn sich nichts ändert, kommt bald eine Beschwerde oder sogar die Kündigung.</p><p>Mein Rat: " + ebRat(I.gr) + ".</p>");
+  }
+  function ebJahreszeit() {   /* zu Beginn jeder Jahreszeit: Eindruck, Zusatzleistungen, Preis – eine Meldung */
+    if (spiel.tutorial) return; const m = ebAlle()[0]; if (!m) return; const L = einstellerListe().filter(e => !e.art && e.kuendigt == null && (pensionBox(e) || {}).pferd); if (!L.length) return;
+    const w = (m.wissen || {}).einsteller || 0, Z = [], R = pensionRegeln(); let sum = 0;
+    L.forEach(e => { const p = pensionBox(e).pferd, I = ebEindruck(e, m); sum += e.zufr; let z = "<b>" + esc(eName(e)) + "</b> (" + esc(p.name) + "): " + I.text;
+      if (e.zufr >= 60 && w >= EB.grob) { const k = PL_REIHE.find(x => !(e.leistungen || {})[x] && PENSION_LEISTUNG[x] && leistungMoeglich(x) && x !== "paddockbox"); if (k) z += " · könnte sich für „" + PENSION_LEISTUNG[k].n + "“ interessieren"; }
+      Z.push(z); });
+    const mw = sum / L.length; let preis = "";
+    if (w >= EB.grob) { const st = L[0].stufe; if (mw >= 75 && R.preis[st] <= PENSION_PREIS[st]) preis = "Die Einsteller sind insgesamt sehr zufrieden – ein etwas höherer Preis wäre vertretbar."; else if (mw < 45 && R.preis[st] > PENSION_PREIS[st]) preis = "Die Einsteller sind insgesamt unzufrieden und die Preise liegen über dem Richtwert – eine kleine Senkung würde helfen."; }
+    maAufgabeTat(m, "einstellerberatung");
+    maMelde(m, "Einsteller: Eindruck und Vorschläge", "<p>" + esc(m.name) + " hat mit den Einstellern gesprochen:</p><ul>" + Z.slice(0, 10).map(x => "<li>" + x + "</li>").join("") + "</ul>" + (Z.length > 10 ? "<p>… und " + (Z.length - 10) + " weitere.</p>" : "") + (preis ? "<p>" + preis + "</p>" : "") + "<p>Was du davon umsetzt, entscheidest du. Leistungen und Preise stellst du in der Hofverwaltung ein.</p>");
+  }
   function vorschlagVon(p, box) {   // was gibt es gerade zu übernehmen?
     const W = fremd(p) ? besitzerFutter(p, box) : null, jetzt = futterplanVon(p, box);
     if (W && !planGleich(jetzt, W)) return { plan: W, vom: "besitzer", text: `Futterwunsch von ${eName(einstellerVon(p))}` };
     const an = futterAnlass(p, box), E = (p.expertEmpf && p.expertEmpf.v >= 2 && p.expertEmpf.anlass === an.k) ? p.expertEmpf : ((p.expertArchiv || {})[an.k] && (p.expertArchiv || {})[an.k].v >= 3 ? p.expertArchiv[an.k] : null);
     if (E && !planGleich(jetzt, E)) return { plan: E, vom: "experte", text: "Empfehlung des Fütterungsberater" };
+    { const m = fvAlle()[0], V = m && fvBrauchbar(p, box, m); if (V) return { plan: V.plan, vom: "pferdewirt", text: "Vorschlag von " + m.name + (V.grob ? " (grob nach Standard)" : "") }; }   /* PB2a */
     return null; }
   function besitzerAuto(p, box) {
     if (!(p.besitzerAuto || futterFest()) || !fremd(p) || (expertDa() && expertZustaendig(p))) return false;   // v996: mit gebuchter Fütterungsberatung gilt der Plan des Experten
@@ -17073,11 +17186,12 @@ if (HENGST.lewitzer) HENGST.lewitzer.gentest = { pflicht: ["ca"], empf: [] };   
     if (!E && alt) E = alt;
     const planJetzt = futterplanVon(p, box), gleich = E && planJetzt.mahl === E.mahl && [...new Set([...Object.keys(planJetzt.kg), ...Object.keys(E.kg)])].every(k => Math.abs((planJetzt.kg[k] || 0) - (E.kg[k] || 0)) < 0.01);
     const W = besitzerFutter(p, box), Wg = W && planGleich(planJetzt, W), eiN = W ? eName(einstellerVon(p)) : "";   // v332: Futterwunsch des Besitzers
-    const sorten = [...new Set([...Object.keys(R.kg), ...(E ? Object.keys(E.kg) : []), ...(W ? Object.keys(W.kg) : [])])].filter(k => FUTTER[k]);
-    const tab = `<table class="ver-tab fp-vergleich"><tr><th>Futter am Tag</th><th class="re">${p.umstellung ? `heute 🔄 ${umstellungTag(p)}/3` : "jetzt"}</th>${W ? `<th class="re">Besitzer</th>` : ""}${E ? `<th class="re">Experte</th>` : ""}</tr>${sorten.map(k => { const a = R.kg[k] || 0, e = E ? E.kg[k] || 0 : null, w = W ? W.kg[k] || 0 : null;
-      return `<tr><td>${FUTTER[k].ico} ${FUTTER[k].n}</td><td class="re nw">${a ? fmtKg(a) : "–"}</td>${W ? `<td class="re nw ${Math.abs(a - w) > 0.01 ? "abw" : ""}">${w ? fmtKg(w) : "–"}</td>` : ""}${E ? `<td class="re nw ${Math.abs(a - e) > 0.01 ? "abw" : ""}">${e ? fmtKg(e) : "–"}</td>` : ""}</tr>`; }).join("")}
-      <tr><td>🕐 Mahlzeiten am Tag</td><td class="re nw">${planJetzt.mahl}</td>${W ? `<td class="re nw ${planJetzt.mahl !== W.mahl ? "abw" : ""}">${W.mahl}</td>` : ""}${E ? `<td class="re nw ${planJetzt.mahl !== E.mahl ? "abw" : ""}">${E.mahl}</td>` : ""}</tr></table>`;
-    const umst = (W ? `<p class="text"><small>🏡 Futterwunsch von <b>${esc(eiN)}</b> für: <b>${esc(W.umst)}</b>${Wg ? " – wird so gefüttert ✓" : ""}</small></p>` : "") + (E ? `<p class="text"><small>🧑‍🔬 Empfehlung vom ${tagText(E.tag)} für: <b>${esc(E.umst)}</b></small></p>` : veraltet ? `<p class="text"><small>⚠️ Die Umstände haben sich geändert (jetzt: ${esc(an.text)}) – die alte Empfehlung passt nicht mehr. Den Fütterungsberater neu fragen.</small></p>` : "");
+    const fvM = !fest && !fremd(p) ? fvAlle()[0] : null, FV1 = fvM ? fvBrauchbar(p, box, fvM) : null, Fv = FV1 ? FV1.plan : null;   /* PB2a: Vorschlag des Pferdewirts */
+    const sorten = [...new Set([...Object.keys(R.kg), ...(E ? Object.keys(E.kg) : []), ...(W ? Object.keys(W.kg) : []), ...(Fv ? Object.keys(Fv.kg) : [])])].filter(k => FUTTER[k]);
+    const tab = `<table class="ver-tab fp-vergleich"><tr><th>Futter am Tag</th><th class="re">${p.umstellung ? `heute 🔄 ${umstellungTag(p)}/3` : "jetzt"}</th>${W ? `<th class="re">Besitzer</th>` : ""}${E ? `<th class="re">Experte</th>` : ""}${Fv ? `<th class="re">Pferdewirt</th>` : ""}</tr>${sorten.map(k => { const a = R.kg[k] || 0, e = E ? E.kg[k] || 0 : null, w = W ? W.kg[k] || 0 : null, v = Fv ? Fv.kg[k] || 0 : null;
+      return `<tr><td>${FUTTER[k].ico} ${FUTTER[k].n}</td><td class="re nw">${a ? fmtKg(a) : "–"}</td>${W ? `<td class="re nw ${Math.abs(a - w) > 0.01 ? "abw" : ""}">${w ? fmtKg(w) : "–"}</td>` : ""}${E ? `<td class="re nw ${Math.abs(a - e) > 0.01 ? "abw" : ""}">${e ? fmtKg(e) : "–"}</td>` : ""}${Fv ? `<td class="re nw ${Math.abs(a - v) > 0.01 ? "abw" : ""}">${v ? fmtKg(v) : "–"}</td>` : ""}</tr>`; }).join("")}
+      <tr><td>🕐 Mahlzeiten am Tag</td><td class="re nw">${planJetzt.mahl}</td>${W ? `<td class="re nw ${planJetzt.mahl !== W.mahl ? "abw" : ""}">${W.mahl}</td>` : ""}${E ? `<td class="re nw ${planJetzt.mahl !== E.mahl ? "abw" : ""}">${E.mahl}</td>` : ""}${Fv ? `<td class="re nw ${planJetzt.mahl !== Fv.mahl ? "abw" : ""}">${Fv.mahl}</td>` : ""}</tr></table>`;
+    const umst = (Fv ? `<p class="text"><small>🧑‍🌾 Vorschlag von <b>${esc(fvM.name)}</b>${FV1.grob ? " – grob nach Standard (noch wenig Futterwissen)" : ""}: der jetzige Plan passt nicht mehr gut zu den Umständen (${esc(an.text)}). Du entscheidest.</small></p>` : "") + (W ? `<p class="text"><small>🏡 Futterwunsch von <b>${esc(eiN)}</b> für: <b>${esc(W.umst)}</b>${Wg ? " – wird so gefüttert ✓" : ""}</small></p>` : "") + (E ? `<p class="text"><small>🧑‍🔬 Empfehlung vom ${tagText(E.tag)} für: <b>${esc(E.umst)}</b></small></p>` : veraltet ? `<p class="text"><small>⚠️ Die Umstände haben sich geändert (jetzt: ${esc(an.text)}) – die alte Empfehlung passt nicht mehr. Den Fütterungsberater neu fragen.</small></p>` : "");
     dialog(`<h3>🌾 Futter für ${esc(p.name)}</h3><p>Gewicht ca. ${gewicht(p)} kg · ${eigen ? (p.futterplan.vom === "experte" ? "Plan vom Fütterungsberater" : p.futterplan.vom === "besitzer" ? "Plan des Besitzers" : "eigener Futterplan") : "Standardplan"} (${futterplanVon(p, box).mahl} Mahlzeiten) · ${esc(an.text)}</p>
       ${tab}${p.umstellung ? `<p class="text"><small>🔄 Futterumstellung Tag ${umstellungTag(p)} von 3: gefüttert (und aus der Futterkammer genommen) wird heute die Mischung aus altem und neuem Plan.</small></p>` : ""}${umst}
       <p class="text"><small>${box && box.fohlen ? `Inkl. ${esc(box.fohlen.name)} (frisst mit). ` : ""}${p.weide && !heuNoetigP(p) ? "Heute auf der Weide: Gras statt Heu. " : p.weide && anweidenAktiv(p) ? "Wird angeweidet: Gras und Heu. " : ""}${box && box.leckstein === jzJetzt() ? "🧊 Salzleckstein hängt in der Box." : ""}${p.appetitBekannt && appetit(p) ? ` 🍽️ Appetit: <b>${APPETIT[appetit(p)]}</b>${appetit(p) === "maekelig" ? " (lässt ohne Müsli, Rübenschnitzel oder Möhren etwas Kraftfutter liegen)" : " (frisst jeden Halm)"}.` : ""}${p.futterStatus && p.futterStatus.liegen && p.futterStatus.tag === spiel.tag ? " Gestern blieb Kraftfutter in der Krippe liegen." : ""}</small></p>
@@ -17087,6 +17201,7 @@ if (HENGST.lewitzer) HENGST.lewitzer.gentest = { pflicht: ["ca"], empf: [] };   
       ${(E || p.expertAuto) && !fest ? `<p class="text" style="margin:6px 0"><label class="fp-check" style="flex-wrap:nowrap"><input type="checkbox" id="fdAuto" ${p.expertAuto ? "checked" : ""}> Empfehlung des Fütterungsberater automatisch übernehmen</label><small style="display:block;margin-top:2px">Ändern sich die Umstände (z. B. tragend, säugend, mehr Arbeit), bekommt ${esc(p.name)} die gespeicherte Empfehlung dafür – gibt es noch keine, den Fütterungsberater fragen.</small></p>` : ""}`,
       [...(fest ? [] : [["📋 Futterplan", () => futterplanDialog(p, box, () => futterDialog(p, box))]]),   // v847 (Dome 25.10.): Anfänger sehen keinen Knopf „Fütterungsberater fragen“ (überflüssig, Plan ist fest)
         ...(W && !Wg && !fest ? [["✅ Wunsch des Besitzers übernehmen", () => { planUebernehmen(p, box, W, "besitzer"); futterDialog(p, box); }]] : []),
+        ...(Fv ? [["✅ Vorschlag von " + fvM.name + " übernehmen", () => { planUebernehmen(p, box, Fv, "pferdewirt"); prot("Futterplan vom Pferdewirt übernommen", { p }); futterDialog(p, box); }]] : []),
         ...(E && !gleich && !fest ? [["✅ Empfehlung übernehmen", () => { planAendernStart(p, box); p.futterplan = { mahl: E.mahl, kg: { ...E.kg }, vom: "experte" }; planAendernEnde(p, box); p.expertEmpf = E; speichern(); futterDialog(p, box); }]] : []), ["Zur Futterkammer", () => zeigeFutterkammerFenster(() => { zeigeSchirm(null); futterDialog(p, box); }), "zweit"], ["Schließen", futterDialogZurueck, "zweit"]], "breit");
     const fb = $("fdBesAuto"); if (fb) fb.onchange = () => { p.besitzerAuto = fb.checked || undefined; if (fb.checked) { p.expertAuto = undefined; besitzerAuto(p, box); } speichern(); futterDialog(p, box); };   // v332: nur ein Automatik-Haken gleichzeitig
     const fa = $("fdAuto"); if (fa) fa.onchange = () => { if (fa.checked) p.besitzerAuto = undefined; p.expertAuto = fa.checked || undefined; if (fa.checked) expertAuto(p, box); speichern();
@@ -17724,7 +17839,7 @@ if (HENGST.lewitzer) HENGST.lewitzer.gentest = { pflicht: ["ca"], empf: [] };   
     return `<span class="ma-ava" style="width:${px}px;height:${px}px">${(window.MA_BILDER[maW(m) ? "w" : "m"][n]).replace("<svg ", '<svg preserveAspectRatio="xMidYMin slice" ')}</span>`;
   }
   const maBr = m => ({ ma: { id: m.id, av: maAvaNr(m), w: !!maW(m), typ: m.typ } });   // Brief über einen Angestellten: Gesicht als Schnappschuss mitgeben (bleibt, auch wenn er geht)
-  const maPron = m => maW(m) ? { er: "sie", Er: "Sie", sein: "ihr", seine: "ihre", ihn: "sie" } : { er: "er", Er: "Er", sein: "sein", seine: "seine", ihn: "ihn" };
+  const maPron = m => maW(m) ? { er: "sie", Er: "Sie", Sein: "Ihr", sein: "ihr", seine: "ihre", ihn: "sie" } : { er: "er", Er: "Er", Sein: "Sein", sein: "sein", seine: "seine", ihn: "ihn" };
   const maTitel = m => { const T = MA_TYP[m.typ || "stallbursche"]; return (maW(m) ? T.w : T.name) + (m.stunden === 20 ? " (Teilzeit)" : m.stunden === 10 ? " (Minijob)" : "") + (m.besamung ? " · Besamungswart" : "") + (m.probetag ? " · Probetag" : ""); };   /* Auftrag 25 Block 2 */
   const hatEig = (m, e) => (m.eig || []).includes(e);
   // alte Angestellte (vor v175) bekommen Erfahrung nach ihrem Beruf
@@ -17924,9 +18039,9 @@ if (HENGST.lewitzer) HENGST.lewitzer.gentest = { pflicht: ["ca"], empf: [] };   
   const MA_AUFGABEN = {
     fuettern: "Füttern", misten: "Misten", weide: "Weidegang (morgens raus, abends wieder rein)",
     putzen: "Putzen (bürsten, kämmen, Hufe auskratzen)", waschen: "Waschen (verschwitzt oder schmutzig, mit Waschplatz)", maehne: "Mähne und Schopf kürzen", hufe: "Hufe auskratzen", decke: "Decke wechseln (Pension)", leicht: "leichte Arbeit (Bodenarbeit, Freiarbeit, Spaziergang, Longieren)", behandeln: "Medikamente geben (Behandlungsplan, Wurmkur)",
-    besamen: "Stuten besamen (nur mit Besamungswart-Lehrgang oder als Meister; spart den Tierarzt)", geburt: "Nachtdienst bei Geburten", abc: "Fohlen-ABC (Halfter, Führen, Hufe geben)", duschen: "Fohlen duschen üben (mit Waschplatz)", training: "Reittraining und intensives Training", reparieren: "Gebäude ausbessern", termine: "Hufschmied-Termine organisieren (ruft den Hufschmied, legt Termine zusammen)", plaene: "Futterpläne jede Jahreszeit prüfen", verpaaren: "Verpaarungen vorschlagen (Hengste für die Stuten)", eignung: "Zuchteignung beurteilen (Einschätzung der eigenen Zuchtpferde)", deckplan: "Decken planen und Deckanfragen beurteilen (Verpaarungen im Kalender)", papiere: "Papiere melden (Deckschein, Fohlenmeldung, Fristen und Gebühren)", vorfuehren: "Vorführen üben (ruhig an der Hand für Schau, Prüfung und Körung)", erinnerung: "An Zuchttermine erinnern (Untersuchung, Abfohlbox, Fohlenschau, Stutbuch, Körung, Leistungsprüfung)", aepfeln: "Weide abäppeln (1 Weide am Tag; Stallbursche und Azubi äppeln und misten den Sandpaddock mit, wenn sie Boxen misten)" };
+    gesundheitskontrolle: "Gesundheits-Rundgang (schaut täglich nach den Pferden, die er nicht selbst versorgt; meldet Auffälliges)", besamen: "Stuten besamen (nur mit Besamungswart-Lehrgang oder als Meister; spart den Tierarzt)", geburt: "Nachtdienst bei Geburten", abc: "Fohlen-ABC (Halfter, Führen, Hufe geben)", duschen: "Fohlen duschen üben (mit Waschplatz)", training: "Reittraining und intensives Training", reparieren: "Gebäude ausbessern", termine: "Hufschmied-Termine organisieren (ruft den Hufschmied, legt Termine zusammen)", plaene: "Futterpläne jede Jahreszeit prüfen", futtervorschlag: "Futterpläne vorschlagen (Mengen je Pferd; du übernimmst per Knopf)", einstellerberatung: "Einsteller betreuen und beraten (Eindruck, Warnung vor Kündigung, Vorschläge)", verpaaren: "Verpaarungen vorschlagen (Hengste für die Stuten)", eignung: "Zuchteignung beurteilen (Einschätzung der eigenen Zuchtpferde)", deckplan: "Decken planen und Deckanfragen beurteilen (Verpaarungen im Kalender)", papiere: "Papiere melden (Deckschein, Fohlenmeldung, Fristen und Gebühren)", vorfuehren: "Vorführen üben (ruhig an der Hand für Schau, Prüfung und Körung)", erinnerung: "An Zuchttermine erinnern (Untersuchung, Abfohlbox, Fohlenschau, Stutbuch, Körung, Leistungsprüfung)", aepfeln: "Weide abäppeln (1 Weide am Tag; Stallbursche und Azubi äppeln und misten den Sandpaddock mit, wenn sie Boxen misten)" };
   const MA_AUFGABEN_TYP = { stallbursche: ["fuettern", "misten", "weide"], azubi: ["fuettern", "misten", "weide"], pfleger: ["putzen", "waschen", "maehne", "decke", "behandeln", "geburt"],
-    pferdewirtHS: ["fuettern", "misten", "weide", "putzen", "waschen", "maehne", "decke", "leicht", "behandeln"], pferdewirt: ["fuettern", "misten", "weide", "putzen", "abc", "duschen", "geburt", "behandeln", "decke", "leicht", "verpaaren", "eignung", "deckplan", "erinnerung", "vorfuehren", "papiere", "besamen"], bereiter: ["training"], renntrainer: ["training"], westerntrainer: ["training"], hofhelfer: ["reparieren"], stallmeister: ["termine", "decke", "fuettern", "misten", "weide", "putzen", "waschen", "maehne", "behandeln", "verpaaren", "eignung", "deckplan", "erinnerung", "vorfuehren", "papiere", "besamen"], futterexperte: ["plaene"] };
+    pferdewirtHS: ["fuettern", "misten", "weide", "putzen", "waschen", "maehne", "decke", "leicht", "behandeln", "futtervorschlag", "einstellerberatung", "gesundheitskontrolle"], pferdewirt: ["fuettern", "misten", "weide", "putzen", "abc", "duschen", "geburt", "behandeln", "decke", "leicht", "verpaaren", "eignung", "deckplan", "erinnerung", "vorfuehren", "papiere", "besamen", "gesundheitskontrolle"], bereiter: ["training"], renntrainer: ["training"], westerntrainer: ["training"], hofhelfer: ["reparieren"], stallmeister: ["termine", "decke", "fuettern", "misten", "weide", "putzen", "waschen", "maehne", "behandeln", "verpaaren", "eignung", "deckplan", "erinnerung", "vorfuehren", "papiere", "besamen", "futtervorschlag", "einstellerberatung", "gesundheitskontrolle"], futterexperte: ["plaene"] };
   const maDarf = (m, k) => !(m && m.aus && m.aus[k]);
   // v719 (Dome 23.10.): Wünsche an die Mitarbeiter je eigenem Pferd (Whiteboard · Boxen, Haken); ohne Eintrag gilt „ja“ (wie bisher) – nur Solarium ist standardmäßig aus
   const WUNSCH = { fuettern: ["🍽️", "Füttern", "stall"], misten: ["🧹", "Misten", "stall"], weide: ["🌿", "Auslauf", "stall"], putzen: ["🧽", "Putzen", "pfleger"], maehne: ["✂️", "Mähne/Schopf", "pfleger"], waschen: ["🚿", "Waschen", "pfleger"], solarium: ["☀️", "Solarium", "pfleger"], leicht: ["🐎", "leichte Arbeit", "pfleger"], training: ["🏇", "Training", "bereiter"], abc: ["🍼", "Fohlen-ABC", "fohlen"], duschen: ["🚿", "Fohlen duschen", "fohlen"] }, WUNSCH_AUS = ["solarium", "duschen"];   // v959 (Dome 8.11.): Art „fohlen“ – nur der Pferdewirt Zucht, zählt nicht für die Zuteilung (wunschArt)
@@ -17994,7 +18109,7 @@ if (HENGST.lewitzer) HENGST.lewitzer.gentest = { pflicht: ["ca"], empf: [] };   
     if (neu >= cap && alt < cap && cap < 100) { (m.grenze = m.grenze || {})[k] = jzJetzt(); maMeld.push({ m, k, grenze: true }); } }
   // Lerntempo je Jahreszeit gleich (4/7/10 Tage): Tageswert × 7 ÷ Tage je Jahreszeit · Zielwerte: Fachkraft in ihren Berufsbereichen „erfahren“ (40) nach ~1 Jahr, „sehr erfahren“ (60) nach 3–4, Experte (80) nach 8–10 Jahren
   const MA_LERN = { beruf: 0.45, rest: 0.12, azubiFach: 0.2, azubiRest: 0.1, stallmeister: 0.2, zuchtOhne: 0.4 };
-  const AUFG_BEREICH = { fuettern: ["futter"], misten: ["klima"], weide: ["huf"], putzen: ["haut", "huf"], waschen: ["haut"], maehne: ["haut"], decke: ["haut"], leicht: ["verhalten", "ruecken"], geburt: ["zucht"], abc: ["zucht", "verhalten"], verpaaren: ["zucht"], eignung: ["zucht"], deckplan: ["zucht"], erinnerung: ["zucht"], besamen: ["zucht"], vorfuehren: ["zucht"], papiere: ["zucht"], duschen: ["zucht", "verhalten"], training: ["ruecken"], termine: ["huf"], plaene: ["futter"], aepfeln: ["klima"] };
+  const AUFG_BEREICH = { fuettern: ["futter"], misten: ["klima"], weide: ["huf"], putzen: ["haut", "huf"], waschen: ["haut"], maehne: ["haut"], decke: ["haut"], leicht: ["verhalten", "ruecken"], geburt: ["zucht"], abc: ["zucht", "verhalten"], verpaaren: ["zucht"], eignung: ["zucht"], deckplan: ["zucht"], erinnerung: ["zucht"], besamen: ["zucht"], vorfuehren: ["zucht"], papiere: ["zucht"], duschen: ["zucht", "verhalten"], training: ["ruecken"], termine: ["huf"], plaene: ["futter"], futtervorschlag: ["futter"], einstellerberatung: ["einsteller"], gesundheitskontrolle: ["verhalten"], aepfeln: ["klima"] };
   function maLernTag(m, zucht) {   // ein Arbeitstag: Berufsbereiche schnell, übrige Bereiche aus den eigenen Aufgaben langsam (bis zur Grenze)
     const t = 7 / tpj(), bb = maBB(m), auf = new Set((MA_AUFGABEN_TYP[m.typ] || []).filter(k => maDarf(m, k)).flatMap(k => AUFG_BEREICH[k] || []));
     if (m.typ === "azubi") { azubiLernTag(m); return; }   // S6
@@ -27302,6 +27417,7 @@ function ausbAktion(i, stId) {
       if (e.art === "gast") return;   /* Etappe 3: Gaststute (Deckhengst) – keine Pensionslogik, sie zahlt Boxengeld */
       { const ve = Math.max(0, ...aktive("pferdewirtHS").map(m => vorteilWert((m.wissen || {}).einsteller)), ...aktive("stallmeister").map(m => vorteilWert((m.wissen || {}).einsteller) * MA_VORTEIL.stallmeister)); if (ve) eZufr(e, ve); }   // S3: Umgang mit Einstellern
       zufrMerken(e);   // v855: Jahresschnitt für die Weihnachtsgeschenke und den Stall des Jahres
+      { const bm = ebAlle()[0]; if (bm) { eZufr(e, EB.plus * ebFaktor(bm) * (0.4 + 0.6 * Math.min(100, (bm.wissen || {}).einsteller || 0) / 100), "die persönliche Betreuung durch den Pferdewirt"); maAufgabeTat(bm, "einstellerberatung"); } }   /* PB2b */
       const b = pensionBox(e); if (!b || b.tot) return; const p = b.pferd; if (p.klinik) return;
       if (b.abfohl) e.abfohlSumme = (e.abfohlSumme || 0) + (ABFOHL_AUFPREIS[boxenStufe(b)] || ABFOHL_AUFPREIS[1]);   // v546: Aufpreis je Tag nach Stufe der Abfohlbox
       const besuch = e.besuchTag === g;
@@ -27344,6 +27460,7 @@ function ausbAktion(i, stId) {
         const schlimm = x.art === "verletzung" || ANSTECKEND[x.art] || /Ansteckung/.test(x.ursache || "");
         eZufr(e, schlimm ? -10 : -3, schlimm ? (x.art === "verletzung" ? "hat sich verletzt" : "hat sich angesteckt") : "ist krank geworden"); });
       pensionFeedback(e, p);
+      if (!e.kuendigt && e.zufr < PENSION.beschwerde + pensionGeduld() + EB.warnPuffer && e.zufr >= PENSION.beschwerde + pensionGeduld()) ebWarnung(e, p);   /* PB2b */
       // Beschwerde und Kündigung
       if (!e.kuendigt && e.zufr < PENSION.kuendigung + pensionGeduld()) { e.kuendigt = jzJetzt(); e.kuendGrund = "einsteller"; pensionAnsehen(-5);
         brief(eName(e), `Kündigung: ${p.name}`, `ich bin mit der Unterbringung von <b>${esc(p.name)}</b> nicht mehr zufrieden (${pensionGruende(e)}) und kündige den Pensionsvertrag zum Ende dieser Jahreszeit. Dann hole ich ${esc(p.name)} ab.`, { w: e.w, pferde: [p] }); }
@@ -29512,7 +29629,7 @@ ${e.blutTag != null ? `<small>🩸 Der Bluttest wird nachgereicht – ${e.blutTa
     if (A.typ === "befund") { const x = alleEigenenPferde().find(y => y.p.id === A.pid), b = x && befundListe(x.p).find(y => y.id === A.bid), bi = x ? spiel.boxen.findIndex(y => y.pferd === x.p) : -1;
       if (!b) return `<p class="brief-aktion-info">✅ Das hat sich erledigt.</p>`;
       const tipp = !b.diagnose && b.meldungen.find(m => m.tipp && m.von !== "du");
-      return `<div class="brief-aktion">${bi >= 0 ? `<button class="knopf" data-baktion="bf-box" data-bid="${br.id}">🔍 Zum Pferd (Versorgung)</button>` : ""}${bi >= 0 && !x.p.klinik ? `<button class="knopf zweit" data-baktion="bf-ta" data-bid="${br.id}">🩺 Tierarzt rufen${vetTerminVon(x.p) ? " (Termin steht)" : ""}</button>` : ""}${bi >= 0 && fremd(x.p) && einstellerVon(x.p) && !b.besV && !b.diagnose ? `<button class="knopf zweit" data-baktion="bf-bes" data-bid="${br.id}">📞 Besitzer informieren und Behandlung vorschlagen</button>` : b.besV ? `<p class="brief-aktion-info">📞 Besitzer ist informiert.</p>` : ""}${tipp && !(b.vermutung && b.vermutung.von === tipp.von) ? `<button class="knopf zweit" data-baktion="bf-vertrau" data-bid="${br.id}">👍 ${esc(tipp.von)} vertrauen (${KRANK[tipp.tipp].n})</button>` : ""}</div>${b.vermutung ? `<p class="brief-aktion-info">Deine Annahme: ${KRANK[b.vermutung.art].n}</p>` : ""}`; }
+      return `<div class="brief-aktion">${bi >= 0 ? `<button class="knopf" data-baktion="bf-box" data-bid="${br.id}">🔍 Zum Pferd (Versorgung)</button>` : ""}${bi >= 0 && !x.p.klinik ? `${b.rgRat === "termin" && !vetTerminVon(x.p) && !b.diagnose ? `<button class="knopf" data-baktion="bf-rg" data-bid="${br.id}">📅 Tierarzt für morgen bestellen (empfohlen)</button>` : ""}<button class="knopf ${b.rgRat === "notfall" ? "" : "zweit"}" data-baktion="bf-ta" data-bid="${br.id}">${b.rgRat === "notfall" ? "🚨 Tierarzt rufen – Notfall empfohlen" : "🩺 Tierarzt rufen"}${vetTerminVon(x.p) ? " (Termin steht)" : ""}</button>` : ""}${bi >= 0 && fremd(x.p) && einstellerVon(x.p) && !b.besV && !b.diagnose ? `<button class="knopf zweit" data-baktion="bf-bes" data-bid="${br.id}">📞 Besitzer informieren und Behandlung vorschlagen</button>` : b.besV ? `<p class="brief-aktion-info">📞 Besitzer ist informiert.</p>` : ""}${tipp && !(b.vermutung && b.vermutung.von === tipp.von) ? `<button class="knopf zweit" data-baktion="bf-vertrau" data-bid="${br.id}">👍 ${esc(tipp.von)} vertrauen (${KRANK[tipp.tipp].n})</button>` : ""}</div>${b.vermutung ? `<p class="brief-aktion-info">Deine Annahme: ${KRANK[b.vermutung.art].n}</p>` : ""}`; }
     if (A.typ === "azubi") { const z = (spiel.mitarbeiter || []).find(x => x.id === A.ma);
       if (A.antwort || !z || z.typ !== "azubi") return `<p class="brief-aktion-info">${A.antwort === "ja" || (z && z.typ !== "azubi") ? "✅ Übernommen." : "👋 Verabschiedet."}</p>`;
       const Z = MA_TYP[FACH[z.fach].ziel], zg = gehaltSoll({ typ: FACH[z.fach].ziel, wissen: z.wissen, kurse: z.kurse }, Z.gehalt);
@@ -29569,7 +29686,7 @@ ${e.blutTag != null ? `<small>🩸 Der Bluttest wird nachgereicht – ${e.blutTa
     document.querySelectorAll("[data-baktion]").forEach(b => b.onclick = ev => { ev.stopPropagation();
       const br = (spiel.post || []).find(x => x.id === b.dataset.bid); if (!br) return; const A = br.aktion;
       const hid = br.hid && br.hid !== aktivHid() && hofVon(br.hid) ? br.hid : null;
-      if (hid && ["bf-box", "bf-ta", "bf-bes"].includes(b.dataset.baktion)) hofWechseln(hid);   // zum Pferd: auf dessen Hof wechseln
+      if (hid && ["bf-box", "bf-ta", "bf-bes", "bf-rg"].includes(b.dataset.baktion)) hofWechseln(hid);   // zum Pferd: auf dessen Hof wechseln
       if (hid && hid !== aktivHid()) { imHof(hid, () => briefAktionAus(b, br, A, nachher)); return; }
       briefAktionAus(b, br, A, nachher);
     });
@@ -29647,6 +29764,7 @@ ${e.blutTag != null ? `<small>🩸 Der Bluttest wird nachgereicht – ${e.blutTa
       else if (b.dataset.baktion.startsWith("bf-")) { const x = alleEigenenPferde().find(y => y.p.id === A.pid), bf = x && befundListe(x.p).find(y => y.id === A.bid), bi = x ? spiel.boxen.findIndex(y => y.pferd === x.p) : -1; if (!bf) { nachher(); return; }
         if (b.dataset.baktion === "bf-vertrau") { const t = bf.meldungen.find(m => m.tipp && m.von !== "du"); bf.vermutung = { art: t.tipp, von: t.von }; speichern(); nachher(); }
         else if (b.dataset.baktion === "bf-bes" && bi >= 0) { $("dlg").hidden = true; besitzerVorschlagDialog(x.p, spiel.boxen[bi], bf); }   // Dome 25.10.
+        else if (b.dataset.baktion === "bf-rg" && bi >= 0) { const ok = vetTerminMachen(x.p, spiel.tag + 1); dialog(ok ? `<h3>📅 Termin steht</h3><p>Der Tierarzt kommt <b>morgen</b> zu <b>${esc(x.p.name)}</b>${fremd(x.p) ? " (die Kosten trägt der Besitzer)" : ""}. Der Termin steht im Kalender.</p>` : `<h3>📅 Termin</h3><p>Für <b>${esc(x.p.name)}</b> steht schon ein Termin.</p>`, [["OK", nachher]]); }
         else if (b.dataset.baktion === "bf-ta" && bi >= 0) { $("dlg").hidden = true; tierarztRufDialog(x.p, spiel.boxen[bi], nachher); }   /* v1064: Termin oder Notfall */
         else if (b.dataset.baktion === "bf-box" && bi >= 0) { $("dlg").hidden = true; aktBox = bi; spiel.aktBox = bi; aktenModus = "pflege"; aktenReiter = "gesundheit"; deckModus = false; ortModus = null; putzModus = false; scherModus = false; meldung = ""; zeigeSchirm(null); window.scrollTo(0, 0); } }
       else if (b.dataset.baktion === "azubi-ja" || b.dataset.baktion === "azubi-nein") { const z = (spiel.mitarbeiter || []).find(x => x.id === A.ma); if (!z) { nachher(); return; }

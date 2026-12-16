@@ -12,7 +12,7 @@ const { chromium } = require('playwright'); const path = require('path');
   await pg.evaluate(() => { document.getElementById('dlg').hidden = true; spiel.tippsAus = true; spiel.stufenAn = false; speicherSperre = true; planAutoSetzen && planAutoSetzen(); zeigeHaupt(); });
   await pg.waitForTimeout(800); await pg.frames().find(x => x !== pg.mainFrame()).waitForFunction(() => document.querySelectorAll('.gebaeude').length > 0, null, { timeout: 8000 }).catch(() => {}); await bild('hofkarte');
   const f = pg.frames().find(x => x !== pg.mainFrame() && x.parentFrame() === pg.mainFrame());
-  const a = await pg.evaluate(() => ({ h1: document.querySelector('#hauptMenue h1').textContent, frame: !!document.querySelector('#hkKarte iframe'), ids: ['hmImmo', 'hmStall', 'hmMarkt', 'hmHof', 'hmEnzy', 'hmAnh', 'hmGnade', 'hmFried', 'hmEnde'].every(i => document.getElementById(i)) }));
+  const a = await pg.evaluate(() => ({ h1: document.querySelector('#hauptMenue .hm-umschalter button.an').textContent.replace(/^\S+\s/, ''), frame: !!document.querySelector('#hkKarte iframe'), ids: ['hmImmo', 'hmStall', 'hmMarkt', 'hmHof', 'hmEnzy', 'hmAnh', 'hmGnade', 'hmFried', 'hmEnde'].every(i => document.getElementById(i)) }));
   ok('Titel „Hofkarte“, Karte als Seitenansicht (iframe)', a.h1 === 'Hofkarte' && a.frame, JSON.stringify(a));
   ok('alte Kachel-Ids (Tutorial) bleiben', a.ids, JSON.stringify(a));
   const g = f ? await f.evaluate(() => ({ geb: document.querySelectorAll('.gebaeude').length, svg: !!document.getElementById('karte') && document.getElementById('karte').children.length > 3 })) : null;
@@ -23,7 +23,7 @@ const { chromium } = require('playwright'); const path = require('path');
   const f2 = pg.frames().find(x => x !== pg.mainFrame() && x.parentFrame() === pg.mainFrame()), w = f2 && await f2.$('.gebaeude[data-geh="weide"]');
   if (w) { await w.evaluate(el => el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))); await pg.waitForTimeout(500); ok('Klick auf eine Weide öffnet den Weiden-Dialog', await pg.evaluate(() => !document.getElementById('dlg').hidden && /Weide|Wiese/.test(document.getElementById('dlg').innerText)), await pg.evaluate(() => document.getElementById('dlg').hidden + ' / ' + document.getElementById('dlg').innerText.slice(0, 100))); }
   await pg.evaluate(() => { document.getElementById('dlg').hidden = true; zeigeHaupt(); }); await pg.waitForTimeout(500);
-  await pg.click('#hmHof'); await pg.waitForTimeout(400); ok('Schild „Hofverwaltung“ geht noch', await pg.evaluate(() => document.getElementById('nebenSchirm').classList.contains('offen')));
+  await pg.click('[data-hmans="kacheln"]'); await pg.click('#hmHof'); await pg.waitForTimeout(400); ok('Schild „Hofverwaltung“ geht noch', await pg.evaluate(() => document.getElementById('nebenSchirm').classList.contains('offen')));
   ok('keine Seitenfehler', errs.length === 0, errs.join(' | '));
   console.log(out.join('\n')); await b.close(); process.exit(out.some(x => x[0] === '✗') ? 1 : 0);
 })();

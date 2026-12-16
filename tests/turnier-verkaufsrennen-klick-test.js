@@ -41,7 +41,7 @@ const ORD = process.env.BILDER_ORDNER || null; if (ORD) fs.mkdirSync(ORD, { recu
     const r = await ev(() => { const p = spiel.boxen[0].pferd; return { tag: spiel.tag, arbeitTag: p.arbeitTag, boxTage: p.boxTage, starts: p.turnierStarts, gestern: p.turnierGestern, erfolge: (p.erfolge || []).length, brief: (spiel.post || []).some(x => /Ergebnis: Anna/.test(x.betreff || '')) }; });
     ok('Ergebnis-Brief und Erfolg eingetragen', r.brief && r.erfolge >= 1, JSON.stringify(r));
     ok('Nach dem Turnier: arbeitTag = Turniertag, boxTage wie nach einem Trainingstag (0, nachts +1) (Fix v1008)', r.arbeitTag === T1.tag && r.boxTage <= 1, JSON.stringify(r));
-    await ev(() => { document.getElementById('dlg').hidden = true; zeigeHaupt(); }); await pg.click('#hmHof'); await pg.waitForTimeout(300);
+    await ev(() => { document.getElementById('dlg').hidden = true; zeigeHaupt(); }); await pg.evaluate(() => document.getElementById('hmHof').click()); await pg.waitForTimeout(300);
     for (let k = 0; k < 4 && await ev(() => !document.getElementById('dlg').hidden); k++) { await pg.click('#dlgKnoepfe button'); await pg.waitForTimeout(200); }
     await pg.click('[data-hr="post"]'); await pg.waitForTimeout(300);
     const id = await ev(() => { const br = (spiel.post || []).find(x => /Ergebnis: Anna/.test(x.betreff || '')); return br && br.id; });
@@ -66,7 +66,7 @@ const ORD = process.env.BILDER_ORDNER || null; if (ORD) fs.mkdirSync(ORD, { recu
     ok('Verkaufsrennen: Pferd am Morgen abgeholt, Brief „wurde verkauft“', !r2.inBox && r2.brief, JSON.stringify(r2));
     ok('Verkaufsrennen: eigenes Putzzeug liegt im Lager (Fix v1008)', r2.putz >= 1, JSON.stringify(r2));
     ok('Verkaufsrennen: fremde Starter zum Kauf (6–8)', r2.rennKauf >= 6 && r2.rennKauf <= 8, JSON.stringify(r2));
-    await ev(() => { document.getElementById('dlg').hidden = true; zeigeHaupt(); }); await pg.click('#hmStall'); await pg.waitForTimeout(400); await bild('stall-nach-verkauf'); }
+    await ev(() => { document.getElementById('dlg').hidden = true; zeigeHaupt(); }); await pg.evaluate(() => document.getElementById('hmStall').click()); await pg.waitForTimeout(400); await bild('stall-nach-verkauf'); }
   await ev(() => { speichernJetzt(); }); await pg.reload(); await pg.waitForTimeout(700);
   ok('Neuladen ohne Fehler', !errs.length, errs.join(';'));
   out.forEach(l => console.log(l)); console.log(errs.length ? '✗ Seitenfehler: ' + errs.join(';') : '✓ keine Seitenfehler'); await b.close(); process.exit(out.some(l => l[0] === '✗') || errs.length ? 1 : 0); })();

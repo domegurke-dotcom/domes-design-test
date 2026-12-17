@@ -1505,7 +1505,7 @@
 <script>
   window.ladeFehler = []; addEventListener("error", e => { if (!window.spielGestartet) window.ladeFehler.push(e.message); });   // v307: Fehler beim Start für das Sicherheitsnetz merken
   // Versionsprüfung: lädt automatisch neu, wenn auf GitHub eine neuere Version liegt
-  const SPIEL_VERSION = "1116";
+  const SPIEL_VERSION = "1117";
   const fahrRichter = e => FAHREN_AN ? e : [e[0].replace(", Fahren", ""), e[1].replace(/Fahren: Gewonnen hat.*?(?=Distanzritt:)/, "")];
   const FAHREN_AN = false || (typeof window !== "undefined" && window.FAHREN_AN_TEST === true);   /* Dome 15.12.2026: Fahren im 2D noch nicht ins Spiel nehmen (Kutschen fehlen) – hier auf true setzen, dann ist alles wieder da; Spielstände bleiben unberührt, Tests schalten über window.FAHREN_AN_TEST ein */
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(v => {
@@ -1515,15 +1515,15 @@
     }
   }).catch(() => {});
 </script>
-<script src="lz-string.min.js?v=1116"></script>
-<script src="ausbildungsstaelle.js?v=1116"></script>
-<script src="aufzuchtbetriebe.js?v=1116"></script>
-<script src="pferd.js?v=1116"></script>
-<script src="boxstufen.js?v=1116"></script>
-<script src="kopfneu.js?v=1116"></script>
-<script src="waschbild.js?v=1116"></script>
-<script src="avatare.js?v=1116"></script>
-<script src="daten/brandzeichen.js?v=1116" defer></script>
+<script src="lz-string.min.js?v=1117"></script>
+<script src="ausbildungsstaelle.js?v=1117"></script>
+<script src="aufzuchtbetriebe.js?v=1117"></script>
+<script src="pferd.js?v=1117"></script>
+<script src="boxstufen.js?v=1117"></script>
+<script src="kopfneu.js?v=1117"></script>
+<script src="waschbild.js?v=1117"></script>
+<script src="avatare.js?v=1117"></script>
+<script src="daten/brandzeichen.js?v=1117" defer></script>
 <script>
   // ---------- Spielzustand ----------
   const SPEICHER = "zuchtstall-v2";   // Autospeicher (PLAN-SPIELSTAND.md S1): der laufende Stand, wird nach jeder Aktion geschrieben
@@ -8047,6 +8047,7 @@ const TAUB_ZWEI = .8, TAUB_BLAU = 3, TAUB_SW5 = .6;   /* FG6: zwei Allele 70–9
     if (p.solar && p.solar.tag === spiel.tag - 1 && p.solar.vor && p.solar.nach) { f.lahmheit *= SOLAR.lahm; if (f.pssm != null) f.pssm *= SOLAR.kreuz; }   // W3: Solarium vor und nach dem Reiten   // W1: verschwitzt im Herbst/Winter
     if ((p.hufGew || []).includes(spiel.tag - 1) && (p.hufGew || []).includes(spiel.tag - 2)) f.strahlfaeule *= WASCH.hufOft;   // W1: Hufe öfter als jeden 2. Tag gewaschen
     if (ort === "weide" && nachtblind(p)) f.verletzung *= NACHTBLIND.weide;
+    if (ort === "weide") f.verletzung *= zaunFaktor(p);   /* PB2g2: maroder Zaun */
     if (p.paddockEng && spiel.tag - p.paddockEng.tag <= 1) f.verletzung *= p.paddockEng.f;   // v681: zu enger Sandpaddock – mehr Tritte und Rangeleien   // v537: nachtblind – stößt sich in der Dämmerung eher
     if (ort === "box" && box) { const E = EINSTREU[box.einstreu]; if (box.ohneEinstreu) f.strahlfaeule *= EINSTREU_OHNE.strahl; else if (E) { if (f.husten != null && E.staub) f.husten *= atemEmpfindlich(p) ? 2 : 1.3; f.strahlfaeule *= E.strahl; } }   // H6: Einstreu
     Object.keys(f).forEach(k => { f[k] *= futterFaktor(p, k); });   // Fütterung (F3): Futterzustand, Raufutter, Stärke, Mineralien
@@ -25597,6 +25598,7 @@ function ausbAktion(i, stId) {
       const z = ort ? (karte ? kartenZiel(it) : planOrtZiel(it, p, box)) : null;
       return `<g class="pl-geb${an ? " an" : ""}${rot ? " rot" : ""}${z && !z.an ? " aus" : ""}" data-ptyp="${it.typ}" ${ort ? (z.an && z.id ? `data-ort="${z.id}" data-port="${it.id}"${it.typ === "sandpaddock" ? ` data-pdgid="${it.id}"` : ""}` : `data-port="${it.id}"`) : `data-pit="${it.id}"`} role="button" tabindex="0"><title>${esc(nm)}${z ? (z.txt ? ` – ${z.txt}` : "") : `${g ? ` · Stufe ${g.stufe}` : ""} · ${it.l * PLAN_M} × ${it.t * PLAN_M} m`}</title>
         <rect class="pl-k" x="${x + .4}" y="${y + .4}" width="${w - .8}" height="${h - .8}" rx="1.5" fill="${PLAN_FARBE[it.typ] || "#ccc"}" stroke="#6b4d33" stroke-width=".7"/>
+        ${!ort && g && !g.bau && !g.abriss && !g.rep && !ohnePflege(g.typ) && g.zustand < ANL.abgenutzt ? `<text class="pl-mangel" data-pmangel="${g.gid}" x="${x + w - 3}" y="${y + 12}" text-anchor="end" font-size="11">${apSicher(g) && g.zustand < ANL.dringend ? "🔧🛡️" : "🔧"}<title>${g.zustand < ANL.dringend ? "dringend" : "abgenutzt"} – antippen</title></text>` : ""}
         ${it.typ === "roundpen" ? `<circle cx="${x + w / 2}" cy="${y + h / 2}" r="${Math.min(w, h) / 2 - 2}" fill="none" stroke="#fff" stroke-width="1"/>` : ""}${it.typ === "ovalbahn" ? `<rect x="${x + 8}" y="${y + 8}" width="${w - 16}" height="${h - 16}" rx="${(h - 16) / 2}" fill="#a9cf8a" stroke="#fff" stroke-width="1"/>` : ""}${it.typ === "rennbahn" ? `<ellipse cx="${x + w / 2}" cy="${y + h / 2}" rx="${w / 2 - 8}" ry="${h / 2 - 8}" fill="#a9cf8a" stroke="#fff" stroke-width="1"/>` : ""}
         ${ganzBau ? `<rect x="${x + .4}" y="${y + .4}" width="${w - .8}" height="${h - .8}" rx="1.5" class="pl-baustelle"/>` : ""}${teil ? `<rect x="${teil.x + .4}" y="${teil.y + .4}" width="${teil.w - .8}" height="${teil.h - .8}" class="pl-baustelle"/>` : ""}${vor}
         <text x="${x + w / 2}" y="${h < 26 && w >= 30 && h >= 20 ? y + 2.5 + fs * .95 : y + h / 2 + fs * .35 - (w >= 30 && h >= 20 ? 3 : 0)}" font-size="${fs}" text-anchor="middle">${planIco(it)}</text>
@@ -25840,6 +25842,7 @@ function ausbAktion(i, stId) {
     box.querySelectorAll("[data-pweg]").forEach(b => b.onclick = () => { planVorschauEnde(true); planWahl = null; planMeld = ""; planNeu(); });
     box.querySelectorAll("[data-pbauen]").forEach(b => b.onclick = () => { if (planProbeBauen(b.dataset.pbauen)) planWahl = null; planNeu(); });   /* Aufnahme 6 */
     box.querySelectorAll("[data-pinfo]").forEach(b => b.onclick = () => gebaeudeDialog(planWahl));
+    box.querySelectorAll("[data-pmangel]").forEach(b => { b.style.cursor = "pointer"; b.addEventListener("click", e => { e.stopPropagation(); apMangelDialog(b.dataset.pmangel); }); });   /* PB2g2 */
     box.querySelectorAll("[data-hpweide]").forEach(x => x.onclick = () => weideDialog(x.dataset.hpweide));
     box.querySelectorAll("[data-hpland]").forEach(x => x.onclick = () => landDialog(x.dataset.hpland, "neu", () => zeigeHof()));
     planKnoepfeBinden(box);
@@ -26814,6 +26817,7 @@ function ausbAktion(i, stId) {
   const reparaturDauer = g => (g.zustand >= 50 ? 1 : 2);
   function reparaturTag() {
     const fertig = []; gebaeude().forEach(g => { if (!g.rep || spiel.tag <= g.rep.bis) return; delete g.rep; g.zustand = 100; fertig.push(g); });
+    if (fertig.length) { try { apWeideFreigeben(); } catch (e) { console.error("Zaun-Freigabe:", e); } }   /* PB2g2 */
     if (fertig.length === 1) brief("Hofverwaltung", `${gebName(fertig[0])} repariert`, `der Handwerker ist fertig: <b>${gebName(fertig[0])}</b> ist wieder in gutem Zustand (100 %).`);
     else if (fertig.length) brief("Hofverwaltung", `Handwerker: ${fertig.length} Reparaturen fertig`, `der Handwerker ist fertig. Wieder in gutem Zustand (100 %): <ul>${fertig.map(g => `<li><b>${gebName(g)}</b></li>`).join("")}</ul>`);   // v672 (Dome): ein Brief statt vieler
   }
@@ -26833,18 +26837,30 @@ function ausbAktion(i, stId) {
     let selbst = [], t = `${maTitel(m)} <b>${esc(m.name)}</b> ist heute über den Hof gegangen und hat sich alles aus Sicht der Pferde angesehen. `;
     if (limit > 0 && !hofhelfer) { selbst = L.filter(g => reparaturPreis(g) > 0 && reparaturPreis(g) <= limit && !g.rep); selbst.forEach(g => { const k = apKleinPreis(g); buchen(-k, "Material Kleinreparatur"); g.zustand = 100; }); }
     const rest = L.filter(g => !selbst.includes(g)), dr2 = rest.filter(g => g.zustand < ANL.dringend), ab2 = rest.filter(g => g.zustand >= ANL.dringend);
+    const zu = apWeideSperren(dr2);   /* PB2g2: kaputter Zaun – Weide gesperrt, Pferde in die Box */
     if (selbst.length) t += `<br>🧰 Selbst erledigt (nur Material, ${fmt(selbst.reduce((a, g) => a + apKleinPreis(g), 0))}): ${selbst.map(g => gebName(g)).join(", ")}.`;
     if (!rest.length) t += selbst.length ? "" : "<br>Alles in Ordnung – nichts zu melden.";
     else { t += `<br><b>${dr2.length} dringend, ${ab2.length} abgenutzt:</b><ul>${rest.map(g => `<li>${g.zustand < ANL.dringend ? "🔴 dringend" : "🟡 abgenutzt"}${apSicher(g) ? " 🛡️" : ""} – <b>${gebName(g)}</b>, Handwerker ${fmt(reparaturPreis(g))}${apSicher(g) && g.zustand < ANL.dringend ? " (Sicherheit der Pferde)" : ""}</li>`).join("")}</ul>`;
       if (hofhelfer) t += "Der Hofhelfer arbeitet die Liste nach und nach ab, Sicherheit zuerst."; else t += `{Du entscheidest|Sie entscheiden}, ob der Handwerker kommt: ${ich.er} bestellt ihn nie allein.`; }
-    const mk = (apMa() && (spiel.mitarbeiter || []).some(x => x.typ === "stallmeister" && maAktiv(x) && maDa(x))) ? (spiel.mitarbeiter || []).find(x => x.typ === "stallmeister" && maAktiv(x) && maDa(x)) : null;
-    if (mk) { const bald = gebaeude().filter(g => !g.bau && !ohnePflege(g.typ) && !g.rep && g.zustand >= ANL.dringend && g.zustand - 2 * (VERFALL[g.stufe || 1] || 2.5) < ANL.dringend); const sum = Math.round(bald.reduce((a, g) => a + reparaturPreis(g) + Math.round((g.preis || 0) * 0.02 * Math.ceil(2 * (VERFALL[g.stufe || 1] || 2.5) / 10)), 0));
+    if (zu.length) t += `<br>🚧 Wegen des Zauns gesperrt: ${zu.map(z => `<b>${esc(z.n)}</b>${z.pf ? ` (${z.pf} ${z.pf === 1 ? "Pferd" : "Pferde"} zurück in die Box geholt)` : ""}`).join(", ")}. Nach der Reparatur kontrolliert ${ich.er} und gibt frei.`;
+    const mk = apMeister();
+    if (mk) { const { bald, sum } = apBald();
       if (bald.length) t += `<br>📊 Ausblick ${esc(mk.name)}: in den nächsten zwei Jahreszeiten werden voraussichtlich ${bald.length} weitere Anlagen dringend – dafür sollten etwa ${fmt(sum)} eingeplant werden.${geldFrei() < sum * 1.5 ? " Das Konto ist dafür im Moment knapp." : ""}`; }
     const sach = rest.filter(g => !g.rep && reparaturPreis(g) > 0), kleinOK = !hofhelfer && limit === 0 && sach.some(g => reparaturPreis(g) <= ANL.kleinStart);
     if (!rest.length && !selbst.length && !ausKnopf) return false;
     brief("Hofverwaltung", rest.length ? `${m.name}: ${dr2.length} dringend, ${ab2.length} abgenutzt (Anlagen-Rundgang)` : `${m.name}: Anlagen-Rundgang`, t, sach.length && !hofhelfer ? { aktion: { typ: "apRep", dringend: dr2.filter(g => reparaturPreis(g) > 0).map(g => g.gid), alle: sach.map(g => g.gid), klein: kleinOK, m: m.id } } : {});
     maAufgabeTat(m, "anlagenrundgang"); try { maLernt(m, "klima", 0.3 * 7 / tpj()); } catch (e) { } return true;
   }
+  const apBald = () => { const bald = gebaeude().filter(g => !g.bau && !g.abriss && !ohnePflege(g.typ) && !g.rep && g.zustand >= ANL.dringend && g.zustand - 2 * (VERFALL[g.stufe || 1] || 2.5) < ANL.dringend), sum = Math.round(bald.reduce((a, g) => a + reparaturPreis(g) + Math.round((g.preis || 0) * 0.02 * Math.ceil(2 * (VERFALL[g.stufe || 1] || 2.5) / 10)), 0)); return { bald, sum }; };
+  const apMeister = () => (spiel.mitarbeiter || []).find(x => x.typ === "stallmeister" && maAktiv(x) && maDa(x) && !x.probetag) || null;
+  const apFinanzHTML = () => { const mk = apMeister(); if (!mk || !spiel.hof) return ""; const A = apBald(); return `<div class="hf-box ap-ausblick"><span><b>📊 Ausblick ${esc(mk.name)} (Anlagen, nächste zwei Jahreszeiten)</b> <small>${A.bald.length ? `voraussichtlich ${A.bald.length} weitere Anlagen dringend – etwa ${fmt(A.sum)} einplanen${geldFrei() < A.sum * 1.5 ? " · ⚠️ das Konto ist dafür im Moment knapp" : ""}` : "keine großen Reparaturen in Sicht"}</small></span></div>`; };
+  const apZaeune = w => gebaeude().filter(g => g.typ === "weide" && !g.bau && !g.abriss && (g.wid === w.wid || g.ziel === w.wid));
+  function zaunFaktor(p) { const w = weideVon(p); if (!w) return 1; const z = Math.min(100, ...apZaeune(w).map(g => g.zustand)); return z < ANL.dringend ? 1.3 : z < ANL.abgenutzt ? 1.1 : 1; }   /* PB2g2: kaputter Zaun = mehr Verletzungen auf der Weide */
+  function apWeideSperren(dr) { const zu = []; dr.filter(g => g.typ === "weide").forEach(g => { const w = weideById(g.wid || g.ziel); if (!w || w.gesperrt || w.wiese) return; const heim = spiel.boxen.filter(b => b.pferd && b.pferd.weide && (weideVon(b.pferd) || {}).wid === w.wid); heim.forEach(b => vonWeideHolen(b)); w.gesperrt = true; w.apSperre = true; zu.push({ n: w.name, pf: heim.length }); }); return zu; }
+  function apWeideFreigeben(m) { const frei = []; weiden().forEach(w => { if (!w.apSperre) return; if (apZaeune(w).some(g => g.rep || g.zustand < ANL.dringend)) return; delete w.apSperre; if (w.ruhtBis == null) delete w.gesperrt; frei.push(w.name); }); if (frei.length) brief("Hofverwaltung", `${frei.join(", ")}: Zaun kontrolliert`, `der Zaun ist repariert und kontrolliert. <b>${frei.join(", ")}</b> ${frei.length === 1 ? "ist" : "sind"} wieder freigegeben, die Pferde gehen wieder nach Plan raus.`); }
+  function apMaengelHTML() { const L = apListe(); if (!L.length || !spiel.hof) return ""; const dr = L.filter(g => g.zustand < ANL.dringend && reparaturPreis(g) > 0), sumD = dr.reduce((a, g) => a + reparaturPreis(g), 0), sum = L.reduce((a, g) => a + reparaturPreis(g), 0);
+    return `<h4 class="ma-titel">🔧 Mängelliste</h4><div class="ap-karte">${L.map(g => `<div class="geb"><span class="geb-ico">${BAUTEN[g.typ].ico}</span><span class="geb-txt"><b>${gebName(g)}</b><small>${g.zustand < ANL.dringend ? "🔴 dringend" : "🟡 abgenutzt"}${apSicher(g) ? " 🛡️ Sicherheit" : ""} · Handwerker ${fmt(reparaturPreis(g))}</small></span><span class="geb-kn"><button class="mini-knopf" data-aprep="${g.gid}">🔧 Reparieren</button></span></div>`).join("")}<p class="text" style="margin:6px 0">Zusammen ${fmt(sum)}. ${dr.length ? `<button class="knopf zweit" data-apdr="1" style="width:auto;padding:7px 12px">🔧 Alle dringenden · ${fmt(sumD)}</button>` : ""}</p></div>`; }
+  function apMangelDialog(gid) { const g = gebaeude().find(x => x.gid === gid); if (!g) return; const k = reparaturPreis(g), dr = g.zustand < ANL.dringend; dialog(`<h3>🔧 ${gebName(g)}</h3><p>${dr ? "🔴 Dringend" : "🟡 Abgenutzt"}${apSicher(g) ? " – 🛡️ die Sicherheit der Pferde hängt davon ab" : ""}. Der Handwerker kostet ${fmt(k)}.</p>`, k > 0 && !g.rep ? [["🔧 Handwerker bestellen", () => reparierenAusfuehren(g, k)], ["Später", null, "zweit"]] : [["OK"]]); }
   function apJahreszeit() { if (spiel.tutorial || !spiel.hof) return; const m = apMa(); if (m) apRundgang(m, false); }
   function apBestellen(gids) {   /* alle Handwerker auf einmal, eine Rechnung; liefert Text */
     const L = gids.map(id => gebaeude().find(g => g.gid === id)).filter(g => g && !g.rep && !g.bau && reparaturPreis(g) > 0), sum = L.reduce((a, g) => a + reparaturPreis(g), 0);
@@ -26980,6 +26996,7 @@ function ausbAktion(i, stId) {
     return `<p class="text" style="margin:0 0 6px">Kasse: <b>${fmt(spiel.geld || 0)}</b> · Bauland frei: <b>${haTxt(baulandFrei())}</b> von ${haTxt(bauHa())} · Unterhalt: ${prozent(UNTERHALT)} des Baupreises je Jahreszeit (${fmt(Math.round(G.filter(g => g.typ !== "heudampfer").reduce((a, g) => a + (g.preis || 0), 0) * UNTERHALT))}) · Stufe 1 verfällt schneller.</p>
       ${plan.length ? `<h4 class="ma-titel">🚧 Umbau geplant</h4>${plan.map(planHTML).join("")}` : ""}
       ${bau.length ? `<h4 class="ma-titel">🏗️ Im Bau</h4>${bau.map(g => `<div class="geb"><span class="geb-ico">${BAUTEN[g.typ].ico}</span><span class="geb-txt"><b>${gebName(g)}</b><small>${g.bau.art === "umbau" ? `Umbau auf Stufe ${g.stufe + 1}` : `Stufe ${g.stufe} – ${STUFE_NAME[g.stufe]}`} · ${planWartet(g) ? `⏸️ wartet, bis es im Hofplan steht <button class="mini-knopf" data-paufstellen="${g.gid}">🗺️ aufstellen</button> · ` : ""}noch ${tageTxt2(g.bau.rest)}${BAUTEN[g.typ].aussen && datum().s === 3 ? " · ❄️ ruht im Winter" : ""}</small>${bauAbbruchWert(g) ? `<span class="geb-kn"><button class="mini-knopf" data-bauab="${g.gid}">✖️ Bau abbrechen · ${fmt(bauAbbruchWert(g).zurueck)} zurück</button></span>` : ""}</span></div>`).join("")}` : ""}
+      ${apMaengelHTML()}
       ${(() => { const grp = g => g.typ === "weide" ? "zaeune" : (BAUTEN[g.typ].anlage || g.typ === "sandpaddock" || g.typ === "trail" || g.typ === "rennbahn") ? "anlagen" : "gebaeude", Z = spiel.gebZu || {}, reparierbar = steht.filter(g => !g.abriss && !g.rep && g.typ !== "heudampfer" && reparaturPreis(g) > 0);
         if (!steht.length) return `<h4 class="ma-titel">🏠 Gebäude und Anlagen</h4><p class="text">Noch keine Gebäude.</p>`;
         return `<h4 class="ma-titel">🏠 Gebäude und Anlagen</h4>${reparierbar.length ? `<p style="margin:0 0 8px"><button class="knopf zweit" data-allrep="1" style="width:auto;padding:9px 14px">🔧 Alles reparieren · ${fmt(reparierbar.reduce((a, g) => a + reparaturPreis(g), 0))}</button></p>` : ""}`
@@ -27263,6 +27280,8 @@ function ausbAktion(i, stId) {
     nb.querySelectorAll("[data-gname]").forEach(b => b.onclick = () => { const g = G.find(x => x.gid === b.dataset.gname); if (!g) return;   // v672 (Dome): Gebäude/Anlagen benennen
       dialog(`<h3>✏️ ${BAUTEN[g.typ].ico} umbenennen</h3><p class="text"><small>Leer lassen = Standardname (${BAUTEN[g.typ].n.replace(/\u00ad/g, "")}).</small></p><p><input id="gebNeuName" type="text" maxlength="28" value="${esc(g.name || "")}" placeholder="${esc(BAUTEN[g.typ].n.replace(/\u00ad/g, ""))}" style="width:100%;font-size:1rem;padding:8px"></p>`,
         [["Speichern", () => { const v = (($("gebNeuName") || {}).value || "").trim().slice(0, 28); if (v) g.name = v; else delete g.name; speichern(); bauNeuZeigen(); }], ["Abbrechen", null, "zweit"]]); setTimeout(() => { const i = $("gebNeuName"); if (i) i.focus(); }, 50); });
+    nb.querySelectorAll("[data-aprep]").forEach(b => b.onclick = () => apMangelDialog(b.dataset.aprep));
+    nb.querySelectorAll("[data-apdr]").forEach(b => b.onclick = () => { const L = apListe().filter(g => g.zustand < ANL.dringend && reparaturPreis(g) > 0), k = L.reduce((a, g) => a + reparaturPreis(g), 0); if (!L.length) return; dialog(`<h3>🔧 Alle dringenden</h3><p>${L.map(g => gebName(g)).join(", ")} – zusammen <b>${fmt(k)}</b>.</p>`, [["Handwerker bestellen", () => { dialog(`<h3>🔧 Handwerker</h3><p>${apBestellen(L.map(g => g.gid))}</p>`); bauNeuZeigen(); }], ["Abbrechen", null, "zweit"]]); });
     nb.querySelectorAll("[data-allrep]").forEach(b => b.onclick = () => { const L = G.filter(g => !g.bau && !g.abriss && !g.rep && !ohnePflege(g.typ) && reparaturPreis(g) > 0), k = L.reduce((a, g) => a + reparaturPreis(g), 0); if (!L.length) return;   // v672 (Dome): alles auf einmal
       dialog(`<h3>🔧 Alles reparieren</h3><p>Ein Handwerker bringt diese Gebäude und Anlagen auf 100 %: <ul>${L.map(g => `<li>${gebName(g)} (${Math.round(g.zustand)} % · ${fmt(reparaturPreis(g))})</li>`).join("")}</ul>Zusammen <b>${fmt(k)}</b>.</p>`,
         [["Handwerker bestellen", () => { if (!spiel.admin && geldFrei() < k) { dialog(`<h3>Zu wenig Geld</h3>${dispoHinweis()}<p>In der Kasse sind ${fmt(spiel.geld || 0)}.</p>`); return; } if (!spiel.admin) buchen(-k, "Handwerker");
@@ -28334,8 +28353,8 @@ ${e.blutTag != null ? `<small>🩸 Der Bluttest wird nachgereicht – ${e.blutTa
   }
   // v688 (Dome 23.10.): die Weide sieht aus, wie sie ist – wenig Gras → gelbbraun und kahl, Matsch → braun (im Winter schwächer, Schnee bleibt hell)
   function hexMix(a, b, t) { const x = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); const A = x(a), B = x(b); return "#" + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, "0")).join(""); }
-  const sperrKurz = w => w.ruhtBis != null ? `Aussaat · ${Math.max(1, w.ruhtBis - spiel.tag)} T.` : "Gesperrt";   // v793: kurze Fassung für die kleinen Plan-Kacheln
-  const sperrText = w => w.ruhtBis != null ? `Aussaat – noch ${Math.max(1, w.ruhtBis - spiel.tag)} ${w.ruhtBis - spiel.tag <= 1 ? "Tag" : "Tage"} Ruhe` : "Gesperrt";   // v779 (Dome)
+  const sperrKurz = w => w.apSperre ? "Zaun kaputt" : w.ruhtBis != null ? `Aussaat · ${Math.max(1, w.ruhtBis - spiel.tag)} T.` : "Gesperrt";   // v793: kurze Fassung für die kleinen Plan-Kacheln
+  const sperrText = w => w.apSperre ? "Zaun kaputt – gesperrt bis zur Reparatur" : w.ruhtBis != null ? `Aussaat – noch ${Math.max(1, w.ruhtBis - spiel.tag)} ${w.ruhtBis - spiel.tag <= 1 ? "Tag" : "Tage"} Ruhe` : "Gesperrt";   // v779 (Dome)
   function weideFarbe(basis, w, s) {
     if (!w) return basis; const k = s === 3 ? 0.5 : 1, kahl = Math.max(0, Math.min(1, (60 - w.gras) / 60)) * 0.65 * k, matsch = Math.max(0, Math.min(1, (w.matsch || 0) / 100)) * 0.85 * k;
     return hexMix(hexMix(basis, "#bfa766", kahl), "#7b5a3a", matsch);
@@ -28597,6 +28616,7 @@ ${e.blutTag != null ? `<small>🩸 Der Bluttest wird nachgereicht – ${e.blutTa
     const SONDER = /^(Hofkauf|Kredit \(Auszahlung\)|Eigenanteil vom zentralen Konto|Erbe)$/, sP = posten.filter(([k]) => SONDER.test(k)), sEin = sP.reduce((a, [, e]) => a + e.ein, 0), sAus = sP.reduce((a, [, e]) => a + e.aus, 0);
     const sonderTxt = sP.length ? `<p class="text fin-sonder"><small>(darin enthalten: ${sP.map(([k, e]) => `${k === "Kredit (Auszahlung)" ? "Kreditauszahlung" : k} ${e.ein - e.aus >= 0 ? "+" : "−"}${fmt(Math.abs(e.ein - e.aus))}`).join(", ")} – ohne diese: Einnahmen ${fmt(ein - sEin)}, Ausgaben ${fmt(aus - sAus)}, Ergebnis ${fmt(ein - sEin - (aus - sAus))})</small></p>` : "";
     return `${offen.length ? `<div class="rechnungen"><b>🧾 Offene Rechnungen</b>${offen.map(r => `<div class="hf-box"><span><b>${r.stufe ? "⚠️ Mahnung" : "Rechnung"}: ${esc(r.von)}</b> <small>${fmt(r.betrag)} · zahlbar bis ${tagText(r.faellig)}</small></span><button class="knopf hf-hol" data-zahle="${r.id}">Bezahlen</button></div>`).join("")}</div>` : ""}
+      ${apFinanzHTML()}
       <div class="fin-kopf"><span>Hofkonto</span><b>${fmt(spiel.geld || 0)}</b></div>${dispoZeile()}
       <div class="fin-ansicht" role="group" aria-label="Ansicht der Finanzen"><button data-fansicht="tabelle" class="${spiel.finAnsicht === "diagramm" ? "" : "an"}">📋 Tabelle</button><button data-fansicht="diagramm" class="${spiel.finAnsicht === "diagramm" ? "an" : ""}">📈 Diagramm</button></div>
       ${spiel.finAnsicht === "diagramm" ? finanzDiagrammHTML() : `<div class="fin-jahre"><button data-fs="-1" ${finanzStart > 0 ? "" : "disabled"} aria-label="frühere Jahre">‹</button>

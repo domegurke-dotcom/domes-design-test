@@ -1505,7 +1505,7 @@
 <script>
   window.ladeFehler = []; addEventListener("error", e => { if (!window.spielGestartet) window.ladeFehler.push(e.message); });   // v307: Fehler beim Start für das Sicherheitsnetz merken
   // Versionsprüfung: lädt automatisch neu, wenn auf GitHub eine neuere Version liegt
-  const SPIEL_VERSION = "1121";
+  const SPIEL_VERSION = "1122";
   const fahrRichter = e => FAHREN_AN ? e : [e[0].replace(", Fahren", ""), e[1].replace(/Fahren: Gewonnen hat.*?(?=Distanzritt:)/, "")];
   const FAHREN_AN = false || (typeof window !== "undefined" && window.FAHREN_AN_TEST === true);   /* Dome 15.12.2026: Fahren im 2D noch nicht ins Spiel nehmen (Kutschen fehlen) – hier auf true setzen, dann ist alles wieder da; Spielstände bleiben unberührt, Tests schalten über window.FAHREN_AN_TEST ein */
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(v => {
@@ -1515,15 +1515,15 @@
     }
   }).catch(() => {});
 </script>
-<script src="lz-string.min.js?v=1121"></script>
-<script src="ausbildungsstaelle.js?v=1121"></script>
-<script src="aufzuchtbetriebe.js?v=1121"></script>
-<script src="pferd.js?v=1121"></script>
-<script src="boxstufen.js?v=1121"></script>
-<script src="kopfneu.js?v=1121"></script>
-<script src="waschbild.js?v=1121"></script>
-<script src="avatare.js?v=1121"></script>
-<script src="daten/brandzeichen.js?v=1121" defer></script>
+<script src="lz-string.min.js?v=1122"></script>
+<script src="ausbildungsstaelle.js?v=1122"></script>
+<script src="aufzuchtbetriebe.js?v=1122"></script>
+<script src="pferd.js?v=1122"></script>
+<script src="boxstufen.js?v=1122"></script>
+<script src="kopfneu.js?v=1122"></script>
+<script src="waschbild.js?v=1122"></script>
+<script src="avatare.js?v=1122"></script>
+<script src="daten/brandzeichen.js?v=1122" defer></script>
 <script>
   // ---------- Spielzustand ----------
   const SPEICHER = "zuchtstall-v2";   // Autospeicher (PLAN-SPIELSTAND.md S1): der laufende Stand, wird nach jeder Aktion geschrieben
@@ -5046,12 +5046,12 @@ const TAUB_ZWEI = .8, TAUB_BLAU = 3, TAUB_SW5 = .6;   /* FG6: zwei Allele 70–9
     const heute = spiel.tag || 1;
     spiel.angebote = (spiel.angebote || []).filter(a => {
       const x = spiel.boxen.findIndex(b => b.pferd && b.pferd.id === a.id); if (x < 0) return false;
-      const b = spiel.boxen[x], p = b.pferd; angebotTage(a);
+      const b = spiel.boxen[x], p = b.pferd; angebotTage(a); const vkV = vkFertig(p);
       const verkauft = preis => angebotVerkaufen(a, preis), ende = heute >= a.endeTag;
       if (a.art === "fest") {
         // festChance gilt je Jahreszeit – auf die Tage verteilt (bis Marktwert fast sicher verkauft, ab 25 % zu viel kauft niemand)
-        const c = festChance(a.preis / (a.wert * (a.sf || saisonF()))) * (a.zeitung ? ZEITUNG.anzeigeF * lageNachfrage() : 1);   // Kleinanzeige: nur Käufer aus der Region   // sf: Saisonpreis beim Einstellen (wie im Dialog angezeigt)
-        if (!b.tot && Math.random() < 1 - Math.pow(1 - c, 1 / tpj())) return verkauft(a.preis);
+        const c = Math.min(0.99, festChance(a.preis / (a.wert * (a.sf || saisonF()))) * (a.zeitung ? ZEITUNG.anzeigeF * lageNachfrage() : 1) * (vkV ? PB3C.chance : 1));   /* PB3c */   // Kleinanzeige: nur Käufer aus der Region   // sf: Saisonpreis beim Einstellen (wie im Dialog angezeigt)
+        if (!b.tot && Math.random() < 1 - Math.pow(1 - c, 1 / tpj())) { if (vkV) vkBrief(p, vkV); return verkauft(vkV ? Math.round(a.preis * (1 + PB3C.preis) / 50) * 50 : a.preis); }
         if (!ende) return true;
         brief("Pferdemarkt", `Kein Käufer für ${p.name}`, `für <b>${esc(p.name)}</b> hat sich zum Preis von ${fmt(a.preis)} leider kein Käufer gefunden. Das Angebot ist abgelaufen – ${pron(p).er} bleibt bei {dir|Ihnen}.`);
         return false;
@@ -5061,11 +5061,12 @@ const TAUB_ZWEI = .8, TAUB_BLAU = 3, TAUB_SW5 = .6;   /* FG6: zwei Allele 70–9
       if (!ende && (a.halbOk || heute < halb)) return true;
       const r = Math.random(), schub = r < 0.15 ? 1.2 + Math.random() * 1.3 : 0.35 + Math.random() * 0.75;
       const vorher = a.gebot;
-      a.gebot = Math.max(a.gebot, Math.round(a.wert * saisonF() * (ende ? schub : schub * 0.6) / 50) * 50);
+      a.gebot = Math.max(a.gebot, Math.round(a.wert * saisonF() * (ende ? schub : schub * 0.6) * (vkV ? PB3C.auktion : 1) / 50) * 50);
       a.gebote = (a.gebote || 0) + (a.gebot > vorher ? 1 + Math.floor(Math.random() * (r < 0.15 ? 9 : 5)) : 0);
       if (!a.gebote && Math.random() < .85) a.gebote = 1;   // meist bietet mindestens jemand das Startgebot
       if (!ende) { a.halbOk = true; brief(a.rar ? RAR.absender : "Auktionshaus", `Zwischenstand: ${p.name}`, `die Auktion für <b>${esc(p.name)}</b> ist zur Hälfte gelaufen (bis ${angebotEndeText(a)}). Aktuelles Höchstgebot: <b>${fmt(a.gebot)}</b> · bisher ${a.gebote} ${a.gebote === 1 ? "Gebot" : "Gebote"}.`); return true; }
       if (!a.gebote) { brief(a.rar ? RAR.absender : "Auktionshaus", `Kein Gebot für ${p.name}`, `für <b>${esc(p.name)}</b> hat leider niemand das Startgebot von ${fmt(a.preis)} geboten. Die Auktion ist beendet – ${pron(p).er} bleibt bei {dir|Ihnen}.`); return false; }
+      if (vkV) vkBrief(p, vkV);
       return verkauft(a.gebot);
     });
   }
@@ -12615,6 +12616,24 @@ const TAUB_ZWEI = .8, TAUB_BLAU = 3, TAUB_SW5 = .6;   /* FG6: zwei Allele 70–9
     const eig = L.filter(p => { const P = trainPlan(p); return !P.besitzer && P.liste && P.liste.length; }).map(p => p.id);
     brief("Hofverwaltung", `${m.name}: Trainingsplan für den ${["Frühling", "Sommer", "Herbst", "Winter"][datum().s]}`, `${maTitel(m)} <b>${esc(m.name)}</b> hat die Ausbildung der Pferde geplant: Die Tage wechseln zwischen Fleiß, Gymnastik, lockerer Arbeit und Gelände, nichts wird verlangt, wofür ein Pferd noch nicht bereit ist. Erholung gibt es nach dem Turnier, bei Überlastung und in den letzten ${erholungsTage()} Tagen der Jahreszeit.<ul>${zeilen}</ul>${eig.length ? "Übernimmt {du|Sie} den Plan von ${ich.er}, ersetzt er die eigenen Übungen." : "{Du kannst|Sie können} die Richtung im Pferdebuch beeinflussen: Folgt {du|Sie} der Eignung, wird sie zum Schwerpunkt."}`, eig.length ? { aktion: { typ: "trainplan", pids: eig, m: m.id } } : {});
     maAufgabeTat(m, "trainplan"); try { maLernt(m, "ruecken", 0.3 * 7 / tpj()); } catch (e) { } return true; }
+  /* PB3c (PW8 Punkt 2, Dome 15.12.2026): Turnier vorschlagen, Verkaufspferd vorbereiten, Vertrauen zum festen Bereiter (Zahlen selbst gesetzt, klein) */
+  const PB3C = { chance: 1.12, preis: 0.03, auktion: 1.05, vertraut: 0.02, vertrautRitte: 20, nennTage: 2, nennMax: 2 };
+  const bereiterFest = () => aktive("bereiter").find(x => maDa(x) && maDarf(x, "training")) || null;
+  const vkFertig = p => { const V = p && p.vkFertig; return V && spiel.tag - V.tag <= Math.max(1, tpj()) ? V : null; };
+  function bereiterRitt(p, m) { if (!p || fremd(p) || !m || m.typ !== "bereiter") return; p.bereiterRitte = Math.min(200, (p.bereiterRitte || 0) + 1);
+    if (maDarf(m, "verkaufsvorbereitung") && angebotVon(p)) { p.vkFertig = { tag: spiel.tag, von: m.name }; maAufgabeTat(m, "verkaufsvorbereitung"); } }
+  const vkBrief = (p, V) => brief("Hofverwaltung", `${p.name}: gut vorgestellt`, `<b>${esc(V.von)}</b> hat <b>${esc(p.name)}</b> vor dem Verkauf verkaufsfertig geritten und den Interessenten vorgestellt – das hat dem Käufer gefallen, der Preis fiel etwas besser aus.`, { pferde: [p] });
+  function nennVorschlagTag() { if (spiel.tutorial || !spiel.hof) return; const m = bereiterFest(); if (!m || !maDarf(m, "nennvorschlag")) return;
+    const w = (m.wissen && m.wissen.ruecken) || 0, ich = maPron(m), kal = turnierKalender() || []; let n = 0;
+    for (const x of alleEigenenPferde()) { const p = x.p; if (n >= PB3C.nennMax) break; if (fremd(p) || p.klinik || p.tot || p.turnier || alterJZ(p) < 12 || tpPhase(p).phase === "erholung") continue;
+      const g = tpRichtung(p), okD = g && REITER_DISZ[g] ? REITER_DISZ[g].disz : null; if (!okD) continue; p.nennV = p.nennV || {}; if (Object.keys(p.nennV).some(id => kal.some(t => t.id === id && t.tag >= spiel.tag))) continue;   /* nur ein offener Vorschlag je Pferd */
+      let best = null;
+      kal.filter(t => t.art !== "fohlenschau" && t.tag >= spiel.tag + PB3C.nennTage && t.tag <= spiel.tag + 2 * tpj() && !p.nennV[t.id] && !(t.nennung || []).some(nn => nn.pid === p.id)).forEach(t => t.pruef.forEach(P => {
+        if (P.zb || P.fohlenschau || !okD.includes(P.disz) || !passtGrundsaetzlich(p, P) || nennSperre(p, t, P)) return; const d = diszWert(p, P.disz); if (P.stufe != null && P.stufe >= 0 && (d.stufe == null || d.stufe < P.stufe)) return;
+        const rausch = w >= 60 ? 0 : (eignHash(p.id + t.id + P.id) - 0.5) * 2 * (w < 30 ? 6 : 3), mb = startWert(p, P.disz) * stufenMalus(p, P) - feldNiveau(t, P) + rausch;   /* wer wenig weiß, schätzt auch mal daneben */
+        if (mb < -3 + (w < 30 ? 3 : 0)) return; if (!best || mb > best.mb) best = { t, P, mb }; }));
+      if (!best) continue; p.nennV[best.t.id] = 1; n++;
+      brief("Hofverwaltung", `Turnier für ${p.name}?`, `${maTitel(m)} <b>${esc(m.name)}</b> hält <b>${esc(p.name)}</b> für ${best.mb >= 3 ? "gut" : "gerade so"} bereit: <b>${esc(best.t.name)}</b> (${DISZ[best.P.disz].n} ${esc(prName(best.P.disz, best.P.stufe))}) in ${best.t.tag - spiel.tag} ${best.t.tag - spiel.tag === 1 ? "Tag" : "Tagen"}. ${ich.Er} würde die Form darauf ausrichten und danach Erholung einplanen. {Du nennst|Sie nennen} selbst im Turnierkalender.`, { pferde: [p] }); maAufgabeTat(m, "nennvorschlag"); } }
   function tpJahreszeit() { if (spiel.tutorial || !spiel.hof) return; const m = aktive("bereiter").find(x => maDa(x) && maDarf(x, "training")); if (m) tpBrief(m); }
   function trainerWahl(p, typ) {
     const geht = k => !uebSperre(p, k) && uebOrt(k);
@@ -13416,7 +13435,7 @@ const TAUB_ZWEI = .8, TAUB_BLAU = 3, TAUB_SW5 = .6;   /* FG6: zwei Allele 70–9
       if (starts.length && starts.every(P => P.zb)) { try { zbTerminErgebnis(p, box, t, starts[0], rz); } catch (e) { console.error("Zuchtverband:", e); } return; }   // v1004
       const reakt = reaktion(p, "turnier");
       const erfahrung = Math.min(1, (p.turnierStarts || 0) / 8), V = charE(p, "nerven"), M = charE(p, "mut");
-      const stress = 1 - 0.08 * Math.max(V.tief, M.tief) * (1 - erfahrung) + 0.03 * vorliebe(p, "turnier") - (p.turnierOhne === spiel.tag ? BEGL.pferd * vfueA(p) + BEGL.reiter : 0);   /* PB2c: ohne Betreuer sind Pferd und Reiter nervöser */
+      const stress = 1 - 0.08 * Math.max(V.tief, M.tief) * (1 - erfahrung) + 0.03 * vorliebe(p, "turnier") - (p.turnierOhne === spiel.tag ? BEGL.pferd * vfueA(p) + BEGL.reiter : 0) + (t.nennung.some(n => n.pid === p.id && /^m:/.test(n.reiter || "")) ? PB3C.vertraut * Math.min(1, (p.bereiterRitte || 0) / PB3C.vertrautRitte) : 0);   /* PB3c: kennt den eigenen Bereiter */   /* PB2c: ohne Betreuer sind Pferd und Reiter nervöser */
       const zeilen = [], lkMeld = []; let geldSumme = 0, offen = 0;
       starts.forEach(P => {
         if (P.fohlenschau) { zeilen.push(fohlenschauErgebnis(p, box, t, P, rz)); return; }
@@ -18279,6 +18298,8 @@ if (HENGST.lewitzer) HENGST.lewitzer.gentest = { pflicht: ["ca"], empf: [] };   
     fuettern: "Füttern", misten: "Misten", weide: "Weidegang (morgens raus, abends wieder rein)",
     putzen: "Putzen (bürsten, kämmen, Hufe auskratzen)", waschen: "Waschen (verschwitzt oder schmutzig, mit Waschplatz)", maehne: "Mähne und Schopf kürzen", hufe: "Hufe auskratzen", decke: "Decke wechseln (Pension)", leicht: "leichte Arbeit (Bodenarbeit, Freiarbeit, Spaziergang, Longieren)", behandeln: "Medikamente geben (Behandlungsplan, Wurmkur)",
     weidemanagement: "Weideplan und Weidepflege (schlägt zu Beginn der Jahreszeit die Einteilung der Herden vor, meldet abgegraste und matschige Weiden)",
+    nennvorschlag: "Turnier vorschlagen (sagt dir, wenn ein Pferd für ein Turnier und eine Klasse bereit ist – genannt wird von dir)",
+    verkaufsvorbereitung: "Verkaufspferd vorbereiten (reitet Pferde, die zum Verkauf stehen, verkaufsfertig und stellt sie Interessenten vor – Käufer kommen etwas eher, der Preis wird etwas besser)",
     trainplan: "Trainingsplan (schreibt zu Beginn der Jahreszeit auf, wie er seine Pferde ausbildet: Richtung, Abwechslung, Erholung – du kannst den Plan für alle übernehmen)",
     diszeignung: "Eignung für Disziplinen beurteilen (schaut sich neue Pferde im Training an und sagt in Worten, wofür sie taugen – du entscheidest, ob es der Schwerpunkt wird)",
     abchilfe: "Fohlen-ABC-Hilfe (hilft dem Pferdewirt bei den Fohlen-Übungen – nur mit ruhiger Hand; ohne ihn bleibt es beim Pferdewirt)",
@@ -18290,7 +18311,7 @@ if (HENGST.lewitzer) HENGST.lewitzer.gentest = { pflicht: ["ca"], empf: [] };   
   const MA_AUFGABEN_TYP = { stallbursche: ["fuettern", "misten", "weide", "handlanger"], azubi: ["fuettern", "misten", "weide"], pfleger: ["putzen", "waschen", "maehne", "decke", "behandeln", "geburt", "turnierbegleitung", "abchilfe"],
     pferdewirtHS: ["fuettern", "misten", "weide", "putzen", "waschen", "maehne", "decke", "leicht", "behandeln", "futtervorschlag", "einstellerberatung", "gesundheitskontrolle", "turnierbegleitung", "lagerkontrolle", "weidemanagement", "anlagenrundgang", "abfohlbox"], pferdewirt: ["fuettern", "misten", "weide", "putzen", "abc", "duschen", "geburt", "behandeln", "decke", "leicht", "verpaaren", "eignung", "deckplan", "erinnerung", "vorfuehren", "papiere", "besamen", "gesundheitskontrolle", "turnierbegleitung", "abfohlbox"], bereiter: ["training"], renntrainer: ["training"], westerntrainer: ["training"], hofhelfer: ["reparieren"], stallmeister: ["termine", "decke", "fuettern", "misten", "weide", "putzen", "waschen", "maehne", "behandeln", "verpaaren", "eignung", "deckplan", "erinnerung", "vorfuehren", "papiere", "besamen", "futtervorschlag", "einstellerberatung", "gesundheitskontrolle", "turnierbegleitung", "lagerkontrolle", "weidemanagement", "anlagenrundgang", "abfohlbox"], futterexperte: ["plaene"] };
   /* Aufgabenlisten der Trainer: bisher nur „training“ (kein Eintrag nötig), jetzt zusätzlich die Eignungsbeurteilung (PB3a) */
-  MA_AUFGABEN_TYP.bereiter = ["diszeignung", "trainplan"]; MA_AUFGABEN_TYP.westerntrainer = ["diszeignung"]; MA_AUFGABEN_TYP.renntrainer = ["diszeignung"];
+  MA_AUFGABEN_TYP.bereiter = ["diszeignung", "trainplan", "nennvorschlag", "verkaufsvorbereitung"]; MA_AUFGABEN_TYP.westerntrainer = ["diszeignung"]; MA_AUFGABEN_TYP.renntrainer = ["diszeignung"];
   const maDarf = (m, k) => !(m && m.aus && m.aus[k]);
   // v719 (Dome 23.10.): Wünsche an die Mitarbeiter je eigenem Pferd (Whiteboard · Boxen, Haken); ohne Eintrag gilt „ja“ (wie bisher) – nur Solarium ist standardmäßig aus
   const WUNSCH = { fuettern: ["🍽️", "Füttern", "stall"], misten: ["🧹", "Misten", "stall"], weide: ["🌿", "Auslauf", "stall"], putzen: ["🧽", "Putzen", "pfleger"], maehne: ["✂️", "Mähne/Schopf", "pfleger"], waschen: ["🚿", "Waschen", "pfleger"], solarium: ["☀️", "Solarium", "pfleger"], leicht: ["🐎", "leichte Arbeit", "pfleger"], training: ["🏇", "Training", "bereiter"], abc: ["🍼", "Fohlen-ABC", "fohlen"], duschen: ["🚿", "Fohlen duschen", "fohlen"] }, WUNSCH_AUS = ["solarium", "duschen"];   // v959 (Dome 8.11.): Art „fohlen“ – nur der Pferdewirt Zucht, zählt nicht für die Zuteilung (wunschArt)
@@ -18359,7 +18380,7 @@ if (HENGST.lewitzer) HENGST.lewitzer.gentest = { pflicht: ["ca"], empf: [] };   
     if (neu >= cap && alt < cap && cap < 100) { (m.grenze = m.grenze || {})[k] = jzJetzt(); maMeld.push({ m, k, grenze: true }); } }
   // Lerntempo je Jahreszeit gleich (4/7/10 Tage): Tageswert × 7 ÷ Tage je Jahreszeit · Zielwerte: Fachkraft in ihren Berufsbereichen „erfahren“ (40) nach ~1 Jahr, „sehr erfahren“ (60) nach 3–4, Experte (80) nach 8–10 Jahren
   const MA_LERN = { beruf: 0.45, rest: 0.12, azubiFach: 0.2, azubiRest: 0.1, stallmeister: 0.2, zuchtOhne: 0.4 };
-  const AUFG_BEREICH = { fuettern: ["futter"], misten: ["klima"], weide: ["huf"], putzen: ["haut", "huf"], waschen: ["haut"], maehne: ["haut"], decke: ["haut"], leicht: ["verhalten", "ruecken"], geburt: ["zucht"], abc: ["zucht", "verhalten"], verpaaren: ["zucht"], eignung: ["zucht"], deckplan: ["zucht"], erinnerung: ["zucht"], besamen: ["zucht"], vorfuehren: ["zucht"], papiere: ["zucht"], duschen: ["zucht", "verhalten"], training: ["ruecken"], termine: ["huf"], plaene: ["futter"], futtervorschlag: ["futter"], einstellerberatung: ["einsteller"], gesundheitskontrolle: ["verhalten"], turnierbegleitung: ["verhalten"], lagerkontrolle: ["futter"], weidemanagement: ["verhalten", "huf"], anlagenrundgang: ["klima", "huf"], abfohlbox: ["zucht"], abchilfe: ["zucht"], diszeignung: ["ruecken"], trainplan: ["ruecken"], handlanger: ["klima"], aepfeln: ["klima"] };
+  const AUFG_BEREICH = { fuettern: ["futter"], misten: ["klima"], weide: ["huf"], putzen: ["haut", "huf"], waschen: ["haut"], maehne: ["haut"], decke: ["haut"], leicht: ["verhalten", "ruecken"], geburt: ["zucht"], abc: ["zucht", "verhalten"], verpaaren: ["zucht"], eignung: ["zucht"], deckplan: ["zucht"], erinnerung: ["zucht"], besamen: ["zucht"], vorfuehren: ["zucht"], papiere: ["zucht"], duschen: ["zucht", "verhalten"], training: ["ruecken"], termine: ["huf"], plaene: ["futter"], futtervorschlag: ["futter"], einstellerberatung: ["einsteller"], gesundheitskontrolle: ["verhalten"], turnierbegleitung: ["verhalten"], lagerkontrolle: ["futter"], weidemanagement: ["verhalten", "huf"], anlagenrundgang: ["klima", "huf"], abfohlbox: ["zucht"], abchilfe: ["zucht"], diszeignung: ["ruecken"], trainplan: ["ruecken"], nennvorschlag: ["ruecken"], verkaufsvorbereitung: ["ruecken"], handlanger: ["klima"], aepfeln: ["klima"] };
   function maLernTag(m, zucht) {   // ein Arbeitstag: Berufsbereiche schnell, übrige Bereiche aus den eigenen Aufgaben langsam (bis zur Grenze)
     const t = 7 / tpj(), bb = maBB(m), auf = new Set((MA_AUFGABEN_TYP[m.typ] || []).filter(k => maDarf(m, k)).flatMap(k => AUFG_BEREICH[k] || []));
     if (m.typ === "azubi") { azubiLernTag(m); return; }   // S6
@@ -18822,7 +18843,7 @@ if (HENGST.lewitzer) HENGST.lewitzer.gentest = { pflicht: ["ca"], empf: [] };   
         if (m.typ !== "pfleger" && maDarf(m, "duschen") && wunschEin(p, "duschen") && waschGeb()) fohlenDuschen(F, bx);
         gearbeitet.add(m); }); }
     maZuteilung("bereiter").forEach(({ i, m }) => { const p = spiel.boxen[i].pferd; if ((m.typ !== "azubi" && !maDarf(m, "training")) || !wunschEin(p, "training") || m.unterrichtTag === spiel.tag - 1 || m.turnierTag === spiel.tag) return; if (m.typ === "bereiter") { try { eignungPruefen(p, m); } catch (er) { console.error("Eignung:", er); } } if (m.typ === "azubi" && Math.random() < AZUBI_FEHLER[1]) return;   /* Azubi lässt das Training aus (2 %) */   // K3: reitet heute auf dem Turnier   // K2: hat gestern dich unterrichtet
-      const l = bereiterTrainiert(p, m); if (!l.length) return; beruehrt(p, m.id, "bewegen"); maVertrauen(m, p); gearbeitet.add(m);
+      const l = bereiterTrainiert(p, m); if (!l.length) return; try { bereiterRitt(p, m); } catch (er) { console.error("Bereiter:", er); } beruehrt(p, m.id, "bewegen"); maVertrauen(m, p); gearbeitet.add(m);
       if (fremd(p)) { p.bereiterJz = { jz: jzJetzt(), n: bereiterStand(p) + 1 }; bewegtZaehlen(p, "fest"); } });   // v314: auch der feste Bereiter zählt fürs gebuchte Bewegen (Pension/Beritt)
     ["renntrainer", "westerntrainer"].forEach(typ => trainerMorgen(typ).forEach(m => gearbeitet.add(m)));   // H7 (b)
     spiel.maVergessen = vergessen.length ? { tag: spiel.tag, liste: vergessen } : null;
@@ -19683,6 +19704,7 @@ if (HENGST.lewitzer) HENGST.lewitzer.gentest = { pflicht: ["ca"], empf: [] };   
     try { hofWertMerken(); } catch (e) { }
     flaechenGeschenk(); halleGeschenk(); try { gebVerschmelzen(); } catch (er) { console.error("Verschmelzen:", er); } turnierMorgen(); hausturnierMorgen(); verkaufsrennenAbgang(); verkaufsrennenMarkt(); befundTestTag(); try { a18Tag(); } catch (er) { console.error("a18Tag:", er); } hofhelferTag(); reparaturTag(); umbauPlanTag(); futterwieseTag(); rateVorwarnung();   // Turniertag: genannte Pferde fahren los
     try { ausfallMeldung(); } catch (er) { console.error("Ausfall:", er); }   /* PB2i */
+    try { nennVorschlagTag(); } catch (er) { console.error("Nennvorschlag:", er); }   /* PB3c */
     abfAuto();   /* v419/PB2h: Abfohlbox – Einzug kurz vor der Geburt, Auszug nach dem Fohlen (nur mit Pferdewirt, sonst Hinweis) */
     futterLieferung();  /* bestelltes Futter kommt an */ try { lkTag(); } catch (er) { console.error("Lagerkontrolle:", er); }
     azubiBetriebEinkauf();   // v1035: im Azubi-Modus füllt der Betrieb Futter und Einstreu auf

@@ -1505,7 +1505,7 @@
 <script>
   window.ladeFehler = []; addEventListener("error", e => { if (!window.spielGestartet) window.ladeFehler.push(e.message); });   // v307: Fehler beim Start für das Sicherheitsnetz merken
   // Versionsprüfung: lädt automatisch neu, wenn auf GitHub eine neuere Version liegt
-  const SPIEL_VERSION = "1117";
+  const SPIEL_VERSION = "1118";
   const fahrRichter = e => FAHREN_AN ? e : [e[0].replace(", Fahren", ""), e[1].replace(/Fahren: Gewonnen hat.*?(?=Distanzritt:)/, "")];
   const FAHREN_AN = false || (typeof window !== "undefined" && window.FAHREN_AN_TEST === true);   /* Dome 15.12.2026: Fahren im 2D noch nicht ins Spiel nehmen (Kutschen fehlen) – hier auf true setzen, dann ist alles wieder da; Spielstände bleiben unberührt, Tests schalten über window.FAHREN_AN_TEST ein */
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(v => {
@@ -1515,15 +1515,15 @@
     }
   }).catch(() => {});
 </script>
-<script src="lz-string.min.js?v=1117"></script>
-<script src="ausbildungsstaelle.js?v=1117"></script>
-<script src="aufzuchtbetriebe.js?v=1117"></script>
-<script src="pferd.js?v=1117"></script>
-<script src="boxstufen.js?v=1117"></script>
-<script src="kopfneu.js?v=1117"></script>
-<script src="waschbild.js?v=1117"></script>
-<script src="avatare.js?v=1117"></script>
-<script src="daten/brandzeichen.js?v=1117" defer></script>
+<script src="lz-string.min.js?v=1118"></script>
+<script src="ausbildungsstaelle.js?v=1118"></script>
+<script src="aufzuchtbetriebe.js?v=1118"></script>
+<script src="pferd.js?v=1118"></script>
+<script src="boxstufen.js?v=1118"></script>
+<script src="kopfneu.js?v=1118"></script>
+<script src="waschbild.js?v=1118"></script>
+<script src="avatare.js?v=1118"></script>
+<script src="daten/brandzeichen.js?v=1118" defer></script>
 <script>
   // ---------- Spielzustand ----------
   const SPEICHER = "zuchtstall-v2";   // Autospeicher (PLAN-SPIELSTAND.md S1): der laufende Stand, wird nach jeder Aktion geschrieben
@@ -5231,7 +5231,7 @@ const TAUB_ZWEI = .8, TAUB_BLAU = 3, TAUB_SW5 = .6;   /* FG6: zwei Allele 70–9
       const zwVerf = !!T.zwilling; delete p.traechtig; prot("verfohlt", { p });   /* 17.11.2026 (Auftrag 12 Rest): bei bekannten Zwillingen nennt der Brief die Ursache */
       if (zwVerf && T.zwBekannt) { brief("Tierarztpraxis", `${p.name} hat verfohlt`, `es tut uns sehr leid: <b>${esc(p.name)}</b> hat die Zwillinge verloren. Das ist bei Zwillingen leider die häufigste Folge – meist reicht der Platz in der Gebärmutter nicht für zwei. ${esc(p.name)} erholt sich und kann ${DECK_SAISON[datum().s] > 0 ? "in der nächsten Rosse" : "ab dem Frühling"} wieder gedeckt werden.`, { pferde: [p] }); return; }
       brief("Tierarztpraxis", `${p.name} hat verfohlt`, `es tut uns sehr leid: <b>${esc(p.name)}</b> hat ihr Fohlen verloren. Die Ursache bleibt oft unklar (z. B. Infektion der Plazenta, verdrehte Nabelschnur oder Zwillinge) – etwa 3 von 100 Stuten verfohlen im Lauf der Trächtigkeit. ${esc(p.name)} erholt sich und kann ${DECK_SAISON[datum().s] > 0 ? "in der nächsten Rosse" : "ab dem Frühling"} wieder gedeckt werden.`, { pferde: [p] }); });
-    stutenInAbfohl(jetzt);   // v418/v419: falls noch nicht geschehen, zieht die Stute spätestens zur Geburt in die Abfohlbox
+    abfAuto(jetzt, true);   /* PB2h: nur mit Pferdewirt (Aufgabe Abfohlbox); sonst Hinweis; v418/v419: spätestens zur Geburt in die Abfohlbox */
     spiel.boxen.forEach((b, i) => {
       const p = b.pferd;
       if (!p || !p.traechtig || b.tot || b.fohlen || jetzt < p.traechtig.geburt) return;
@@ -5261,6 +5261,32 @@ const TAUB_ZWEI = .8, TAUB_BLAU = 3, TAUB_SW5 = .6;   /* FG6: zwei Allele 70–9
         <br><br>Vater: <b>${esc(f.ahnen.vater.name)}</b> (${rasseById(f.ahnen.vater.rasse).name}) · Farbe: ${farbText(f)} · Rasse: ${rasseById(f.rasse).name}${nd.text}${fremd(p) ? "" : wiederDeckenText()}`);
     });
   }
+  /* PB2h (PW7, Dome 14.12.2026): Abfohlbox-Aufgabe. Einzug und Auszug macht nur noch ein Pferdewirt Zucht / Haltung und Service / Meister mit der Aufgabe „Abfohlbox“ (im Tutorial weiter automatisch).
+     Ohne ihn kommt eine Nachricht aufs Handy („fohlt bald ab“ / „kein Fohlen mehr bei ihr“) und du stellst die Stute selbst um (Orte – Umziehen oder Whiteboard). Der Abfohlvorteil gilt nur, wenn die Stute wirklich in der Abfohlbox steht. */
+  const abfMa = () => [...aktive("pferdewirt"), ...aktive("pferdewirtHS"), ...aktive("stallmeister")].filter(m => !m.probetag && maDa(m) && maDarf(m, "abfohlbox")).sort((a, b) => ((b.wissen || {}).zucht || 0) - ((a.wissen || {}).zucht || 0))[0] || null;
+  const abfAnzahl = () => spiel.boxen.filter(b => b.abfohl && b.pferd && !b.tot).length;
+  function abfHinweise(jetzt) {
+    const vorTage = Math.max(1, Math.round(tpj() * 0.3));
+    spiel.boxen.forEach((b, i) => { const p = b.pferd; if (!p || b.tot || p.klinik) return;
+      if (p.traechtig && !b.fohlen && !b.abfohl && !p.weide && !p.paddock && !p.turnier) { const rest = p.traechtig.geburt - (jetzt != null ? jetzt : jzJetzt()), bald = rest <= 0 || (rest === 1 && jetzt == null && datum().t > tpj() - vorTage);
+        if (!bald || p.abfHinweis === p.traechtig.geburt) return; p.abfHinweis = p.traechtig.geburt;
+        const z = spiel.boxen.findIndex(x => x.abfohl && boxFrei(x) && !x.quar && !x.gesperrt), bel = z < 0 ? abfBelegt() : -1;
+        brief("Hofverwaltung", `${p.name} fohlt bald ab`, `<b>${esc(p.name)}</b> (Box ${bnr(i)}) fohlt bald ab. ${z >= 0 ? `Die <b>Abfohlbox</b> (Box ${bnr(z)}) ist frei – bring ${pron(p).sie || "sie"} dorthin (Orte – Umziehen oder im Whiteboard ziehen). Dort ist mehr Platz, und das Fohlen hat bessere Chancen.` : `${bel >= 0 ? `Die Abfohlbox (Box ${bnr(bel)}) ist noch durch ${esc(spiel.boxen[bel].pferd.name)} mit Fohlen belegt – stell die beiden in eine normale Box, dann ist sie frei.` : `Eine freie Abfohlbox gibt es gerade nicht – ${pron(p).sie || "sie"} bleibt dann in der eigenen Box.`}`} Ein Pferdewirt mit der Aufgabe „Abfohlbox“ würde das für dich erledigen.`, { pferde: [p] }); }
+      if (b.abfohl && !b.fohlen && !p.traechtig && !p.weide && !p.paddock && !p.turnier && p.abfAus !== p.abfHinweis + "x") { if (p.abfAusTag === spiel.tag) return; p.abfAusTag = spiel.tag; p.abfAus = p.abfHinweis + "x";
+        brief("Hofverwaltung", `${p.name}: zurück in eine normale Box`, `bei <b>${esc(p.name)}</b> steht kein Fohlen mehr in der Abfohlbox (Box ${bnr(i)}). Stell ${pron(p).sie || "sie"} wieder in eine normale Box, damit die Abfohlbox für die nächste Stute frei ist.`, { pferde: [p] }); }
+    });
+  }
+  /* Stute mit Fohlen bleibt in der Abfohlbox, solange der Platz nicht gebraucht wird (Dome 17.12.2026); wird er gebraucht, zieht sie samt Fohlen in eine freie normale Box und die Abfohlbox ist frei (Index oder -1) */
+  const abfBelegt = () => spiel.boxen.findIndex(a => a.abfohl && a.pferd && a.fohlen && !a.tot && !a.quar && !a.gesperrt && !a.pferd.weide && !a.pferd.klinik);
+  function abfPlatzMachen() { const i = abfBelegt(); if (i < 0) return -1; const a = spiel.boxen[i], t = spiel.boxen.findIndex(x => boxFrei(x) && !x.abfohl && !x.quar && !x.paddock && !x.offen && !x.gesperrt); if (t < 0) return -1;
+    const p = a.pferd, von = i + 1; inBoxUmziehen(a, t); if (aktBox === i) { aktBox = t; spiel.aktBox = t; }
+    brief("Hofverwaltung", `${p.name} mit Fohlen: in eine normale Box`, `die Abfohlbox (Box ${von}) wird für die nächste Stute gebraucht. <b>${esc(p.name)}</b> ist deshalb samt Fohlen in Box ${bnr(t)} umgezogen.`, { pferde: [p] }); return i; }
+  function abfAuto(jetzt, nurEin) {
+    if (spiel.tutorial) { stutenInAbfohl(jetzt); if (!nurEin) stutenAusAbfohl(); return; }
+    const m = abfMa(); if (!m) { abfHinweise(jetzt); return; }
+    const vor = abfAnzahl(); stutenInAbfohl(jetzt); if (!nurEin) stutenAusAbfohl(); const nach = abfAnzahl();
+    if (nach !== vor || spiel.abfZaehl !== spiel.tag) { if (nach !== vor) { maAufgabeTat(m, "abfohlbox"); try { maLernt(m, "zucht", 0.3 * 7 / tpj()); } catch (e) { } } spiel.abfZaehl = spiel.tag; }
+  }
   // v419 (Dome): Stute zieht ein paar Tage vor der Geburt in die Abfohlbox (in echt etwa 2–4 Wochen vorher; hier die letzten 30 % der Jahreszeit: 1 / 2 / 3 Tage bei 4 / 7 / 10 Tagen) und danach wieder aus, wenn kein Fohlen mehr bei ihr steht
   function stutenInAbfohl(jetzt) {
     const vorTage = Math.max(1, Math.round(tpj() * 0.3));
@@ -5268,7 +5294,7 @@ const TAUB_ZWEI = .8, TAUB_BLAU = 3, TAUB_SW5 = .6;   /* FG6: zwei Allele 70–9
       if (!p || !p.traechtig || b.tot || b.fohlen || b.abfohl || p.weide || p.paddock || p.klinik || p.turnier) return;   // v544 (Dome): auch Pensionsstuten ziehen zur Geburt in die Abfohlbox
       const rest = p.traechtig.geburt - (jetzt != null ? jetzt : jzJetzt()), bald = rest <= 0 || (rest === 1 && jetzt == null && datum().t > tpj() - vorTage);
       if (!bald) return;
-      const z = spiel.boxen.findIndex(x => x.abfohl && boxFrei(x) && !x.quar && !x.gesperrt); if (z < 0) return;
+      let z = spiel.boxen.findIndex(x => x.abfohl && boxFrei(x) && !x.quar && !x.gesperrt); if (z < 0) z = abfPlatzMachen(); if (z < 0) return;   /* PB2h: Stute mit Fohlen bleibt, bis der Platz gebraucht wird */
       const von = spiel.boxen.indexOf(b) + 1; inBoxUmziehen(b, z); if (aktBox === von - 1) { aktBox = z; spiel.aktBox = z; }
       if (fremd(p)) { const e = einstellerVon(p); if (e) eZufr(e, ABFOHL_FREUDE, "bekommt für die Geburt eine Abfohlbox"); }   // v546 (Dome): der Besitzer freut sich
       brief("Hofverwaltung", `${p.name}: in der Abfohlbox`, `<b>${esc(p.name)}</b> ist kurz vor der Geburt aus Box ${von} in die <b>Abfohlbox</b> (Box ${bnr(z)}) umgezogen – dort ist mehr Platz, und die Kamera zeigt, wie es läuft. ${fremd(p) ? `Der Besitzer zahlt dafür ${fmt(ABFOHL_AUFPREIS[boxenStufe(spiel.boxen[z])] || ABFOHL_AUFPREIS[1])} Aufpreis je Tag in der Abfohlbox (mit der Pensionszahlung) und freut sich darüber. ` : ""}Nach der Geburt zieht ${pron(p).er} wieder aus, sobald ${fremd(p) ? "der Besitzer das Fohlen abgeholt hat" : "das Fohlen eine eigene Box hat oder verkauft ist"}.`, { pferde: [p] }); });
@@ -18178,11 +18204,12 @@ if (HENGST.lewitzer) HENGST.lewitzer.gentest = { pflicht: ["ca"], empf: [] };   
     fuettern: "Füttern", misten: "Misten", weide: "Weidegang (morgens raus, abends wieder rein)",
     putzen: "Putzen (bürsten, kämmen, Hufe auskratzen)", waschen: "Waschen (verschwitzt oder schmutzig, mit Waschplatz)", maehne: "Mähne und Schopf kürzen", hufe: "Hufe auskratzen", decke: "Decke wechseln (Pension)", leicht: "leichte Arbeit (Bodenarbeit, Freiarbeit, Spaziergang, Longieren)", behandeln: "Medikamente geben (Behandlungsplan, Wurmkur)",
     weidemanagement: "Weideplan und Weidepflege (schlägt zu Beginn der Jahreszeit die Einteilung der Herden vor, meldet abgegraste und matschige Weiden)",
+    abfohlbox: "Abfohlbox (bringt Stuten kurz vor der Geburt in die Abfohlbox und danach wieder zurück – ohne ihn stellst du sie selbst um und bekommst nur einen Hinweis)",
     anlagenrundgang: "Anlagen-Rundgang (prüft einmal je Jahreszeit Ställe, Zäune, Plätze und Weiden aus Sicht der Pferde, meldet Mängel, erledigt auf Wunsch Kleinkram)",
     lagerkontrolle: "Futter- und Einstreulager im Blick (schlägt rechtzeitig die Nachbestellung vor, bestellt nie allein)",
     gesundheitskontrolle: "Gesundheits-Rundgang (schaut täglich nach den Pferden, die er nicht selbst versorgt; meldet Auffälliges)", turnierbegleitung: "Turnier und Schau begleiten (fährt mit, betreut bzw. führt vor; fehlt dann im Stall)", besamen: "Stuten besamen (nur mit Besamungswart-Lehrgang oder als Meister; spart den Tierarzt)", geburt: "Nachtdienst bei Geburten", abc: "Fohlen-ABC (Halfter, Führen, Hufe geben)", duschen: "Fohlen duschen üben (mit Waschplatz)", training: "Reittraining und intensives Training", reparieren: "Gebäude ausbessern", termine: "Hufschmied-Termine organisieren (ruft den Hufschmied, legt Termine zusammen)", plaene: "Futterpläne jede Jahreszeit prüfen", futtervorschlag: "Futterpläne vorschlagen (Mengen je Pferd; du übernimmst per Knopf)", einstellerberatung: "Einsteller betreuen und beraten (Eindruck, Warnung vor Kündigung, Vorschläge)", verpaaren: "Verpaarungen vorschlagen (Hengste für die Stuten)", eignung: "Zuchteignung beurteilen (Einschätzung der eigenen Zuchtpferde)", deckplan: "Decken planen und Deckanfragen beurteilen (Verpaarungen im Kalender)", papiere: "Papiere melden (Deckschein, Fohlenmeldung, Fristen und Gebühren)", vorfuehren: "Vorführen üben (ruhig an der Hand für Schau, Prüfung und Körung)", erinnerung: "An Zuchttermine erinnern (Untersuchung, Abfohlbox, Fohlenschau, Stutbuch, Körung, Leistungsprüfung)", aepfeln: "Weide abäppeln (1 Weide am Tag; Stallbursche und Azubi äppeln und misten den Sandpaddock mit, wenn sie Boxen misten)" };
   const MA_AUFGABEN_TYP = { stallbursche: ["fuettern", "misten", "weide"], azubi: ["fuettern", "misten", "weide"], pfleger: ["putzen", "waschen", "maehne", "decke", "behandeln", "geburt", "turnierbegleitung"],
-    pferdewirtHS: ["fuettern", "misten", "weide", "putzen", "waschen", "maehne", "decke", "leicht", "behandeln", "futtervorschlag", "einstellerberatung", "gesundheitskontrolle", "turnierbegleitung", "lagerkontrolle", "weidemanagement", "anlagenrundgang"], pferdewirt: ["fuettern", "misten", "weide", "putzen", "abc", "duschen", "geburt", "behandeln", "decke", "leicht", "verpaaren", "eignung", "deckplan", "erinnerung", "vorfuehren", "papiere", "besamen", "gesundheitskontrolle", "turnierbegleitung"], bereiter: ["training"], renntrainer: ["training"], westerntrainer: ["training"], hofhelfer: ["reparieren"], stallmeister: ["termine", "decke", "fuettern", "misten", "weide", "putzen", "waschen", "maehne", "behandeln", "verpaaren", "eignung", "deckplan", "erinnerung", "vorfuehren", "papiere", "besamen", "futtervorschlag", "einstellerberatung", "gesundheitskontrolle", "turnierbegleitung", "lagerkontrolle", "weidemanagement", "anlagenrundgang"], futterexperte: ["plaene"] };
+    pferdewirtHS: ["fuettern", "misten", "weide", "putzen", "waschen", "maehne", "decke", "leicht", "behandeln", "futtervorschlag", "einstellerberatung", "gesundheitskontrolle", "turnierbegleitung", "lagerkontrolle", "weidemanagement", "anlagenrundgang", "abfohlbox"], pferdewirt: ["fuettern", "misten", "weide", "putzen", "abc", "duschen", "geburt", "behandeln", "decke", "leicht", "verpaaren", "eignung", "deckplan", "erinnerung", "vorfuehren", "papiere", "besamen", "gesundheitskontrolle", "turnierbegleitung", "abfohlbox"], bereiter: ["training"], renntrainer: ["training"], westerntrainer: ["training"], hofhelfer: ["reparieren"], stallmeister: ["termine", "decke", "fuettern", "misten", "weide", "putzen", "waschen", "maehne", "behandeln", "verpaaren", "eignung", "deckplan", "erinnerung", "vorfuehren", "papiere", "besamen", "futtervorschlag", "einstellerberatung", "gesundheitskontrolle", "turnierbegleitung", "lagerkontrolle", "weidemanagement", "anlagenrundgang", "abfohlbox"], futterexperte: ["plaene"] };
   const maDarf = (m, k) => !(m && m.aus && m.aus[k]);
   // v719 (Dome 23.10.): Wünsche an die Mitarbeiter je eigenem Pferd (Whiteboard · Boxen, Haken); ohne Eintrag gilt „ja“ (wie bisher) – nur Solarium ist standardmäßig aus
   const WUNSCH = { fuettern: ["🍽️", "Füttern", "stall"], misten: ["🧹", "Misten", "stall"], weide: ["🌿", "Auslauf", "stall"], putzen: ["🧽", "Putzen", "pfleger"], maehne: ["✂️", "Mähne/Schopf", "pfleger"], waschen: ["🚿", "Waschen", "pfleger"], solarium: ["☀️", "Solarium", "pfleger"], leicht: ["🐎", "leichte Arbeit", "pfleger"], training: ["🏇", "Training", "bereiter"], abc: ["🍼", "Fohlen-ABC", "fohlen"], duschen: ["🚿", "Fohlen duschen", "fohlen"] }, WUNSCH_AUS = ["solarium", "duschen"];   // v959 (Dome 8.11.): Art „fohlen“ – nur der Pferdewirt Zucht, zählt nicht für die Zuteilung (wunschArt)
@@ -18250,7 +18277,7 @@ if (HENGST.lewitzer) HENGST.lewitzer.gentest = { pflicht: ["ca"], empf: [] };   
     if (neu >= cap && alt < cap && cap < 100) { (m.grenze = m.grenze || {})[k] = jzJetzt(); maMeld.push({ m, k, grenze: true }); } }
   // Lerntempo je Jahreszeit gleich (4/7/10 Tage): Tageswert × 7 ÷ Tage je Jahreszeit · Zielwerte: Fachkraft in ihren Berufsbereichen „erfahren“ (40) nach ~1 Jahr, „sehr erfahren“ (60) nach 3–4, Experte (80) nach 8–10 Jahren
   const MA_LERN = { beruf: 0.45, rest: 0.12, azubiFach: 0.2, azubiRest: 0.1, stallmeister: 0.2, zuchtOhne: 0.4 };
-  const AUFG_BEREICH = { fuettern: ["futter"], misten: ["klima"], weide: ["huf"], putzen: ["haut", "huf"], waschen: ["haut"], maehne: ["haut"], decke: ["haut"], leicht: ["verhalten", "ruecken"], geburt: ["zucht"], abc: ["zucht", "verhalten"], verpaaren: ["zucht"], eignung: ["zucht"], deckplan: ["zucht"], erinnerung: ["zucht"], besamen: ["zucht"], vorfuehren: ["zucht"], papiere: ["zucht"], duschen: ["zucht", "verhalten"], training: ["ruecken"], termine: ["huf"], plaene: ["futter"], futtervorschlag: ["futter"], einstellerberatung: ["einsteller"], gesundheitskontrolle: ["verhalten"], turnierbegleitung: ["verhalten"], lagerkontrolle: ["futter"], weidemanagement: ["verhalten", "huf"], anlagenrundgang: ["klima", "huf"], aepfeln: ["klima"] };
+  const AUFG_BEREICH = { fuettern: ["futter"], misten: ["klima"], weide: ["huf"], putzen: ["haut", "huf"], waschen: ["haut"], maehne: ["haut"], decke: ["haut"], leicht: ["verhalten", "ruecken"], geburt: ["zucht"], abc: ["zucht", "verhalten"], verpaaren: ["zucht"], eignung: ["zucht"], deckplan: ["zucht"], erinnerung: ["zucht"], besamen: ["zucht"], vorfuehren: ["zucht"], papiere: ["zucht"], duschen: ["zucht", "verhalten"], training: ["ruecken"], termine: ["huf"], plaene: ["futter"], futtervorschlag: ["futter"], einstellerberatung: ["einsteller"], gesundheitskontrolle: ["verhalten"], turnierbegleitung: ["verhalten"], lagerkontrolle: ["futter"], weidemanagement: ["verhalten", "huf"], anlagenrundgang: ["klima", "huf"], abfohlbox: ["zucht"], aepfeln: ["klima"] };
   function maLernTag(m, zucht) {   // ein Arbeitstag: Berufsbereiche schnell, übrige Bereiche aus den eigenen Aufgaben langsam (bis zur Grenze)
     const t = 7 / tpj(), bb = maBB(m), auf = new Set((MA_AUFGABEN_TYP[m.typ] || []).filter(k => maDarf(m, k)).flatMap(k => AUFG_BEREICH[k] || []));
     if (m.typ === "azubi") { azubiLernTag(m); return; }   // S6
@@ -19573,7 +19600,7 @@ if (HENGST.lewitzer) HENGST.lewitzer.gentest = { pflicht: ["ca"], empf: [] };   
   function hofMorgen() {
     try { hofWertMerken(); } catch (e) { }
     flaechenGeschenk(); halleGeschenk(); try { gebVerschmelzen(); } catch (er) { console.error("Verschmelzen:", er); } turnierMorgen(); hausturnierMorgen(); verkaufsrennenAbgang(); verkaufsrennenMarkt(); befundTestTag(); try { a18Tag(); } catch (er) { console.error("a18Tag:", er); } hofhelferTag(); reparaturTag(); umbauPlanTag(); futterwieseTag(); rateVorwarnung();   // Turniertag: genannte Pferde fahren los
-    stutenInAbfohl(); stutenAusAbfohl();   // v419: Abfohlbox – Einzug kurz vor der Geburt, Auszug nach dem Fohlen
+    abfAuto();   /* v419/PB2h: Abfohlbox – Einzug kurz vor der Geburt, Auszug nach dem Fohlen (nur mit Pferdewirt, sonst Hinweis) */
     futterLieferung();  /* bestelltes Futter kommt an */ try { lkTag(); } catch (er) { console.error("Lagerkontrolle:", er); }
     azubiBetriebEinkauf();   // v1035: im Azubi-Modus füllt der Betrieb Futter und Einstreu auf
     maFreischaltTag();   // v649: Popup, wenn neue Mitarbeiter-Berufe freigeschaltet werden
@@ -26880,8 +26907,13 @@ function ausbAktion(i, stId) {
     if (st === 1) wohlAendern(p, -0.5, "einfache Box"); else if (st === 3) wohlAendern(p, 0.5, "komfortable Box");
     if (z < 40) wohlAendern(p, -0.5, "kaputte Box");
     if (b.paddock) wohlAendern(p, 0.5, "Paddockbox");
-    const kb = boxZuKlein(p, b); if (kb) wohlAendern(p, -0.5, "Box zu klein (" + kb.flaeche + " m², bräuchte etwa " + kb.soll + " m²)");   /* 26.11.2026 (Dome): echt (2 × Stockmaß)² m²; ab 20 % zu klein −0,5 je Nacht */
+    const kb = boxZuKlein(p, b); if (kb) wohlAendern(p, -0.5, "Box zu klein (" + kb.flaeche + " m², bräuchte etwa " + kb.soll + " m²)");
+    /* PB2h3 (Dome 17.12.2026, selbst gesetzt; Überarbeitung aller Boxen-Zufriedenheitspunkte = spätere Etappe): Abfohlbox +0,5 für Stute (vor der Geburt und mit Fohlen) und Fohlen; Stute mit Fohlen in zu enger normaler Box −0,5 */
+    if (b.abfohl && (p.traechtig || b.fohlen)) { wohlAendern(p, WOHL_ABFOHL, "Abfohlbox"); if (b.fohlen && b.fohlen.pflege) wohlAendern(b.fohlen, WOHL_ABFOHL, "Abfohlbox"); }
+    else if (b.fohlen && !kb && boxEngMitFohlen(p, b)) wohlAendern(p, -0.5, "Box für Stute mit Fohlen zu eng");   /* 26.11.2026 (Dome): echt (2 × Stockmaß)² m²; ab 20 % zu klein −0,5 je Nacht */
   }
+  const WOHL_ABFOHL = 0.5;
+  function boxEngMitFohlen(p, b) { const g = b && b.geb ? (spiel.gebaeude || []).find(x => x.gid === b.geb) : null, gr = g ? grVon(g) : null, G = gr && BOX_GR[gr]; if (!G || !p || !p.stockmass) return false; return G.b * G.l < Math.pow(2 * p.stockmass / 100, 2) * 1.5; }
   function boxZuKlein(p, b) { const g = b && b.geb ? (spiel.gebaeude || []).find(x => x.gid === b.geb) : null, gr = g ? grVon(g) : null, G = gr && BOX_GR[gr]; if (!G || !p || !p.stockmass) return null; const flaeche = G.b * G.l, soll = Math.pow(2 * p.stockmass / 100, 2); return flaeche < soll * 0.8 ? { flaeche: Math.round(flaeche * 10) / 10, soll: Math.round(soll * 10) / 10 } : null; }
   // Dome (v356): Boden je Stufe – Sand (1), Kopfsteinpflaster (2), Beton (3), Gummimatten (Zusatz ab Stufe 2) · Heunetz (3)
   const BODEN_WIRKUNG = { einstreu: [1, 1.2, 1, 0.9], gummiEinstreu: 0.7, gummiWohl: 0.5, GUMMI_PREIS: 350 };

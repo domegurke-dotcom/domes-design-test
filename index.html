@@ -1505,7 +1505,7 @@
 <script>
   window.ladeFehler = []; addEventListener("error", e => { if (!window.spielGestartet) window.ladeFehler.push(e.message); });   // v307: Fehler beim Start für das Sicherheitsnetz merken
   // Versionsprüfung: lädt automatisch neu, wenn auf GitHub eine neuere Version liegt
-  const SPIEL_VERSION = "1120";
+  const SPIEL_VERSION = "1121";
   const fahrRichter = e => FAHREN_AN ? e : [e[0].replace(", Fahren", ""), e[1].replace(/Fahren: Gewonnen hat.*?(?=Distanzritt:)/, "")];
   const FAHREN_AN = false || (typeof window !== "undefined" && window.FAHREN_AN_TEST === true);   /* Dome 15.12.2026: Fahren im 2D noch nicht ins Spiel nehmen (Kutschen fehlen) – hier auf true setzen, dann ist alles wieder da; Spielstände bleiben unberührt, Tests schalten über window.FAHREN_AN_TEST ein */
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(v => {
@@ -1515,15 +1515,15 @@
     }
   }).catch(() => {});
 </script>
-<script src="lz-string.min.js?v=1120"></script>
-<script src="ausbildungsstaelle.js?v=1120"></script>
-<script src="aufzuchtbetriebe.js?v=1120"></script>
-<script src="pferd.js?v=1120"></script>
-<script src="boxstufen.js?v=1120"></script>
-<script src="kopfneu.js?v=1120"></script>
-<script src="waschbild.js?v=1120"></script>
-<script src="avatare.js?v=1120"></script>
-<script src="daten/brandzeichen.js?v=1120" defer></script>
+<script src="lz-string.min.js?v=1121"></script>
+<script src="ausbildungsstaelle.js?v=1121"></script>
+<script src="aufzuchtbetriebe.js?v=1121"></script>
+<script src="pferd.js?v=1121"></script>
+<script src="boxstufen.js?v=1121"></script>
+<script src="kopfneu.js?v=1121"></script>
+<script src="waschbild.js?v=1121"></script>
+<script src="avatare.js?v=1121"></script>
+<script src="daten/brandzeichen.js?v=1121" defer></script>
 <script>
   // ---------- Spielzustand ----------
   const SPEICHER = "zuchtstall-v2";   // Autospeicher (PLAN-SPIELSTAND.md S1): der laufende Stand, wird nach jeder Aktion geschrieben
@@ -5192,6 +5192,7 @@ const TAUB_ZWEI = .8, TAUB_BLAU = 3, TAUB_SW5 = .6;   /* FG6: zwei Allele 70–9
     try { fvJahreszeit(); } catch (e) { console.error("Futtervorschlag:", e); }   /* PB2a */
     try { ebJahreszeit(); } catch (e) { console.error("Einsteller-Beratung:", e); }   /* PB2b */
     try { wmJahreszeit(); } catch (e) { console.error("Weideplan:", e); }   /* PB2f */
+    try { tpJahreszeit(); } catch (e) { console.error("Trainingsplan:", e); }   /* PB3b */
     try { apJahreszeit(); } catch (e) { console.error("Anlagen-Rundgang:", e); }   /* PB2g */
     // ungeplante Bedeckung fällt nach einer Jahreszeit auf
     alleEigenenPferde().forEach(({ p }) => { if (!p.heimlich || jzJetzt() < p.heimlich.seit + 1) return;
@@ -11864,6 +11865,7 @@ const TAUB_ZWEI = .8, TAUB_BLAU = 3, TAUB_SW5 = .6;   /* FG6: zwei Allele 70–9
     if (!p || (box && box.tot)) return "–";
     if (fremd(p) && !darf) return "Pensionspferd – reiten nur der Besitzer und (mit der Leistung „Bewegen“) der Bereiter";
     if (p.klinik) return "ist in der Klinik";
+    if (!turnier && p.distRuheBis != null && p.distRuheBis >= spiel.tag) return "hat Ruhezeit nach dem Distanzritt";   /* PB3b */
     if (p.stationTag === spiel.tag) return "ist heute auf der Besamungsstation";   // v1005
     if (p.weide) return `steht auf der Weide – erst zurück in die Box holen`;
     if (p.turnier) return "ist heute auf dem Turnier";
@@ -12480,6 +12482,7 @@ const TAUB_ZWEI = .8, TAUB_BLAU = 3, TAUB_SW5 = .6;   /* FG6: zwei Allele 70–9
     const geht = k => !uebSperre(p, k) && uebOrt(k) && !(kennt && vorliebeStufe(vorliebe(p, UEBUNG[k].vl)) === "nicht" && Math.random() < 0.7);
     if (j >= reitStartAb(p) && !reitFertig(p)) return [reitStand(p).an < 100 ? "anreiten" : "einreiten", "longieren"].filter(geht);   // Auftrag 11
     if (j < 12) return ["longieren", "bodenarbeit", "spazieren"].filter(geht).slice(0, 2);
+    if (((m.wissen && m.wissen.ruecken) || 0) >= TPLAN.ab) return tpWahl(p, geht);   /* PB3b: erfahrener Bereiter plant ausgewogen */
     const l = [];
     if (datum().s === 3 || Math.random() < 0.5) l.push(geht("longieren") ? "longieren" : "bodenarbeit");   // Aufwärmen (im Winter immer)
     const haupt = ["dressur", "springen", "western", "doppellonge", "stangen"].filter(geht);
@@ -12574,8 +12577,48 @@ const TAUB_ZWEI = .8, TAUB_BLAU = 3, TAUB_SW5 = .6;   /* FG6: zwei Allele 70–9
   const gangpferd = q => alterJZ(q) >= 16 && !!(q.werte && q.werte.gang && (q.werte.gang.toelt != null || q.werte.gang.pass != null));   // Gangpferdestall (Dome 27.10.)
   const gangHof = () => !!(spiel.hof && spiel.hof.art === "gang");
   const westernpferd = q => alterJZ(q) >= 12 && (["quarter", "paint", "appaloosa"].includes(q.rasse) || ((q.disz || {}).western || 0) > 0);
+  /* PB3b (Dome 14.12.2026): ausgewogener Trainingsplan – Richtung aus Schwerpunkt/Eignung, Tagesfolge Fleiß · Gymnastik · locker · Gelände im Wechsel, keine festen Ruhetage: Erholung nach dem Turnier, bei Überlastung/Ruhezeit und in den letzten Tagen der Jahreszeit, Form vor dem Turnier; junger Bereiter (Wissen unter 30) plant gröber (Zahlen selbst gesetzt) */
+  const TPLAN = { ab: 30, erholAnteil: 0.3, energieNiedrig: 0.4, turnierVor: 2, turnierNach: 1, distAufbauJz: 1 };
+  const DISTANZ_RUHE_ECHT = [[46, 5], [86, 12], [126, 19], [146, 26], [1e9, 33]];   /* FEI-Ruhezeit nach dem Ritt (echte Tage nach Strecke, Canada-Doc) – wird wie die Papier-Fristen auf die Spielzeit umgerechnet */
+  const distanzRuheTage = km => { const echt = (DISTANZ_RUHE_ECHT.find(x => km <= x[0]) || DISTANZ_RUHE_ECHT[4])[1]; return Math.max(1, Math.ceil(echt / 91 * tpj())); };
+  const tpRichtung = p => p.schwerpunkt || (p.eignung && p.eignung.g) || null;
+  const erholungsTage = () => Math.max(1, Math.floor(tpj() * TPLAN.erholAnteil));
+  function tpPhase(p) {
+    if (p.distRuheBis != null && p.distRuheBis >= spiel.tag) return { phase: "erholung", grund: "Ruhezeit nach dem Distanzritt" };
+    if (p.turnierLetzt != null && p.turnierLetzt < spiel.tag && spiel.tag - p.turnierLetzt <= TPLAN.turnierNach) return { phase: "erholung", grund: "nach dem Turnier" };
+    if (ueberlastet(p)) return { phase: "erholung", grund: "zu viel Belastung in den letzten Tagen" };
+    if (energie(p) < TPLAN.energieNiedrig * energieMax(p)) return { phase: "erholung", grund: "wenig Energie" };
+    if ((spiel.turniere || []).some(t => t.tag >= spiel.tag && t.tag - spiel.tag <= TPLAN.turnierVor && (t.nennung || []).some(n => n.pid === p.id))) return { phase: "form", grund: "kurz vor dem Turnier" };
+    if (datum().t > tpj() - erholungsTage()) return { phase: "erholung", grund: "Erholungsphase der Jahreszeit" };
+    return { phase: "aufbau", grund: "" };
+  }
+  const PLAN_TYP = ["fleiss", "gymnastik", "locker", "gelaende"], PLAN_TYP_NAME = { fleiss: "Fleiß (die Hauptübung)", gymnastik: "Gymnastik", locker: "locker", gelaende: "Gelände" };
+  const tpTypHeute = () => PLAN_TYP[(jzJetzt() * tpj() + datum().t) % 4];
+  function tpWahl(p, geht) {
+    const Ph = tpPhase(p), g = tpRichtung(p), typ = tpTypHeute(), n = jzJetzt() * tpj() + datum().t, winter = datum().s === 3;
+    const warm = geht("longieren") ? ["longieren"] : geht("bodenarbeit") ? ["bodenarbeit"] : [];
+    if (Ph.phase === "erholung") return [["ausritt", "spazieren", "bodenarbeit"].filter(geht)[n % 2 ? 0 : 1] || ["spazieren", "bodenarbeit", "ausritt"].find(geht)].filter(Boolean);
+    const haupt = (g && REITER_DISZ[g] ? Object.entries(REITER_DISZ[g].ueb).sort((a, b) => b[1] - a[1]).map(x => x[0]) : ["dressur", "springen", "western", "doppellonge", "stangen"]).filter(k => geht(k) && !LEICHT_UEB.includes(k) && k !== "ausritt").sort((a, b) => (UEBUNG[b].reiten ? 1 : 0) - (UEBUNG[a].reiten ? 1 : 0));   /* Hauptübung = geritten, Gymnastik vom Boden danach */
+    if (g === "distanz") { p.distStart = p.distStart != null ? p.distStart : jzJetzt(); const tempo = jzJetzt() - p.distStart >= TPLAN.distAufbauJz;   /* erst lange langsame Strecken, Tempo nach etwa einer Jahreszeit */
+      return [...(winter ? warm : []), "ausritt", ...(tempo && typ === "fleiss" ? ["kondition"] : [])].filter(geht); }
+    if (g === "rennen") return [...(winter ? warm : []), typ === "fleiss" ? (geht("galopptraining") ? "galopptraining" : "kondition") : typ === "gelaende" ? "ausritt" : (geht("kondition") ? "kondition" : "ausritt"), ...(typ === "gymnastik" ? ["bodenarbeit"] : [])].filter(geht);
+    const gym = ["doppellonge", "stangen"].filter(k => geht(k)), fleiss = haupt[0], zweit = haupt[(n % Math.max(1, haupt.length))] || fleiss;
+    let l = typ === "fleiss" ? [...warm, fleiss] : typ === "gymnastik" ? [...warm, gym[0] || zweit] : typ === "locker" ? [...(winter ? warm : []), zweit, "ausritt"] : ["ausritt", ...(g === "vielseitigkeit" ? ["gelaendesprung"] : [])];
+    if (Ph.phase === "form") l = l.filter(k => k !== "gelaendesprung" && k !== "kondition");
+    return l.filter(geht);
+  }
+  const RICHTUNG_NAME = g => (REITER_DISZ[g] || {}).n || "allgemeine Grundausbildung";
+  function tpBrief(m) { if (spiel.tutorial || !m || !maDarf(m, "trainplan")) return false;
+    const L = alleEigenenPferde().map(x => x.p).filter(p => !fremd(p) && alterJZ(p) >= 12 && !p.klinik && !p.tot).slice(0, 8); if (!L.length) return false;
+    const ich = maPron(m), zeilen = L.map(p => { const g = tpRichtung(p), P = trainPlan(p), tur = (spiel.turniere || []).some(t => t.tag >= spiel.tag && (t.nennung || []).some(n => n.pid === p.id));
+      return `<li><b>${esc(p.name)}</b>: ${g ? RICHTUNG_NAME(g) : "noch keine feste Richtung – erst die Grundausbildung"}${tur ? " · Form aufbauen für das Turnier, danach Erholung" : ""}${P.liste && P.liste.length ? " · <i>du hast einen eigenen Plan eingestellt</i>" : ""}</li>`; }).join("");
+    const eig = L.filter(p => { const P = trainPlan(p); return !P.besitzer && P.liste && P.liste.length; }).map(p => p.id);
+    brief("Hofverwaltung", `${m.name}: Trainingsplan für den ${["Frühling", "Sommer", "Herbst", "Winter"][datum().s]}`, `${maTitel(m)} <b>${esc(m.name)}</b> hat die Ausbildung der Pferde geplant: Die Tage wechseln zwischen Fleiß, Gymnastik, lockerer Arbeit und Gelände, nichts wird verlangt, wofür ein Pferd noch nicht bereit ist. Erholung gibt es nach dem Turnier, bei Überlastung und in den letzten ${erholungsTage()} Tagen der Jahreszeit.<ul>${zeilen}</ul>${eig.length ? "Übernimmt {du|Sie} den Plan von ${ich.er}, ersetzt er die eigenen Übungen." : "{Du kannst|Sie können} die Richtung im Pferdebuch beeinflussen: Folgt {du|Sie} der Eignung, wird sie zum Schwerpunkt."}`, eig.length ? { aktion: { typ: "trainplan", pids: eig, m: m.id } } : {});
+    maAufgabeTat(m, "trainplan"); try { maLernt(m, "ruecken", 0.3 * 7 / tpj()); } catch (e) { } return true; }
+  function tpJahreszeit() { if (spiel.tutorial || !spiel.hof) return; const m = aktive("bereiter").find(x => maDa(x) && maDarf(x, "training")); if (m) tpBrief(m); }
   function trainerWahl(p, typ) {
     const geht = k => !uebSperre(p, k) && uebOrt(k);
+    if (tpPhase(p).phase === "erholung") return [["ausritt", "spazieren", "bodenarbeit"].find(geht)].filter(Boolean);   /* PB3b: Erholung gilt auch für die Spezialtrainer */
     const l = typ === "renntrainer" ? [geht("galopptraining") ? "galopptraining" : "kondition", "ausritt"] : gangHof() && gangpferd(p) ? [(p.werte.gang.toelt != null && (p.werte.gang.pass == null || Math.random() < 0.6)) ? "toeltarbeit" : "passtraining", Math.random() < 0.4 ? "bodenarbeit" : "longieren"] : [Math.random() < 0.4 ? "bodenarbeit" : "longieren", "western", ...(spiel.anlage && spiel.anlage.trail ? ["trailarbeit"] : [])];
     return l.filter(geht);
   }
@@ -12592,7 +12635,8 @@ const TAUB_ZWEI = .8, TAUB_BLAU = 3, TAUB_SW5 = .6;   /* FG6: zwei Allele 70–9
   function eignungsUrteil(p, m) { const gr = EIGNUNG_GRUPPEN[m.typ]; if (!gr) return null; const w = (m.wissen && m.wissen.ruecken) || 0, L = eignWerte(p, gr, w); if (!L.length) return null;
     const top = L[0], ich = maPron(m), D = DISZ[top.k], gut = top.wert >= EIGNUNG.schwach; let t = `${maTitel(m)} <b>${esc(m.name)}</b> hat sich <b>${esc(p.name)}</b> in Ruhe angesehen. `;
     if (!gut) t += m.typ === "renntrainer" ? `${ich.Er} sieht bei ${esc(p.name)} keine Anlagen fürs Rennen – das wird eher kein Rennpferd.` : `Für ${m.typ === "westerntrainer" ? "Western und Gangpferde" : "Dressur, Springen, Vielseitigkeit, Fahren oder Distanz"} sieht ${ich.er} bei ${esc(p.name)} kein ausgesprochenes Talent.`;
-    else if (m.typ === "renntrainer") t += `${ich.Er} sieht gute Anlagen für ${D.n} (${top.wert >= 65 ? "klar überdurchschnittlich" : "brauchbar"}).`;
+    else if (m.typ === "renntrainer") { const sp = (diszTeilWert(p, "geschwindigkeit") + diszTeilWert(p, "beschleunigung")) / 2, au = diszTeilWert(p, "ausdauer"), st = w < 20 ? "" : au - sp > 5 ? " Eher ein Steher (lange Strecken)." : sp - au > 5 ? " Eher ein Sprinter (kurze Strecken)." : " Eher ein Mittelstreckler.";
+      t += `${ich.Er} sieht gute Anlagen für ${D.n} (${top.wert >= 65 ? "klar überdurchschnittlich" : "brauchbar"}).${st}${w >= 40 ? " Dabei gilt: Lungenblutung und Röhrbeinbruch gehören zum Rennsport, ${ich.er} plant deshalb Erholung ein." : ""}`; }
     else t += `${ich.Er} würde ${esc(p.name)} in <b>${D.n}</b> ausbilden.`;
     if (gut && w >= 20) { const G = eignGrund(p, top.k); if (G) t += ` Auffällig: ${G.stark.join(" und ")}.`; if (gut && w >= 60 && G && G.schwach) t += ` Noch Arbeit nötig bei: ${G.schwach}.`; }
     let west = false; if (m.typ === "bereiter" && w >= 20 && !aktive("westerntrainer").length) { const W = eignWerte(p, ["western"], w)[0]; if (W && W.wert > Math.max(top.wert, EIGNUNG.schwach) + EIGNUNG.westerUeber) { west = true; t += ` <br>🤠 ${esc(p.name)} hat Western-Talent – das trainiert ${ich.er} aber nicht. Dafür bräuchte {du|Sie} einen Pferdewirt Spezialreitweisen.`; } }
@@ -13203,7 +13247,7 @@ const TAUB_ZWEI = .8, TAUB_BLAU = 3, TAUB_SW5 = .6;   /* FG6: zwei Allele 70–9
         if (sp) { const zbV = zbP && (verbandVon(p) || {}).v;   /* Prüfung: Absender ist der Verband, „angemeldet“ statt „genannt“ */
           brief(zbV || "Turnierbüro", `${p.name}: nicht ${zbP ? "vorgestellt" : "gestartet"}`, `{du|Sie} hatte{st|n} <b>${esc(p.name)}</b> ${zbP ? "zur" : "beim"} <b>${esc(t.name)}</b> ${zbP ? "angemeldet" : "genannt"}. ${esc(p.name)} konnte heute nicht ${zbP ? "teilnehmen" : "starten"}: ${esc(p.name)} ${sp}. ${zbP ? "Die Gebühr" : "Das Nenngeld"} wird nicht erstattet.`, { pferde: [p] });
           t.nennung = t.nennung.filter(n => n.pid !== pid); return; }
-        p.turnier = { tid: t.id, tag: spiel.tag + (zbP && (zbP.zb === "station" || zbP.zb === "hlp") ? 1 : 0) }; gegangen.push(p); if (!t.haus) fahrtStress(p, "turnier"); if (!fremd(p) && !zbP) tippMerken("turnierBox"); if (fs || (zbP && box.fohlen)) fahrtStress(box.fohlen, "turnier");   // Fohlenschau: das Fohlen fährt mit
+        p.turnierLetzt = spiel.tag; p.turnier = { tid: t.id, tag: spiel.tag + (zbP && (zbP.zb === "station" || zbP.zb === "hlp") ? 1 : 0) }; gegangen.push(p); if (!t.haus) fahrtStress(p, "turnier"); if (!fremd(p) && !zbP) tippMerken("turnierBox"); if (fs || (zbP && box.fohlen)) fahrtStress(box.fohlen, "turnier");   // Fohlenschau: das Fohlen fährt mit
       });
       try { beglMorgen(t, gegangen); } catch (er) { console.error("Begleitung:", er); }
     });
@@ -13380,6 +13424,7 @@ const TAUB_ZWEI = .8, TAUB_BLAU = 3, TAUB_SW5 = .6;   /* FG6: zwei Allele 70–9
         const g = p.pflege.gesundheit, form = (0.85 + 0.15 * wohlbefinden(p) / 100) * (0.8 + 0.2 * Math.min(1, g / 85)) * (muede ? 0.85 : 1);
         const grp = LK_GRUPPE[P.disz], RT = nennReiter(t.nennung.find(n => n.pid === p.id && n.prid === P.id), P, profi), reiterF = reiterGruppeVon(P.disz) && RT.koennen != null ? reiterTurnierFaktor(RT.koennen, P) : 1;   // K3: Können des Reiters gegen die Anforderung der Klasse (×0,80 … ×1,08)
         const wert = gespannStart(t, p, P) * form * stress * reiterF * fzLeistung(p) * hufTurnierF(p, P.disz) * (t.halle && nachtblind(p) ? NACHTBLIND.halle : 1) * schubTurnierF(p) * (1 + (rz() + rz() + rz() - 1.5) * 0.16), niveau = feldNiveau(t, P);   // A3: Schub (Grad 2 −3 %, ab 3 −6 %)
+        if (P.disz === "distanz") p.distRuheBis = spiel.tag + distanzRuheTage(P.km || 40);
         let vet = P.disz === "distanz" ? distanzVet(p, P, muede, rz) : P.disz === "fahren" && (P.fart === "marathon" || P.fart === "kombi") ? fahrVet(p, P, muede, rz) : null;
         if (P.disz === "galopprennen" && !p.starterlaubnis && !(p.erfolge || []).some(e => e.disz === "galopprennen")) { const pr0 = galoppTierarztPreis(); if (!fremd(p)) buchen(-pr0, `Tierarzt: Starterlaubnis (${p.name})`);   // vor dem ersten Start
           if (aktiveBefunde(p).some(b => !imInkub(b) && b.grad >= 2) || p.pflege.gesundheit < 70) vet = { aus: "keine Starterlaubnis – der Tierarzt hält das Pferd nicht für fit genug" }; else p.starterlaubnis = spiel.tag; }
@@ -18234,6 +18279,7 @@ if (HENGST.lewitzer) HENGST.lewitzer.gentest = { pflicht: ["ca"], empf: [] };   
     fuettern: "Füttern", misten: "Misten", weide: "Weidegang (morgens raus, abends wieder rein)",
     putzen: "Putzen (bürsten, kämmen, Hufe auskratzen)", waschen: "Waschen (verschwitzt oder schmutzig, mit Waschplatz)", maehne: "Mähne und Schopf kürzen", hufe: "Hufe auskratzen", decke: "Decke wechseln (Pension)", leicht: "leichte Arbeit (Bodenarbeit, Freiarbeit, Spaziergang, Longieren)", behandeln: "Medikamente geben (Behandlungsplan, Wurmkur)",
     weidemanagement: "Weideplan und Weidepflege (schlägt zu Beginn der Jahreszeit die Einteilung der Herden vor, meldet abgegraste und matschige Weiden)",
+    trainplan: "Trainingsplan (schreibt zu Beginn der Jahreszeit auf, wie er seine Pferde ausbildet: Richtung, Abwechslung, Erholung – du kannst den Plan für alle übernehmen)",
     diszeignung: "Eignung für Disziplinen beurteilen (schaut sich neue Pferde im Training an und sagt in Worten, wofür sie taugen – du entscheidest, ob es der Schwerpunkt wird)",
     abchilfe: "Fohlen-ABC-Hilfe (hilft dem Pferdewirt bei den Fohlen-Übungen – nur mit ruhiger Hand; ohne ihn bleibt es beim Pferdewirt)",
     handlanger: "Handlanger für den Hofhelfer (hilft mit, wenn die Boxen versorgt sind: Zaun und Weide vorbereiten, Material tragen – repariert selbst nichts)",
@@ -18244,7 +18290,7 @@ if (HENGST.lewitzer) HENGST.lewitzer.gentest = { pflicht: ["ca"], empf: [] };   
   const MA_AUFGABEN_TYP = { stallbursche: ["fuettern", "misten", "weide", "handlanger"], azubi: ["fuettern", "misten", "weide"], pfleger: ["putzen", "waschen", "maehne", "decke", "behandeln", "geburt", "turnierbegleitung", "abchilfe"],
     pferdewirtHS: ["fuettern", "misten", "weide", "putzen", "waschen", "maehne", "decke", "leicht", "behandeln", "futtervorschlag", "einstellerberatung", "gesundheitskontrolle", "turnierbegleitung", "lagerkontrolle", "weidemanagement", "anlagenrundgang", "abfohlbox"], pferdewirt: ["fuettern", "misten", "weide", "putzen", "abc", "duschen", "geburt", "behandeln", "decke", "leicht", "verpaaren", "eignung", "deckplan", "erinnerung", "vorfuehren", "papiere", "besamen", "gesundheitskontrolle", "turnierbegleitung", "abfohlbox"], bereiter: ["training"], renntrainer: ["training"], westerntrainer: ["training"], hofhelfer: ["reparieren"], stallmeister: ["termine", "decke", "fuettern", "misten", "weide", "putzen", "waschen", "maehne", "behandeln", "verpaaren", "eignung", "deckplan", "erinnerung", "vorfuehren", "papiere", "besamen", "futtervorschlag", "einstellerberatung", "gesundheitskontrolle", "turnierbegleitung", "lagerkontrolle", "weidemanagement", "anlagenrundgang", "abfohlbox"], futterexperte: ["plaene"] };
   /* Aufgabenlisten der Trainer: bisher nur „training“ (kein Eintrag nötig), jetzt zusätzlich die Eignungsbeurteilung (PB3a) */
-  MA_AUFGABEN_TYP.bereiter = ["diszeignung"]; MA_AUFGABEN_TYP.westerntrainer = ["diszeignung"]; MA_AUFGABEN_TYP.renntrainer = ["diszeignung"];
+  MA_AUFGABEN_TYP.bereiter = ["diszeignung", "trainplan"]; MA_AUFGABEN_TYP.westerntrainer = ["diszeignung"]; MA_AUFGABEN_TYP.renntrainer = ["diszeignung"];
   const maDarf = (m, k) => !(m && m.aus && m.aus[k]);
   // v719 (Dome 23.10.): Wünsche an die Mitarbeiter je eigenem Pferd (Whiteboard · Boxen, Haken); ohne Eintrag gilt „ja“ (wie bisher) – nur Solarium ist standardmäßig aus
   const WUNSCH = { fuettern: ["🍽️", "Füttern", "stall"], misten: ["🧹", "Misten", "stall"], weide: ["🌿", "Auslauf", "stall"], putzen: ["🧽", "Putzen", "pfleger"], maehne: ["✂️", "Mähne/Schopf", "pfleger"], waschen: ["🚿", "Waschen", "pfleger"], solarium: ["☀️", "Solarium", "pfleger"], leicht: ["🐎", "leichte Arbeit", "pfleger"], training: ["🏇", "Training", "bereiter"], abc: ["🍼", "Fohlen-ABC", "fohlen"], duschen: ["🚿", "Fohlen duschen", "fohlen"] }, WUNSCH_AUS = ["solarium", "duschen"];   // v959 (Dome 8.11.): Art „fohlen“ – nur der Pferdewirt Zucht, zählt nicht für die Zuteilung (wunschArt)
@@ -18313,7 +18359,7 @@ if (HENGST.lewitzer) HENGST.lewitzer.gentest = { pflicht: ["ca"], empf: [] };   
     if (neu >= cap && alt < cap && cap < 100) { (m.grenze = m.grenze || {})[k] = jzJetzt(); maMeld.push({ m, k, grenze: true }); } }
   // Lerntempo je Jahreszeit gleich (4/7/10 Tage): Tageswert × 7 ÷ Tage je Jahreszeit · Zielwerte: Fachkraft in ihren Berufsbereichen „erfahren“ (40) nach ~1 Jahr, „sehr erfahren“ (60) nach 3–4, Experte (80) nach 8–10 Jahren
   const MA_LERN = { beruf: 0.45, rest: 0.12, azubiFach: 0.2, azubiRest: 0.1, stallmeister: 0.2, zuchtOhne: 0.4 };
-  const AUFG_BEREICH = { fuettern: ["futter"], misten: ["klima"], weide: ["huf"], putzen: ["haut", "huf"], waschen: ["haut"], maehne: ["haut"], decke: ["haut"], leicht: ["verhalten", "ruecken"], geburt: ["zucht"], abc: ["zucht", "verhalten"], verpaaren: ["zucht"], eignung: ["zucht"], deckplan: ["zucht"], erinnerung: ["zucht"], besamen: ["zucht"], vorfuehren: ["zucht"], papiere: ["zucht"], duschen: ["zucht", "verhalten"], training: ["ruecken"], termine: ["huf"], plaene: ["futter"], futtervorschlag: ["futter"], einstellerberatung: ["einsteller"], gesundheitskontrolle: ["verhalten"], turnierbegleitung: ["verhalten"], lagerkontrolle: ["futter"], weidemanagement: ["verhalten", "huf"], anlagenrundgang: ["klima", "huf"], abfohlbox: ["zucht"], abchilfe: ["zucht"], diszeignung: ["ruecken"], handlanger: ["klima"], aepfeln: ["klima"] };
+  const AUFG_BEREICH = { fuettern: ["futter"], misten: ["klima"], weide: ["huf"], putzen: ["haut", "huf"], waschen: ["haut"], maehne: ["haut"], decke: ["haut"], leicht: ["verhalten", "ruecken"], geburt: ["zucht"], abc: ["zucht", "verhalten"], verpaaren: ["zucht"], eignung: ["zucht"], deckplan: ["zucht"], erinnerung: ["zucht"], besamen: ["zucht"], vorfuehren: ["zucht"], papiere: ["zucht"], duschen: ["zucht", "verhalten"], training: ["ruecken"], termine: ["huf"], plaene: ["futter"], futtervorschlag: ["futter"], einstellerberatung: ["einsteller"], gesundheitskontrolle: ["verhalten"], turnierbegleitung: ["verhalten"], lagerkontrolle: ["futter"], weidemanagement: ["verhalten", "huf"], anlagenrundgang: ["klima", "huf"], abfohlbox: ["zucht"], abchilfe: ["zucht"], diszeignung: ["ruecken"], trainplan: ["ruecken"], handlanger: ["klima"], aepfeln: ["klima"] };
   function maLernTag(m, zucht) {   // ein Arbeitstag: Berufsbereiche schnell, übrige Bereiche aus den eigenen Aufgaben langsam (bis zur Grenze)
     const t = 7 / tpj(), bb = maBB(m), auf = new Set((MA_AUFGABEN_TYP[m.typ] || []).filter(k => maDarf(m, k)).flatMap(k => AUFG_BEREICH[k] || []));
     if (m.typ === "azubi") { azubiLernTag(m); return; }   // S6
@@ -29930,6 +29976,8 @@ ${e.blutTag != null ? `<small>🩸 Der Bluttest wird nachgereicht – ${e.blutTa
     if (A.typ === "apRep") { if (A.antwort) return `<p class="brief-aktion-info">${A.antwort}</p>`;
       const gs = ids => (ids || []).map(id => gebaeude().find(g => g.gid === id)).filter(g => g && !g.rep && reparaturPreis(g) > 0), sd = gs(A.dringend).reduce((a, g) => a + reparaturPreis(g), 0), sa = gs(A.alle).reduce((a, g) => a + reparaturPreis(g), 0);
       return `<div class="brief-aktion">${sd ? `<button class="knopf" data-baktion="ap-dr" data-bid="${br.id}">🔧 Dringende reparieren · ${fmt(sd)}</button>` : ""}${sa && sa !== sd ? `<button class="knopf${sd ? " zweit" : ""}" data-baktion="ap-alle" data-bid="${br.id}">🔧 Alle reparieren · ${fmt(sa)}</button>` : ""}${A.klein ? `<button class="knopf zweit" data-baktion="ap-klein" data-bid="${br.id}">🧰 Kleinkram bis ${fmt(ANL.kleinStart)} künftig selbst erledigen</button>` : ""}<button class="knopf zweit" data-baktion="ap-nein" data-bid="${br.id}">Nicht jetzt</button></div>`; }
+    if (A.typ === "trainplan") { if (A.antwort) return `<p class="brief-aktion-info">${A.antwort}</p>`;
+      return `<div class="brief-aktion"><button class="knopf" data-baktion="tp-ja" data-bid="${br.id}">✅ Bereiter-Plan übernehmen</button><button class="knopf zweit" data-baktion="tp-nein" data-bid="${br.id}">Eigenen Plan behalten</button></div>`; }
     if (A.typ === "disz-eignung") { if (A.antwort) return `<p class="brief-aktion-info">${A.antwort}</p>`;
       return `<div class="brief-aktion"><button class="knopf" data-baktion="de-ja" data-bid="${br.id}">✅ Als Schwerpunkt übernehmen</button><button class="knopf zweit" data-baktion="de-nein" data-bid="${br.id}">Nicht jetzt</button></div>`; }
     if (A.typ === "wmPlan") { if (A.antwort) return `<p class="brief-aktion-info">${A.antwort}</p>`;
@@ -29982,6 +30030,10 @@ ${e.blutTag != null ? `<small>🩸 Der Bluttest wird nachgereicht – ${e.blutTa
       if (k === "ap-nein") A.antwort = "Nicht bestellt – die Liste bleibt, der nächste Rundgang kommt zur nächsten Jahreszeit.";
       else if (k === "ap-klein") { (spiel.hof = spiel.hof || {}).apKlein = ANL.kleinStart; const L = (A.alle || []).map(id => gebaeude().find(g => g.gid === id)).filter(g => g && !g.rep && reparaturPreis(g) > 0 && reparaturPreis(g) <= ANL.kleinStart); let sum = 0; L.forEach(g => { const m = apKleinPreis(g); sum += m; buchen(-m, "Material Kleinreparatur"); g.zustand = 100; }); prot("Kleinreparaturen selbst erledigen (Pferdewirt)"); A.antwort = `✅ Ab jetzt erledigt er Kleinkram bis ${fmt(ANL.kleinStart)} selbst (nur Material, 40 % vom Handwerkerpreis).${L.length ? " Gleich erledigt: " + L.map(g => gebName(g)).join(", ") + " – Material " + fmt(sum) + "." : ""}`; }
       else A.antwort = apBestellen(k === "ap-dr" ? A.dringend : A.alle);
+      speichern(); nachher(); return; }
+    if (/^tp-(ja|nein)$/.test(b.dataset.baktion)) {
+      if (b.dataset.baktion === "tp-nein") A.antwort = "Dein eigener Plan bleibt.";
+      else { let n = 0; (A.pids || []).forEach(id => { const q = alleEigenenPferde().find(y => y.p.id === id); if (q) { q.p.trainPlan = { selbst: false, liste: [] }; n++; } }); prot("Bereiter-Plan übernommen"); A.antwort = `✅ Der Bereiter plant jetzt ${n === 1 ? "ein Pferd" : n + " Pferde"} selbst.`; }
       speichern(); nachher(); return; }
     if (/^de-(ja|nein)$/.test(b.dataset.baktion)) { const q = alleEigenenPferde().find(y => y.p.id === A.pid);
       if (b.dataset.baktion === "de-nein" || !q) A.antwort = "Nicht übernommen – das Pferd wird wie bisher ausgebildet.";

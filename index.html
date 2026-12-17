@@ -1505,7 +1505,7 @@
 <script>
   window.ladeFehler = []; addEventListener("error", e => { if (!window.spielGestartet) window.ladeFehler.push(e.message); });   // v307: Fehler beim Start für das Sicherheitsnetz merken
   // Versionsprüfung: lädt automatisch neu, wenn auf GitHub eine neuere Version liegt
-  const SPIEL_VERSION = "1115";
+  const SPIEL_VERSION = "1116";
   const fahrRichter = e => FAHREN_AN ? e : [e[0].replace(", Fahren", ""), e[1].replace(/Fahren: Gewonnen hat.*?(?=Distanzritt:)/, "")];
   const FAHREN_AN = false || (typeof window !== "undefined" && window.FAHREN_AN_TEST === true);   /* Dome 15.12.2026: Fahren im 2D noch nicht ins Spiel nehmen (Kutschen fehlen) – hier auf true setzen, dann ist alles wieder da; Spielstände bleiben unberührt, Tests schalten über window.FAHREN_AN_TEST ein */
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(v => {
@@ -1515,15 +1515,15 @@
     }
   }).catch(() => {});
 </script>
-<script src="lz-string.min.js?v=1115"></script>
-<script src="ausbildungsstaelle.js?v=1115"></script>
-<script src="aufzuchtbetriebe.js?v=1115"></script>
-<script src="pferd.js?v=1115"></script>
-<script src="boxstufen.js?v=1115"></script>
-<script src="kopfneu.js?v=1115"></script>
-<script src="waschbild.js?v=1115"></script>
-<script src="avatare.js?v=1115"></script>
-<script src="daten/brandzeichen.js?v=1115" defer></script>
+<script src="lz-string.min.js?v=1116"></script>
+<script src="ausbildungsstaelle.js?v=1116"></script>
+<script src="aufzuchtbetriebe.js?v=1116"></script>
+<script src="pferd.js?v=1116"></script>
+<script src="boxstufen.js?v=1116"></script>
+<script src="kopfneu.js?v=1116"></script>
+<script src="waschbild.js?v=1116"></script>
+<script src="avatare.js?v=1116"></script>
+<script src="daten/brandzeichen.js?v=1116" defer></script>
 <script>
   // ---------- Spielzustand ----------
   const SPEICHER = "zuchtstall-v2";   // Autospeicher (PLAN-SPIELSTAND.md S1): der laufende Stand, wird nach jeder Aktion geschrieben
@@ -5191,6 +5191,8 @@ const TAUB_ZWEI = .8, TAUB_BLAU = 3, TAUB_SW5 = .6;   /* FG6: zwei Allele 70–9
     futterexperteJahreszeit();   // angestellter Fütterungsberater prüft die Pläne
     try { fvJahreszeit(); } catch (e) { console.error("Futtervorschlag:", e); }   /* PB2a */
     try { ebJahreszeit(); } catch (e) { console.error("Einsteller-Beratung:", e); }   /* PB2b */
+    try { wmJahreszeit(); } catch (e) { console.error("Weideplan:", e); }   /* PB2f */
+    try { apJahreszeit(); } catch (e) { console.error("Anlagen-Rundgang:", e); }   /* PB2g */
     // ungeplante Bedeckung fällt nach einer Jahreszeit auf
     alleEigenenPferde().forEach(({ p }) => { if (!p.heimlich || jzJetzt() < p.heimlich.seit + 1) return;
       const hv = p.heimlich.vater; p.traechtig = p.heimlich; delete p.heimlich;
@@ -17216,6 +17218,69 @@ if (HENGST.lewitzer) HENGST.lewitzer.gentest = { pflicht: ["ca"], empf: [] };   
     e.ebWarn = jzJetzt(); maAufgabeTat(m, "einstellerberatung"); const I = ebEindruck(e, m);
     maMelde(m, "Einsteller: " + eName(e) + " wird unzufrieden", "<p>" + esc(m.name) + ": <b>" + esc(eName(e)) + "</b> (" + esc(p.name) + ") ist " + I.text + ". Wenn sich nichts ändert, kommt bald eine Beschwerde oder sogar die Kündigung.</p><p>Mein Rat: " + ebRat(I.gr) + ".</p>");
   }
+  /* PB2f (PW7 Punkt 6, Dome 14.12.2026): Weideplan vorschlagen + Weidepflege beobachten. Der Pferdewirt Haltung und Service (oder Meister) teilt zu Beginn jeder Jahreszeit
+     (und auf Knopf im Whiteboard) die eigenen Weidepferde in Herden ein: Hengste getrennt, Stuten mit Fohlen eigene Gruppe, bekannte Feinde nie zusammen, Freunde zusammen,
+     Hufrehe-Gefährdete im Frühling nicht aufs junge Gras, Weidegröße beachten. Er verlässt sich nur auf das, was man beobachten kann (Streit, gewohnte Paare), nie auf die versteckte Chemie.
+     Auslastung nur in Worten. Er ändert nichts allein: Knopf „Vorschlag übernehmen“. Die Boxenverteilung (Pfeile im Grundriss) kommt mit der 2D-Stall-Draufsicht (PB2f2). Zahlen selbst gesetzt. */
+  const WM = { feind: 2 };
+  const wmMa = () => [...aktive("pferdewirtHS"), ...aktive("stallmeister")].filter(m => !m.probetag && maDarf(m, "weidemanagement")).sort((a, b) => ((b.wissen || {}).verhalten || 0) - ((a.wissen || {}).verhalten || 0))[0] || null;
+  const wmStufe = m => { const w = (m && m.wissen && m.wissen.verhalten) || 0; return w < 30 ? 0 : w < 60 ? 1 : 2; };
+  const wmGruppe = p => deckfaehig(p) ? "H" : (spiel.boxen.some(b => b.pferd === p && b.fohlen && !fremd(b.fohlen)) ? "F" : "N");
+  const wmGruppeName = { H: "Hengste", F: "Stuten mit Fohlen", N: "Stuten und Wallache" };
+  const wmPaar = (a, b) => { const x = (spiel.herdePaare || {})[[a.id, b.id].sort().join("|")] || {}; return (x.streit || 0) >= WM.feind ? "feind" : (x.tage > tpj() && !x.streit ? "freund" : null); };
+  function wmVorschlag(m) {   /* { zuweis:[{p, zid, von, grund[]}], hinweis:[], auslast:[{n, wort}] } – ändert nichts */
+    const st = wmStufe(m), Z = { zuweis: [], hinweis: [], auslast: [] };
+    return wbJetzt(() => {
+      const Wd = weiden().filter(w => !w.wiese && !w.gesperrt && w.ha > 0), fruehling = datum().s === 0;
+      const eig = spiel.boxen.filter(b => b.pferd && !b.tot && !fremd(b.pferd) && !b.pferd.klinik && !b.pferd.boxenruhe).map(b => b.pferd);
+      const plan = p => { try { return wbPlanVon(p); } catch (e) { return null; } };
+      const auf = eig.filter(p => { const P = plan(p); return P && !P.pd && P.ziel; });
+      let H = auf.slice();
+      if (st >= 2 && fruehling) { const pd = paddocks()[0]; H = H.filter(p => { if (!reheGefaehrdet(p)) return true; const ziel = paddocks().find(g => paddockPasst(g, p)); if (ziel) Z.zuweis.push({ p, zid: ziel.gid, von: (plan(p) || {}).ziel, grund: ["Hufrehe-Gefahr: im Frühling nicht aufs junge Gras, besser auf den Sandpaddock"] }); else Z.hinweis.push(esc(p.name) + " (" + reheGrund(p) + ") sollte im Frühling nicht aufs junge Gras – ein Sandpaddock fehlt dafür"); return false; }); }
+      const klassen = ["H", "F", "N"].map(k => ({ k, l: H.filter(p => wmGruppe(p) === k) })).filter(x => x.l.length);
+      if (klassen.length && Wd.length) {
+        const ws = Wd.slice().sort((a, b) => b.ha - a.ha), zuteil = {}; klassen.forEach(x => zuteil[x.k] = []);
+        const bed = x => x.l.reduce((a, p) => a + weideBedarf(p), 0), ord = klassen.slice().sort((a, b) => bed(b) - bed(a));
+        ord.forEach(x => { if (ws.length) zuteil[x.k].push(ws.shift()); });
+        while (ws.length) { const ha = k => zuteil[k].reduce((s, w) => s + w.ha, 0) || 1, x = ord.slice().sort((a, b) => bed(b) / ha(b.k) - bed(a) / ha(a.k))[0]; if (!x || !zuteil[x.k].length) break; zuteil[x.k].push(ws.shift()); }
+        const stehen = {}, belegt = {}; Wd.forEach(w => { stehen[w.wid] = []; belegt[w.wid] = 0; });
+        ord.forEach(x => {
+          if (!zuteil[x.k].length) { Z.hinweis.push("Für " + wmGruppeName[x.k] + " gibt es keine eigene Weide – so müssten sie sich eine teilen. Eine zweite Weide würde helfen."); return; }
+          x.l.slice().sort((a, b) => ((plan(a) || {}).ziel ? 0 : 1) - ((plan(b) || {}).ziel ? 0 : 1)).forEach(p => {
+            const aktuell = (plan(p) || {}).ziel, bed1 = weideBedarf(p), W = zuteil[x.k], grund = [];
+            const feind = w => st >= 1 && stehen[w.wid].some(q => wmPaar(p, q) === "feind"), freund = w => st >= 1 && stehen[w.wid].some(q => wmPaar(p, q) === "freund"), platz = w => belegt[w.wid] + bed1 <= w.ha + 1e-9;
+            let w = W.find(v => v.wid === aktuell && !feind(v) && platz(v)) || W.find(v => freund(v) && !feind(v) && platz(v)) || W.filter(v => !feind(v) && platz(v)).sort((a, b) => belegt[a.wid] / a.ha - belegt[b.wid] / b.ha)[0];
+            if (!w) { w = W.filter(v => platz(v)).sort((a, b) => belegt[a.wid] / a.ha - belegt[b.wid] / b.ha)[0]; if (w) grund.push("Streit möglich – es gibt keine andere freie Weide"); }
+            if (!w) { Z.hinweis.push(esc(p.name) + " findet keinen Platz mehr – die Weiden sind für " + wmGruppeName[x.k] + " zu klein"); return; }
+            stehen[w.wid].push(p); belegt[w.wid] += bed1;
+            if (w.wid !== aktuell) {
+              if (x.k === "H") grund.push("Hengste stehen getrennt von den Stuten"); else if (x.k === "F") grund.push("Stuten mit Fohlen bekommen eine eigene Weide");
+              const fr = stehen[w.wid].find(q => q !== p && wmPaar(p, q) === "freund"); if (fr) grund.push("versteht sich mit " + esc(fr.name));
+              const fe = st >= 1 && auf.find(q => q !== p && wmPaar(p, q) === "feind" && ((plan(q) || {}).ziel === aktuell)); if (fe && aktuell) grund.push("kommt mit " + esc(fe.name) + " nicht klar");
+              Z.zuweis.push({ p, zid: w.wid, von: aktuell, grund: grund.length ? grund : ["so verteilen sich die Herden besser"] });
+            }
+          });
+        });
+        Wd.forEach(w => { const b = belegt[w.wid], bew = weidePferde(w).concat(stehen[w.wid]).length; if (!stehen[w.wid].length && !weidePferde(w).length) return; const q = b / w.ha;
+          Z.auslast.push({ n: w.name, wort: q > 1.0 ? "ist zu klein für die Herde" : q > 0.8 ? "ist gut ausgelastet" : "reicht gut" });
+          if (w.gras < GRAS.wenig) Z.hinweis.push(esc(w.name) + " ist abgegrast – eine Zeit Ruhe geben oder nachsäen");
+          if (w.matsch >= GRAS.matschAb) Z.hinweis.push(esc(w.name) + " ist matschig – besser eine Weile sperren"); });
+      }
+      return Z;
+    });
+  }
+  function wmBrief(m, auf) {   /* auf: Knopf = true → auch ohne Änderungen antworten */
+    const Z = wmVorschlag(m), ich = maPron(m); if (!Z.zuweis.length && !Z.hinweis.length && !auf) return false;
+    const JN = ["Frühling", "Sommer", "Herbst", "Winter"]; let t = `${maTitel(m)} <b>${esc(m.name)}</b> hat sich die Weiden und die Herden für den ${JN[datum().s]} angesehen. `;
+    if (Z.zuweis.length) t += `<br>So würde ${ich.er} die Pferde verteilen:<ul>${Z.zuweis.map(x => { const z = wbZiele().find(y => y.id === x.zid), v = x.von && wbZiele().find(y => y.id === x.von); return `<li><b>${esc(x.p.name)}</b>: ${v ? esc(v.n) + " → " : ""}<b>${z ? esc(z.n) : "?"}</b> – ${x.grund.join(", ")}</li>`; }).join("")}</ul>Übernehmen ändert den Weideplan im Whiteboard sofort. {Du entscheidest|Sie entscheiden}: ${ich.er} ändert nichts ohne {dein|Ihr} Ja.`;
+    else t += "<br>Die Einteilung der Herden passt so, da würde " + ich.er + " nichts ändern.";
+    if (Z.auslast.length) t += "<br>🌿 " + Z.auslast.map(x => "<b>" + esc(x.n) + "</b> " + x.wort).join(" · ");
+    if (Z.hinweis.length) t += "<ul>" + Z.hinweis.map(h => "<li>" + h + "</li>").join("") + "</ul>";
+    brief("Hofverwaltung", `${m.name}: Weideplan für den ${JN[datum().s]}`, t, Z.zuweis.length ? { aktion: { typ: "wmPlan", zuweis: Z.zuweis.map(x => ({ pid: x.p.id, zid: x.zid })), m: m.id } } : {});
+    maAufgabeTat(m, "weidemanagement"); try { maLernt(m, "verhalten", 0.3 * 7 / tpj()); } catch (e) { } return true;
+  }
+  function wmJahreszeit() { if (spiel.tutorial || !spiel.hof) return; const m = wmMa(); if (m) wmBrief(m, false); }
+  document.addEventListener("click", e => { const t = e.target && e.target.closest ? e.target.closest("[data-wmfrag]") : null; if (!t) return; e.preventDefault(); const m = wmMa(); if (!m) return; wmBrief(m, true); speichern(); dialog("<h3>🌿 Weideplan</h3><p>" + esc(m.name) + " hat sich die Weiden angesehen und schreibt dir. Die Nachricht liegt im Postfach.</p>", [["OK"]]); });
   function ebJahreszeit() {   /* zu Beginn jeder Jahreszeit: Eindruck, Zusatzleistungen, Preis – eine Meldung */
     if (spiel.tutorial) return; const m = ebAlle()[0]; if (!m) return; const L = einstellerListe().filter(e => !e.art && e.kuendigt == null && (pensionBox(e) || {}).pferd); if (!L.length) return;
     const w = (m.wissen || {}).einsteller || 0, Z = [], R = pensionRegeln(); let sum = 0;
@@ -18111,10 +18176,12 @@ if (HENGST.lewitzer) HENGST.lewitzer.gentest = { pflicht: ["ca"], empf: [] };   
   const MA_AUFGABEN = {
     fuettern: "Füttern", misten: "Misten", weide: "Weidegang (morgens raus, abends wieder rein)",
     putzen: "Putzen (bürsten, kämmen, Hufe auskratzen)", waschen: "Waschen (verschwitzt oder schmutzig, mit Waschplatz)", maehne: "Mähne und Schopf kürzen", hufe: "Hufe auskratzen", decke: "Decke wechseln (Pension)", leicht: "leichte Arbeit (Bodenarbeit, Freiarbeit, Spaziergang, Longieren)", behandeln: "Medikamente geben (Behandlungsplan, Wurmkur)",
+    weidemanagement: "Weideplan und Weidepflege (schlägt zu Beginn der Jahreszeit die Einteilung der Herden vor, meldet abgegraste und matschige Weiden)",
+    anlagenrundgang: "Anlagen-Rundgang (prüft einmal je Jahreszeit Ställe, Zäune, Plätze und Weiden aus Sicht der Pferde, meldet Mängel, erledigt auf Wunsch Kleinkram)",
     lagerkontrolle: "Futter- und Einstreulager im Blick (schlägt rechtzeitig die Nachbestellung vor, bestellt nie allein)",
     gesundheitskontrolle: "Gesundheits-Rundgang (schaut täglich nach den Pferden, die er nicht selbst versorgt; meldet Auffälliges)", turnierbegleitung: "Turnier und Schau begleiten (fährt mit, betreut bzw. führt vor; fehlt dann im Stall)", besamen: "Stuten besamen (nur mit Besamungswart-Lehrgang oder als Meister; spart den Tierarzt)", geburt: "Nachtdienst bei Geburten", abc: "Fohlen-ABC (Halfter, Führen, Hufe geben)", duschen: "Fohlen duschen üben (mit Waschplatz)", training: "Reittraining und intensives Training", reparieren: "Gebäude ausbessern", termine: "Hufschmied-Termine organisieren (ruft den Hufschmied, legt Termine zusammen)", plaene: "Futterpläne jede Jahreszeit prüfen", futtervorschlag: "Futterpläne vorschlagen (Mengen je Pferd; du übernimmst per Knopf)", einstellerberatung: "Einsteller betreuen und beraten (Eindruck, Warnung vor Kündigung, Vorschläge)", verpaaren: "Verpaarungen vorschlagen (Hengste für die Stuten)", eignung: "Zuchteignung beurteilen (Einschätzung der eigenen Zuchtpferde)", deckplan: "Decken planen und Deckanfragen beurteilen (Verpaarungen im Kalender)", papiere: "Papiere melden (Deckschein, Fohlenmeldung, Fristen und Gebühren)", vorfuehren: "Vorführen üben (ruhig an der Hand für Schau, Prüfung und Körung)", erinnerung: "An Zuchttermine erinnern (Untersuchung, Abfohlbox, Fohlenschau, Stutbuch, Körung, Leistungsprüfung)", aepfeln: "Weide abäppeln (1 Weide am Tag; Stallbursche und Azubi äppeln und misten den Sandpaddock mit, wenn sie Boxen misten)" };
   const MA_AUFGABEN_TYP = { stallbursche: ["fuettern", "misten", "weide"], azubi: ["fuettern", "misten", "weide"], pfleger: ["putzen", "waschen", "maehne", "decke", "behandeln", "geburt", "turnierbegleitung"],
-    pferdewirtHS: ["fuettern", "misten", "weide", "putzen", "waschen", "maehne", "decke", "leicht", "behandeln", "futtervorschlag", "einstellerberatung", "gesundheitskontrolle", "turnierbegleitung", "lagerkontrolle"], pferdewirt: ["fuettern", "misten", "weide", "putzen", "abc", "duschen", "geburt", "behandeln", "decke", "leicht", "verpaaren", "eignung", "deckplan", "erinnerung", "vorfuehren", "papiere", "besamen", "gesundheitskontrolle", "turnierbegleitung"], bereiter: ["training"], renntrainer: ["training"], westerntrainer: ["training"], hofhelfer: ["reparieren"], stallmeister: ["termine", "decke", "fuettern", "misten", "weide", "putzen", "waschen", "maehne", "behandeln", "verpaaren", "eignung", "deckplan", "erinnerung", "vorfuehren", "papiere", "besamen", "futtervorschlag", "einstellerberatung", "gesundheitskontrolle", "turnierbegleitung", "lagerkontrolle"], futterexperte: ["plaene"] };
+    pferdewirtHS: ["fuettern", "misten", "weide", "putzen", "waschen", "maehne", "decke", "leicht", "behandeln", "futtervorschlag", "einstellerberatung", "gesundheitskontrolle", "turnierbegleitung", "lagerkontrolle", "weidemanagement", "anlagenrundgang"], pferdewirt: ["fuettern", "misten", "weide", "putzen", "abc", "duschen", "geburt", "behandeln", "decke", "leicht", "verpaaren", "eignung", "deckplan", "erinnerung", "vorfuehren", "papiere", "besamen", "gesundheitskontrolle", "turnierbegleitung"], bereiter: ["training"], renntrainer: ["training"], westerntrainer: ["training"], hofhelfer: ["reparieren"], stallmeister: ["termine", "decke", "fuettern", "misten", "weide", "putzen", "waschen", "maehne", "behandeln", "verpaaren", "eignung", "deckplan", "erinnerung", "vorfuehren", "papiere", "besamen", "futtervorschlag", "einstellerberatung", "gesundheitskontrolle", "turnierbegleitung", "lagerkontrolle", "weidemanagement", "anlagenrundgang"], futterexperte: ["plaene"] };
   const maDarf = (m, k) => !(m && m.aus && m.aus[k]);
   // v719 (Dome 23.10.): Wünsche an die Mitarbeiter je eigenem Pferd (Whiteboard · Boxen, Haken); ohne Eintrag gilt „ja“ (wie bisher) – nur Solarium ist standardmäßig aus
   const WUNSCH = { fuettern: ["🍽️", "Füttern", "stall"], misten: ["🧹", "Misten", "stall"], weide: ["🌿", "Auslauf", "stall"], putzen: ["🧽", "Putzen", "pfleger"], maehne: ["✂️", "Mähne/Schopf", "pfleger"], waschen: ["🚿", "Waschen", "pfleger"], solarium: ["☀️", "Solarium", "pfleger"], leicht: ["🐎", "leichte Arbeit", "pfleger"], training: ["🏇", "Training", "bereiter"], abc: ["🍼", "Fohlen-ABC", "fohlen"], duschen: ["🚿", "Fohlen duschen", "fohlen"] }, WUNSCH_AUS = ["solarium", "duschen"];   // v959 (Dome 8.11.): Art „fohlen“ – nur der Pferdewirt Zucht, zählt nicht für die Zuteilung (wunschArt)
@@ -18182,7 +18249,7 @@ if (HENGST.lewitzer) HENGST.lewitzer.gentest = { pflicht: ["ca"], empf: [] };   
     if (neu >= cap && alt < cap && cap < 100) { (m.grenze = m.grenze || {})[k] = jzJetzt(); maMeld.push({ m, k, grenze: true }); } }
   // Lerntempo je Jahreszeit gleich (4/7/10 Tage): Tageswert × 7 ÷ Tage je Jahreszeit · Zielwerte: Fachkraft in ihren Berufsbereichen „erfahren“ (40) nach ~1 Jahr, „sehr erfahren“ (60) nach 3–4, Experte (80) nach 8–10 Jahren
   const MA_LERN = { beruf: 0.45, rest: 0.12, azubiFach: 0.2, azubiRest: 0.1, stallmeister: 0.2, zuchtOhne: 0.4 };
-  const AUFG_BEREICH = { fuettern: ["futter"], misten: ["klima"], weide: ["huf"], putzen: ["haut", "huf"], waschen: ["haut"], maehne: ["haut"], decke: ["haut"], leicht: ["verhalten", "ruecken"], geburt: ["zucht"], abc: ["zucht", "verhalten"], verpaaren: ["zucht"], eignung: ["zucht"], deckplan: ["zucht"], erinnerung: ["zucht"], besamen: ["zucht"], vorfuehren: ["zucht"], papiere: ["zucht"], duschen: ["zucht", "verhalten"], training: ["ruecken"], termine: ["huf"], plaene: ["futter"], futtervorschlag: ["futter"], einstellerberatung: ["einsteller"], gesundheitskontrolle: ["verhalten"], turnierbegleitung: ["verhalten"], lagerkontrolle: ["futter"], aepfeln: ["klima"] };
+  const AUFG_BEREICH = { fuettern: ["futter"], misten: ["klima"], weide: ["huf"], putzen: ["haut", "huf"], waschen: ["haut"], maehne: ["haut"], decke: ["haut"], leicht: ["verhalten", "ruecken"], geburt: ["zucht"], abc: ["zucht", "verhalten"], verpaaren: ["zucht"], eignung: ["zucht"], deckplan: ["zucht"], erinnerung: ["zucht"], besamen: ["zucht"], vorfuehren: ["zucht"], papiere: ["zucht"], duschen: ["zucht", "verhalten"], training: ["ruecken"], termine: ["huf"], plaene: ["futter"], futtervorschlag: ["futter"], einstellerberatung: ["einsteller"], gesundheitskontrolle: ["verhalten"], turnierbegleitung: ["verhalten"], lagerkontrolle: ["futter"], weidemanagement: ["verhalten", "huf"], anlagenrundgang: ["klima", "huf"], aepfeln: ["klima"] };
   function maLernTag(m, zucht) {   // ein Arbeitstag: Berufsbereiche schnell, übrige Bereiche aus den eigenen Aufgaben langsam (bis zur Grenze)
     const t = 7 / tpj(), bb = maBB(m), auf = new Set((MA_AUFGABEN_TYP[m.typ] || []).filter(k => maDarf(m, k)).flatMap(k => AUFG_BEREICH[k] || []));
     if (m.typ === "azubi") { azubiLernTag(m); return; }   // S6
@@ -21557,7 +21624,7 @@ function ausbAktion(i, stId) {
       ${gruppen.map(([k, ico, n]) => { const ids = [...new Set(spiel.boxen.filter(b => boxGruppe(b) === k).map(b => gebWurzel(b.geb)))], mehr = ids.length > 1; return `${mehr && gruppen.length > 1 ? `<div class="wb-gruppe">${ico} ${n}</div>` : ""}${ids.map(id => `${mehr ? `<div class="wb-gruppe wb-bau wb-kopfzeile"><span>${bauten[k + "|" + id]}</span>${geschlChips(k, id)}</div>` : `<div class="wb-gruppe wb-kopfzeile"><span>${ico} ${stallName(k, id, n)}</span>${geschlChips(k, id)}</div>`}${pensRow(k, id)}${gastRow(k, id)}<div class="wb-boxen">${spiel.boxen.map((b, i) => boxGruppe(b) === k && gebWurzel(b.geb) === id ? zelle(b, i) : "").join("")}</div>`).join("")}`; }).join("")}
       ${offenTeil}${aquaBlock}<div class="wb-ma-box${spiel.wbMaZu ? " zu" : ""}"><button class="wb-ma-klapp" data-wbmazu="1" title="${spiel.wbMaZu ? "Mitarbeiter ausklappen" : "Mitarbeiter zusammenklappen"}" aria-label="${spiel.wbMaZu ? "Mitarbeiter ausklappen" : "Mitarbeiter zusammenklappen"}"><span>»</span></button>${maKopf}<div class="wb-ma-reihe${maSicht === "alle" ? " alle" : maGr ? "" : " gruppen"}" id="wbMaReihe">${maReihe}</div></div>`;
     const jzKn = `<span class="wb-jz">${JZ.map(([n, ico], j) => `<button class="mini-knopf${wbView() === j ? " an" : ""}" data-wbjz="${j}" title="${n}${j === wbAkt() ? " (jetzt)" : ""}">${ico}<span class="wb-jzn"> ${n}</span>${j === wbAkt() ? " •" : ""}</button>`).join("")}</span>`;
-    const weidenTeil = `<div class="wb-jzzeile"><h3 class="wb-h">🌿 Weideplan</h3>${jzKn.replace('<span class="wb-jz">', '<span class="wb-jz"><button class="mini-knopf" data-wbkopie="1" title="Einteilung dieser Jahreszeit in eine andere kopieren">📋 Kopieren</button>')}</div>${wbLive() && spiel.boxen.some(bx => bx.pferd && !bx.tot) && !wbHelferBoxen().size ? `<div class="klasse">🏠 Niemand bringt die Pferde raus (Stallbursche, Azubi oder Pferdewirt fehlt) – sie starten jeden Morgen im Stall. Den Weideplan setzt du selbst um: Pferd in der Box antippen und auf die Weide bringen.</div>` : ""}${wbLive() ? "" : `<div class="klasse">📅 Plan für <b>${JZ[wbView()][0]}</b> – gilt ab Beginn der Jahreszeit. Wo du nichts änderst, bleibt es wie in der Jahreszeit davor.</div>`}
+    const weidenTeil = `<div class="wb-jzzeile"><h3 class="wb-h">🌿 Weideplan${wbLive() && wmMa() ? ' <button class="mini-knopf" data-wmfrag="1" title="Der Pferdewirt schlägt eine Einteilung der Herden vor">🧑‍🌾 Pferdewirt fragen</button>' : ""}</h3>${jzKn.replace('<span class="wb-jz">', '<span class="wb-jz"><button class="mini-knopf" data-wbkopie="1" title="Einteilung dieser Jahreszeit in eine andere kopieren">📋 Kopieren</button>')}</div>${wbLive() && spiel.boxen.some(bx => bx.pferd && !bx.tot) && !wbHelferBoxen().size ? `<div class="klasse">🏠 Niemand bringt die Pferde raus (Stallbursche, Azubi oder Pferdewirt fehlt) – sie starten jeden Morgen im Stall. Den Weideplan setzt du selbst um: Pferd in der Box antippen und auf die Weide bringen.</div>` : ""}${wbLive() ? "" : `<div class="klasse">📅 Plan für <b>${JZ[wbView()][0]}</b> – gilt ab Beginn der Jahreszeit. Wo du nichts änderst, bleibt es wie in der Jahreszeit davor.</div>`}
       ${ZL.length ? `<div class="wb-weiden">${ZL.map(karte).join("")}${egalK}</div>` : `<p class="wb-leer">Noch keine Weide oder kein Sandpaddock.</p>`}
       <h4 class="wb-h">🏠 Bleiben in der Box</h4><div class="wb-egal-l" id="wbBleibt">${imBox.map(x => { const k = `p:${x.i}`; const abw = wbAbweichung(x.p); return `<span class="wb-chip${abw ? " rehe" : ""}${sel(k)}" data-wbq="${k}" title="${esc(x.p.name)}${abw ? ` – ⚠️ ${esc(abw)}` : ""} – ziehen oder antippen und dann auf eine Weide legen">${kopfBild(x.p, true)}<span class="wb-cn">${esc(x.p.name)}${wbGs(x.p)}</span></span>`; }).join("") || `<small class="wb-leer">Alle Pferde haben einen Weideplan.</small>`}</div>`;
     const nurLesen = h => h.replace(/<button class="mini-knopf[^"]*" data-wbjz=.*?<\/button>/g, "").replace(/<button class="mini-knopf" data-wbkopie=.*?<\/button>/g, "").replace(/<input type="checkbox" data-wbwu=/g, '<input type="checkbox" disabled data-x=').replace(/ data-wb(?:q|z|loes|weg|modus|jz|name|go)="[^"]*"/g, "").replace(/<button class="wb-x"[^>]*>[^<]*<\/button>/g, "").replace(/<span class="wb-modus">.*?<\/span>/g, "");
@@ -22669,6 +22736,7 @@ function ausbAktion(i, stId) {
     if (jz % 4 === 0 && STUFE().zucht && (spiel.hof || spiel).zbJahr !== Math.floor(jz / 4)) { const n = alleEigenenPferde().filter(x => x.ort !== "Gnadenhof").map(x => x.p).filter(p => p && !fremd(p) && alterJahre(p) <= ZB_GEBUEHR_BIS && zuchtbuchVon(p) && p.zb && p.zb.ruht !== Math.floor(jz / 4) && !ZB_AUTO.includes((verbandVon(p) || {}).sys)).length; if (n) add(t0, "pferd", "💶", `Jahresgebühr Zuchtverband: ${n} ${n === 1 ? "Stute" : "Stuten"} · ${fmt(n * ZB.jahr)}`); }
     (spiel.deckAnfragen || []).filter(a => a.status === "ok" && a.hid === aktivHid()).forEach(a => { const q = P.get(a.pid); if (q) { add(a.tag, "pferd", "💞", `Decktermin: ${esc(a.stute.name)} × ${esc(q.name)}${a.art === "versand" ? " (Besamungsstation)" : ""}`); if (a.gast) add(a.tag - 1, "pferd", "🏠", `Gaststute ${esc(a.stute.name)} kommt (bleibt bis zum Tag nach dem Decken)`); } });
     try { papKalender(add); } catch (e) { } try { dpKalender(add, P); } catch (e) { console.error("Deckplan-Kalender:", e); }
+    try { gebaeude().filter(g => g.rep).forEach(g => add(g.rep.ab, "bau", "🔧", `Handwerker: ${gebName(g)}`)); } catch (e) { }   /* PB2g: Handwerkertermine */
     (spiel.zbHof || []).filter(h => h.hid === aktivHid()).forEach(h => { const q = P.get(h.pid); if (q) add(h.tag, "turnier", "🏅", `Hofbesuch des Zuchtverbands: ${esc(q.name)}`); });
     P.forEach(p => {
       try { atem14Kalender(p, add); } catch (e) { console.error("Kalender v1043:", e); }
@@ -26750,10 +26818,45 @@ function ausbAktion(i, stId) {
     else if (fertig.length) brief("Hofverwaltung", `Handwerker: ${fertig.length} Reparaturen fertig`, `der Handwerker ist fertig. Wieder in gutem Zustand (100 %): <ul>${fertig.map(g => `<li><b>${gebName(g)}</b></li>`).join("")}</ul>`);   // v672 (Dome): ein Brief statt vieler
   }
   const reparaturPreis = g => g.rep ? 0 : Math.round((g.preis || 0) * 0.02 * Math.ceil((100 - g.zustand) / 10));   // je 10 Punkte 2 % des Baupreises
+  /* PB2g (PW7 Punkt 7, Dome 14.12.2026): Anlagen-Rundgang. Der Pferdewirt Haltung und Service (oder Meister) geht einmal je Jahreszeit über den Hof, schaut aus Pferdesicht
+     auf Ställe, Plätze, Zäune und Weiden und schickt EINE Sammel-Nachricht (Ampel in Worten: gut / abgenutzt / dringend, 🛡️ bei Sicherheit, Kosten). Er bestellt den Handwerker nie allein.
+     Kleinkram bis zu einem Betrag erledigt er auf Wunsch selbst (nur Material, 40 % des Handwerkerpreises, `spiel.hof.apKlein`). Der Meister legt den Ausblick auf die nächsten zwei Jahreszeiten dazu.
+     Die Mängelliste als Karte in der Hofverwaltung und das 🔧-Zeichen im Hofplan kommen mit der Stall-Draufsicht. Zahlen selbst gesetzt. */
+  const ANL = { dringend: 40, abgenutzt: 70, material: 0.4, kleinStart: 150 };
+  const apSicher = g => !!(BAUTEN[g.typ] && (BAUTEN[g.typ].boxen || ["sandpaddock", "paddock", "ponypaddock", "reitplatz", "reithalle", "roundpen", "weide"].includes(g.typ)));
+  const apMa = () => [...aktive("pferdewirtHS"), ...aktive("stallmeister")].filter(m => !m.probetag && maDarf(m, "anlagenrundgang")).sort((a, b) => ((b.wissen || {}).klima || 0) - ((a.wissen || {}).klima || 0))[0] || null;
+  const apListe = () => gebaeude().filter(g => !g.bau && !g.abriss && !g.rep && !ohnePflege(g.typ) && g.zustand < ANL.abgenutzt).sort((a, b) => (apSicher(b) && b.zustand < ANL.dringend ? 1 : 0) - (apSicher(a) && a.zustand < ANL.dringend ? 1 : 0) || a.zustand - b.zustand);
+  const apKleinPreis = g => Math.round(reparaturPreis(g) * ANL.material);
+  function apRundgang(m, ausKnopf) {
+    const L = apListe(), ich = maPron(m), dr = L.filter(g => g.zustand < ANL.dringend), ab = L.filter(g => g.zustand >= ANL.dringend), H = spiel.hof || {}, limit = +H.apKlein || 0;
+    const hofhelfer = (spiel.mitarbeiter || []).some(x => x.typ === "hofhelfer" && maAktiv(x) && maDa(x) && maDarf(x, "reparieren"));
+    let selbst = [], t = `${maTitel(m)} <b>${esc(m.name)}</b> ist heute über den Hof gegangen und hat sich alles aus Sicht der Pferde angesehen. `;
+    if (limit > 0 && !hofhelfer) { selbst = L.filter(g => reparaturPreis(g) > 0 && reparaturPreis(g) <= limit && !g.rep); selbst.forEach(g => { const k = apKleinPreis(g); buchen(-k, "Material Kleinreparatur"); g.zustand = 100; }); }
+    const rest = L.filter(g => !selbst.includes(g)), dr2 = rest.filter(g => g.zustand < ANL.dringend), ab2 = rest.filter(g => g.zustand >= ANL.dringend);
+    if (selbst.length) t += `<br>🧰 Selbst erledigt (nur Material, ${fmt(selbst.reduce((a, g) => a + apKleinPreis(g), 0))}): ${selbst.map(g => gebName(g)).join(", ")}.`;
+    if (!rest.length) t += selbst.length ? "" : "<br>Alles in Ordnung – nichts zu melden.";
+    else { t += `<br><b>${dr2.length} dringend, ${ab2.length} abgenutzt:</b><ul>${rest.map(g => `<li>${g.zustand < ANL.dringend ? "🔴 dringend" : "🟡 abgenutzt"}${apSicher(g) ? " 🛡️" : ""} – <b>${gebName(g)}</b>, Handwerker ${fmt(reparaturPreis(g))}${apSicher(g) && g.zustand < ANL.dringend ? " (Sicherheit der Pferde)" : ""}</li>`).join("")}</ul>`;
+      if (hofhelfer) t += "Der Hofhelfer arbeitet die Liste nach und nach ab, Sicherheit zuerst."; else t += `{Du entscheidest|Sie entscheiden}, ob der Handwerker kommt: ${ich.er} bestellt ihn nie allein.`; }
+    const mk = (apMa() && (spiel.mitarbeiter || []).some(x => x.typ === "stallmeister" && maAktiv(x) && maDa(x))) ? (spiel.mitarbeiter || []).find(x => x.typ === "stallmeister" && maAktiv(x) && maDa(x)) : null;
+    if (mk) { const bald = gebaeude().filter(g => !g.bau && !ohnePflege(g.typ) && !g.rep && g.zustand >= ANL.dringend && g.zustand - 2 * (VERFALL[g.stufe || 1] || 2.5) < ANL.dringend); const sum = Math.round(bald.reduce((a, g) => a + reparaturPreis(g) + Math.round((g.preis || 0) * 0.02 * Math.ceil(2 * (VERFALL[g.stufe || 1] || 2.5) / 10)), 0));
+      if (bald.length) t += `<br>📊 Ausblick ${esc(mk.name)}: in den nächsten zwei Jahreszeiten werden voraussichtlich ${bald.length} weitere Anlagen dringend – dafür sollten etwa ${fmt(sum)} eingeplant werden.${geldFrei() < sum * 1.5 ? " Das Konto ist dafür im Moment knapp." : ""}`; }
+    const sach = rest.filter(g => !g.rep && reparaturPreis(g) > 0), kleinOK = !hofhelfer && limit === 0 && sach.some(g => reparaturPreis(g) <= ANL.kleinStart);
+    if (!rest.length && !selbst.length && !ausKnopf) return false;
+    brief("Hofverwaltung", rest.length ? `${m.name}: ${dr2.length} dringend, ${ab2.length} abgenutzt (Anlagen-Rundgang)` : `${m.name}: Anlagen-Rundgang`, t, sach.length && !hofhelfer ? { aktion: { typ: "apRep", dringend: dr2.filter(g => reparaturPreis(g) > 0).map(g => g.gid), alle: sach.map(g => g.gid), klein: kleinOK, m: m.id } } : {});
+    maAufgabeTat(m, "anlagenrundgang"); try { maLernt(m, "klima", 0.3 * 7 / tpj()); } catch (e) { } return true;
+  }
+  function apJahreszeit() { if (spiel.tutorial || !spiel.hof) return; const m = apMa(); if (m) apRundgang(m, false); }
+  function apBestellen(gids) {   /* alle Handwerker auf einmal, eine Rechnung; liefert Text */
+    const L = gids.map(id => gebaeude().find(g => g.gid === id)).filter(g => g && !g.rep && !g.bau && reparaturPreis(g) > 0), sum = L.reduce((a, g) => a + reparaturPreis(g), 0);
+    if (!L.length) return "Es gab nichts mehr zu reparieren.";
+    if (!spiel.admin && geldFrei() < sum) return "⚠️ Nicht genug Geld – der Handwerker kostet zusammen " + fmt(sum) + ".";
+    if (!spiel.admin) buchen(-sum, "Handwerker"); L.forEach(g => { g.rep = { ab: spiel.tag + 1, bis: spiel.tag + reparaturDauer(g) }; }); prot("Handwerker bestellt (Anlagen-Rundgang)");
+    return "✅ Der Handwerker kommt morgen (" + L.map(g => gebName(g)).join(", ") + "), zusammen " + fmt(sum) + ".";
+  }
   // Hofhelfer: repariert jeden Arbeitstag das schlechteste Gebäude
   function hofhelferTag() {
     const H = (spiel.mitarbeiter || []).filter(m => m.typ === "hofhelfer" && maAktiv(m) && maDa(m) && maDarf(m, "reparieren")); if (!H.length) return;
-    H.forEach(m => { const g = gebaeude().filter(x => !x.bau && !ohnePflege(x.typ) && x.zustand < 100).sort((a, b) => a.zustand - b.zustand)[0]; if (g) g.zustand = Math.min(100, g.zustand + (HOFHELFER_REPARATUR + (hatEig(m, "fleissig") ? 1 : 0)) * proTag(1)); });   // v960: fleißiger Hofhelfer +1 Punkt
+    H.forEach(m => { const g = gebaeude().filter(x => !x.bau && !ohnePflege(x.typ) && x.zustand < 100).sort((a, b) => (apSicher(b) && b.zustand < 70 ? 1 : 0) - (apSicher(a) && a.zustand < 70 ? 1 : 0) || a.zustand - b.zustand)[0];   /* PB2g: Sicherheitsmängel zuerst */ if (g) g.zustand = Math.min(100, g.zustand + (HOFHELFER_REPARATUR + (hatEig(m, "fleissig") ? 1 : 0)) * proTag(1)); });   // v960: fleißiger Hofhelfer +1 Punkt
   }
   // Wirkung der Stufe: Wohlbefinden, Verletzungen in der Box, Zufriedenheit der Mitarbeiter
   function boxWohl(p, b) {
@@ -29733,6 +29836,11 @@ ${e.blutTag != null ? `<small>🩸 Der Bluttest wird nachgereicht – ${e.blutTa
     if (A.typ === "bewerbung") { const Bw = (spiel.bewerbungen || {})[A.bid]; if (!Bw) return "";   // Auftrag 20
       if (Bw.status !== "neu") return `<p class="brief-aktion-info">${Bw.status === "ja" ? "✅ Eingestellt." : Bw.status === "nein" ? "Abgesagt." : "Hat eine andere Stelle angenommen."}</p>`;
       return `<div class="brief-aktion"><button class="knopf" data-baktion="bw-gespraech" data-bid="${br.id}">${Bw.gefragt ? "💬 Entscheiden" : "💬 Zum Gespräch einladen"}</button><button class="knopf zweit" data-baktion="bw-absage" data-bid="${br.id}">Absagen</button></div>`; }
+    if (A.typ === "apRep") { if (A.antwort) return `<p class="brief-aktion-info">${A.antwort}</p>`;
+      const gs = ids => (ids || []).map(id => gebaeude().find(g => g.gid === id)).filter(g => g && !g.rep && reparaturPreis(g) > 0), sd = gs(A.dringend).reduce((a, g) => a + reparaturPreis(g), 0), sa = gs(A.alle).reduce((a, g) => a + reparaturPreis(g), 0);
+      return `<div class="brief-aktion">${sd ? `<button class="knopf" data-baktion="ap-dr" data-bid="${br.id}">🔧 Dringende reparieren · ${fmt(sd)}</button>` : ""}${sa && sa !== sd ? `<button class="knopf${sd ? " zweit" : ""}" data-baktion="ap-alle" data-bid="${br.id}">🔧 Alle reparieren · ${fmt(sa)}</button>` : ""}${A.klein ? `<button class="knopf zweit" data-baktion="ap-klein" data-bid="${br.id}">🧰 Kleinkram bis ${fmt(ANL.kleinStart)} künftig selbst erledigen</button>` : ""}<button class="knopf zweit" data-baktion="ap-nein" data-bid="${br.id}">Nicht jetzt</button></div>`; }
+    if (A.typ === "wmPlan") { if (A.antwort) return `<p class="brief-aktion-info">${A.antwort}</p>`;
+      return `<div class="brief-aktion"><button class="knopf" data-baktion="wm-ja" data-bid="${br.id}">✅ Vorschlag übernehmen</button><button class="knopf zweit" data-baktion="wm-nein" data-bid="${br.id}">Nicht jetzt</button></div>`; }
     if (A.typ === "lkBestellen") { if (A.antwort) return `<p class="brief-aktion-info">${A.antwort}</p>`;
       const sum = runde2((A.liste || []).reduce((a, x) => a + (FUTTER[x.k] ? FUTTER[x.k].preis * x.menge : 0), 0));
       return `<div class="brief-aktion"><button class="knopf" data-baktion="lk-ja" data-bid="${br.id}">🛒 Bestellen · ${fmt(sum)}</button><button class="knopf zweit" data-baktion="lk-nein" data-bid="${br.id}">Nicht jetzt</button></div>`; }
@@ -29777,6 +29885,15 @@ ${e.blutTag != null ? `<small>🩸 Der Bluttest wird nachgereicht – ${e.blutTa
     if (b.dataset.baktion === "zw-ja" || b.dataset.baktion === "zw-nein") { const x = alleEigenenPferde().find(y => y.p.id === A.pid); if (x) zwillingAbdruecken(x.p, b.dataset.baktion === "zw-ja"); nachher(); return; }   // Auftrag 12
     if (b.dataset.baktion === "bw-gespraech") { const Bw = (spiel.bewerbungen || {})[A.bid]; if (Bw && Bw.gefragt) bewerbungEntscheid(A.bid, nachher); else gespraechDialog(A.bid, nachher); return; }   // Auftrag 20
     if (b.dataset.baktion === "bw-absage") { const Bw = (spiel.bewerbungen || {})[A.bid]; if (Bw && Bw.status === "neu") { Bw.status = "nein"; prot("Bewerbung abgesagt", { p: Bw.x.name }); speichern(); } nachher(); return; }
+    if (/^ap-(dr|alle|klein|nein)$/.test(b.dataset.baktion)) { const k = b.dataset.baktion;
+      if (k === "ap-nein") A.antwort = "Nicht bestellt – die Liste bleibt, der nächste Rundgang kommt zur nächsten Jahreszeit.";
+      else if (k === "ap-klein") { (spiel.hof = spiel.hof || {}).apKlein = ANL.kleinStart; const L = (A.alle || []).map(id => gebaeude().find(g => g.gid === id)).filter(g => g && !g.rep && reparaturPreis(g) > 0 && reparaturPreis(g) <= ANL.kleinStart); let sum = 0; L.forEach(g => { const m = apKleinPreis(g); sum += m; buchen(-m, "Material Kleinreparatur"); g.zustand = 100; }); prot("Kleinreparaturen selbst erledigen (Pferdewirt)"); A.antwort = `✅ Ab jetzt erledigt er Kleinkram bis ${fmt(ANL.kleinStart)} selbst (nur Material, 40 % vom Handwerkerpreis).${L.length ? " Gleich erledigt: " + L.map(g => gebName(g)).join(", ") + " – Material " + fmt(sum) + "." : ""}`; }
+      else A.antwort = apBestellen(k === "ap-dr" ? A.dringend : A.alle);
+      speichern(); nachher(); return; }
+    if (/^wm-(ja|nein)$/.test(b.dataset.baktion)) {
+      if (b.dataset.baktion === "wm-nein") A.antwort = "Nicht übernommen – der Weideplan bleibt, wie er ist.";
+      else { let n = 0; (A.zuweis || []).forEach(x => { const q = alleEigenenPferde().find(y => y.p.id === x.pid); if (q && wbZiele().some(z => z.id === x.zid)) { wbJetzt(() => wbSetzen(q.p, x.zid, "t")); n++; } }); try { wbSyncAlle(); } catch (e) { } prot("Weideplan übernommen (Vorschlag Pferdewirt)"); A.antwort = n ? `✅ Übernommen – ${n} ${n === 1 ? "Pferd ist" : "Pferde sind"} neu eingeteilt (Whiteboard → Weideplan).` : "Es gab nichts mehr zu ändern."; }
+      speichern(); nachher(); return; }
     if (/^lk-(ja|nein)$/.test(b.dataset.baktion)) { const F = futterkammer();
       if (b.dataset.baktion === "lk-nein") { A.antwort = "Nicht bestellt – die Meldung kommt wieder, wenn es knapp bleibt."; if (F.lk && F.lk.gemeldet) (A.liste || []).forEach(x => delete F.lk.gemeldet[x.k]); }
       else { const fehler = []; (A.liste || []).forEach(x => { const f = FUTTER[x.k] ? futterKaufen(x.k, x.menge) : ""; if (f) fehler.push(`${FUTTER[x.k].n}: ${f}`); }); prot("Futter nachbestellt (Vorschlag Pferdewirt)");

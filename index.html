@@ -1505,7 +1505,7 @@
 <script>
   window.ladeFehler = []; addEventListener("error", e => { if (!window.spielGestartet) window.ladeFehler.push(e.message); });   // v307: Fehler beim Start für das Sicherheitsnetz merken
   // Versionsprüfung: lädt automatisch neu, wenn auf GitHub eine neuere Version liegt
-  const SPIEL_VERSION = "1114";
+  const SPIEL_VERSION = "1115";
   const fahrRichter = e => FAHREN_AN ? e : [e[0].replace(", Fahren", ""), e[1].replace(/Fahren: Gewonnen hat.*?(?=Distanzritt:)/, "")];
   const FAHREN_AN = false || (typeof window !== "undefined" && window.FAHREN_AN_TEST === true);   /* Dome 15.12.2026: Fahren im 2D noch nicht ins Spiel nehmen (Kutschen fehlen) – hier auf true setzen, dann ist alles wieder da; Spielstände bleiben unberührt, Tests schalten über window.FAHREN_AN_TEST ein */
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(v => {
@@ -1515,15 +1515,15 @@
     }
   }).catch(() => {});
 </script>
-<script src="lz-string.min.js?v=1114"></script>
-<script src="ausbildungsstaelle.js?v=1114"></script>
-<script src="aufzuchtbetriebe.js?v=1114"></script>
-<script src="pferd.js?v=1114"></script>
-<script src="boxstufen.js?v=1114"></script>
-<script src="kopfneu.js?v=1114"></script>
-<script src="waschbild.js?v=1114"></script>
-<script src="avatare.js?v=1114"></script>
-<script src="daten/brandzeichen.js?v=1114" defer></script>
+<script src="lz-string.min.js?v=1115"></script>
+<script src="ausbildungsstaelle.js?v=1115"></script>
+<script src="aufzuchtbetriebe.js?v=1115"></script>
+<script src="pferd.js?v=1115"></script>
+<script src="boxstufen.js?v=1115"></script>
+<script src="kopfneu.js?v=1115"></script>
+<script src="waschbild.js?v=1115"></script>
+<script src="avatare.js?v=1115"></script>
+<script src="daten/brandzeichen.js?v=1115" defer></script>
 <script>
   // ---------- Spielzustand ----------
   const SPEICHER = "zuchtstall-v2";   // Autospeicher (PLAN-SPIELSTAND.md S1): der laufende Stand, wird nach jeder Aktion geschrieben
@@ -13094,9 +13094,41 @@ const TAUB_ZWEI = .8, TAUB_BLAU = 3, TAUB_SW5 = .6;   /* FG6: zwei Allele 70–9
       [["Trotzdem losfahren", () => { weg(); weiter(); }], ["Abbrechen", null, "zweit"]]);
   }
   // Turniertag morgens: genannte Pferde fahren los (Weide → vorher reingeholt) – krank/schwach/Klinik: nicht gestartet
+  /* PB2c (PW7 Punkt 3, Dome 14.12.2026): Begleitung. Turnier: Pferdepfleger, sonst anderer Mitarbeiter mit Aufgabe „Turnierbegleitung“ (am wenigsten ausgelastet);
+     Zucht-Termine (Schau, Körung …): Pferdewirt Zucht, sonst Meister (führt vor). Wer mitfährt, fehlt im Stall (maDa). Ohne Begleiter: Pferd und Reiter nervöser
+     (Aufregungs-Modell PW4, geübte Pferde trifft es weniger), Vorführen nur halb so wirksam. Zahlen selbst gesetzt, klein. */
+  const BEGL = { pferd: 0.04, reiter: 0.01, vfue: 0.5, lern: 0.3 };
+  const beglArt = t => (t.art === "fohlenschau" || zbTermin(t)) ? "zucht" : "turnier";
+  function beglKand(art) {
+    const last = m => ["stall", "pfleger"].reduce((n, a) => n + maZuteilung(a).filter(x => x.m === m).length, 0);
+    const L = (spiel.mitarbeiter || []).map(maErgaenzen).filter(m => maDa(m) && !m.probetag && (MA_AUFGABEN_TYP[m.typ] || []).includes("turnierbegleitung") && maDarf(m, "turnierbegleitung"));
+    const nach = l => l.map(m => [m, last(m)]).sort((a, b) => a[1] - b[1]).map(x => x[0]);
+    return art === "zucht" ? [...nach(L.filter(m => m.typ === "pferdewirt")), ...nach(L.filter(m => m.typ === "stallmeister"))]
+      : [...nach(L.filter(m => m.typ === "pfleger")), ...nach(L.filter(m => ["pferdewirtHS", "pferdewirt", "stallmeister"].includes(m.typ)))];
+  }
+  let beglCache = null;
+  function beglText(t) {   /* Kalender: wer fährt voraussichtlich mit */
+    if (t.haus || spiel.tutorial) return "";
+    const art = beglArt(t); if (!beglCache || beglCache.tag !== spiel.tag) beglCache = { tag: spiel.tag };
+    if (!(art in beglCache)) { try { beglCache[art] = beglKand(art)[0] || null; } catch (e) { beglCache[art] = null; } }
+    const m = beglCache[art]; return m ? ` · 🧑 ${esc(m.name)} fährt mit` : (spiel.mitarbeiter || []).length ? " · niemand fährt mit" : "";
+  }
+  function beglMorgen(t, gegangen) {
+    if (!gegangen.length || t.haus || spiel.tutorial) return;
+    const art = beglArt(t), m = beglKand(art)[0] || null, namen = gegangen.map(p => esc(p.name)).join(", ");
+    if (m) {
+      m.begleitTag = spiel.tag; maAufgabeTat(m, "turnierbegleitung"); try { maLernt(m, "verhalten", BEGL.lern * 7 / tpj()); } catch (e) { }
+      maMelde(m, `${m.name} begleitet ${t.name}`, `${maTitel(m)} <b>${esc(m.name)}</b> fährt heute mit zum <b>${esc(t.name)}</b> und ${art === "zucht" ? "führt vor" : "betreut"}: ${namen}. Im Stall fehlt ${maPron(m).er} heute – die Kollegen übernehmen die Arbeit.`);
+    } else {
+      gegangen.forEach(p => { p.turnierOhne = spiel.tag; });
+      if ((spiel.mitarbeiter || []).length || !spiel.beglHinweis) { spiel.beglHinweis = true;
+        maMelde(null, `${t.name}: niemand fährt mit`, `zum <b>${esc(t.name)}</b> (${namen}) kann heute kein Mitarbeiter mitfahren. {Du fährst|Sie fahren} selbst – ohne Betreuung sind Pferd und Reiter nervöser${art === "zucht" ? " und das Vorführen klappt weniger gut, weil {du|Sie} nicht vorbereitet {bist|sind}" : ""}. Ein Pferdepfleger oder ein Mitarbeiter mit der Aufgabe „Turnier und Schau begleiten“ nimmt {dir|Ihnen} das ab.`); }
+    }
+  }
   function turnierMorgen() {
     (spiel.turniere || []).filter(t => t.tag === spiel.tag && t.nennung.length && (FAHREN_AN || t.typ !== "fahren")).forEach(t => {
       try { fahrGespannPruefen(t); } catch (er) { console.error("Gespann:", er); }
+      const gegangen = [];
       [...new Set(t.nennung.map(n => n.pid))].forEach(pid => {
         const box = spiel.boxen.find(b => b.pferd && b.pferd.id === pid && !b.tot), p = box && box.pferd;
         if (!p) { const ex = (spiel.extern || []).find(e => e.pferd.id === pid), q = ex && ex.pferd;   // v399 (Dome): genannt, aber außer Haus
@@ -13112,8 +13144,9 @@ const TAUB_ZWEI = .8, TAUB_BLAU = 3, TAUB_SW5 = .6;   /* FG6: zwei Allele 70–9
         if (sp) { const zbV = zbP && (verbandVon(p) || {}).v;   /* Prüfung: Absender ist der Verband, „angemeldet“ statt „genannt“ */
           brief(zbV || "Turnierbüro", `${p.name}: nicht ${zbP ? "vorgestellt" : "gestartet"}`, `{du|Sie} hatte{st|n} <b>${esc(p.name)}</b> ${zbP ? "zur" : "beim"} <b>${esc(t.name)}</b> ${zbP ? "angemeldet" : "genannt"}. ${esc(p.name)} konnte heute nicht ${zbP ? "teilnehmen" : "starten"}: ${esc(p.name)} ${sp}. ${zbP ? "Die Gebühr" : "Das Nenngeld"} wird nicht erstattet.`, { pferde: [p] });
           t.nennung = t.nennung.filter(n => n.pid !== pid); return; }
-        p.turnier = { tid: t.id, tag: spiel.tag + (zbP && (zbP.zb === "station" || zbP.zb === "hlp") ? 1 : 0) }; if (!t.haus) fahrtStress(p, "turnier"); if (!fremd(p) && !zbP) tippMerken("turnierBox"); if (fs || (zbP && box.fohlen)) fahrtStress(box.fohlen, "turnier");   // Fohlenschau: das Fohlen fährt mit
+        p.turnier = { tid: t.id, tag: spiel.tag + (zbP && (zbP.zb === "station" || zbP.zb === "hlp") ? 1 : 0) }; gegangen.push(p); if (!t.haus) fahrtStress(p, "turnier"); if (!fremd(p) && !zbP) tippMerken("turnierBox"); if (fs || (zbP && box.fohlen)) fahrtStress(box.fohlen, "turnier");   // Fohlenschau: das Fohlen fährt mit
       });
+      try { beglMorgen(t, gegangen); } catch (er) { console.error("Begleitung:", er); }
     });
   }
   /* 9.12.2026 (Dome: Noten nachvollziehbar wie beim echten Richter): kurze Begründung aus den Werten des Pferdes; Notenwörter nach LPO § 57, Abzüge wie im Stilspringen (Abwurf −0,5). Quellen notizen/recherche/RICHTER-*-2026-12-09.md */
@@ -13280,7 +13313,7 @@ const TAUB_ZWEI = .8, TAUB_BLAU = 3, TAUB_SW5 = .6;   /* FG6: zwei Allele 70–9
       if (starts.length && starts.every(P => P.zb)) { try { zbTerminErgebnis(p, box, t, starts[0], rz); } catch (e) { console.error("Zuchtverband:", e); } return; }   // v1004
       const reakt = reaktion(p, "turnier");
       const erfahrung = Math.min(1, (p.turnierStarts || 0) / 8), V = charE(p, "nerven"), M = charE(p, "mut");
-      const stress = 1 - 0.08 * Math.max(V.tief, M.tief) * (1 - erfahrung) + 0.03 * vorliebe(p, "turnier");
+      const stress = 1 - 0.08 * Math.max(V.tief, M.tief) * (1 - erfahrung) + 0.03 * vorliebe(p, "turnier") - (p.turnierOhne === spiel.tag ? BEGL.pferd * vfueA(p) + BEGL.reiter : 0);   /* PB2c: ohne Betreuer sind Pferd und Reiter nervöser */
       const zeilen = [], lkMeld = []; let geldSumme = 0, offen = 0;
       starts.forEach(P => {
         if (P.fohlenschau) { zeilen.push(fohlenschauErgebnis(p, box, t, P, rz)); return; }
@@ -14852,6 +14885,7 @@ const TAUB_ZWEI = .8, TAUB_BLAU = 3, TAUB_SW5 = .6;   /* FG6: zwei Allele 70–9
   function vfuePk(p, mutter) {   /* Notenwirkung am Schautag: nur der Gewinn durch Übung; die Mutterstute wirkt aufs Fohlen mit */
     let pk = (vfueA0(p) - vfueA(p)) * 1.2; const m = mutter === undefined ? vfueMutter(p) : mutter;
     if (m) pk += 0.5 * (vfueA0(m) - vfueA(m)) * 1.2 - 0.3 * Math.max(0, vfueA(m) - 0.5);
+    if ((p && p.turnierOhne === spiel.tag) || (m && m.turnierOhne === spiel.tag)) pk *= BEGL.vfue;   /* PB2c: ohne Begleiter führt der Spieler unvorbereitet vor */
     return Math.max(-0.4, Math.min(0.6, pk));
   }
   function vfueWort(p) {
@@ -16961,6 +16995,44 @@ if (HENGST.lewitzer) HENGST.lewitzer.gentest = { pflicht: ["ca"], empf: [] };   
     kauf("leckstein", pferde + 1 - (F.lager.leckstein || 0));   // vor jeder Jahreszeit ein Stein je Box
     if (kosten > 0.004) buchen(-Math.round(kosten * 100) / 100, "Futter (Ausbildungsbetrieb)");
   }
+  /* PB2e (PW7 Punkt 5, Dome 14.12.2026): Lagerkontrolle. Der Pferdewirt Haltung und Service (oder Meister) schaut jeden Morgen auf Futter- und Einstreulager,
+     rechnet den Verbrauch nach den Futterplänen und schlägt rechtzeitig die Nachbestellung vor (Menge, Preis, Lieferung morgen früh). Er bestellt NIE allein: Knopf im Brief.
+     Wissen Futter: bestimmt, wie früh er meldet und wie groß er einkauft; ab 50 Hinweise zur Jahreszeit. Weist auf zu kleines Lager und auf Verderb hin. Zahlen selbst gesetzt. */
+  const LK = { reserveTage: [5, 7, 10], zielTage: [14, 14, 21], verderbTage: 40, schritt: 5 };
+  const lkStufe = m => { const w = (m && m.wissen && m.wissen.futter) || 0; return w < 30 ? 0 : w < 60 ? 1 : 2; };
+  const lkMa = () => [...aktive("pferdewirtHS"), ...aktive("stallmeister")].filter(m => !m.probetag && maDarf(m, "lagerkontrolle")).sort((a, b) => ((b.wissen || {}).futter || 0) - ((a.wissen || {}).futter || 0))[0] || null;
+  function lkVorschlag(m) {   /* liefert { liste: [{k, menge, tage, preis}], knapp: [Sorten ohne Platz], verderb: [Sorten] } – ändert nichts */
+    const F = futterkammer(), V = futterVerbrauchTag(), st = lkStufe(m), reserve = LK.reserveTage[st], ziel = LK.zielTage[st], liste = [], knapp = [], verderb = [];
+    const frei = { lager: lagerPlatzMax("lager") - lagerBelegt("lager") - lagerUnterwegs("lager"), kammer: lagerPlatzMax("kammer") - lagerBelegt("kammer") - lagerUnterwegs("kammer") };
+    const unterw = k => (F.liefer || []).filter(x => x.k === k).reduce((a, x) => a + x.menge, 0);
+    Object.entries(V.je).filter(([k, t]) => t > 0 && FUTTER[k] && !FUTTER[k].stueck && FUTTER[k].art !== "spezial").sort((a, b) => ((F.lager[a[0]] || 0) + unterw(a[0])) / a[1] - ((F.lager[b[0]] || 0) + unterw(b[0])) / b[1]).forEach(([k, t]) => {
+      const da = (F.lager[k] || 0) + unterw(k), tage = da / t;
+      if (VERDERB_SORTEN.includes(k) && tage > LK.verderbTage) verderb.push(k);
+      if (tage >= reserve) { if (F.lk && F.lk.gemeldet) delete F.lk.gemeldet[k]; return; }
+      if (F.lk && F.lk.gemeldet && F.lk.gemeldet[k]) return;
+      const o = lagerOrt(k), wunsch = Math.ceil(Math.max(0, t * ziel - da) / LK.schritt) * LK.schritt, menge = Math.floor(Math.min(wunsch, Math.max(0, frei[o])) / LK.schritt) * LK.schritt;
+      if (menge < LK.schritt || (da + menge) / t < reserve) { knapp.push(k); if (menge < LK.schritt) return; }
+      frei[o] -= menge; liste.push({ k, menge, tage: Math.floor(tage), preis: runde2(FUTTER[k].preis * menge) });
+    });
+    return { liste, knapp, verderb, st, ziel };
+  }
+  function lkTag() {
+    if (spiel.tutorial || !spiel.hof) return; const m = lkMa(); if (!m) return;
+    const F = futterkammer(); F.lk = F.lk || { gemeldet: {}, jz: -1 }; maAufgabeTat(m, "lagerkontrolle");
+    const V = lkVorschlag(m), neuJz = F.lk.jz !== jzJetzt(); if (!V.liste.length && !(neuJz && (V.knapp.length || V.verderb.length))) return;
+    const namen = k => k === "raufutter" ? "Heu" : (FUTTER[k] ? FUTTER[k].n : k), kgT = x => fmtKg(x), s = datum().s, ich = maPron(m);
+    let t = `${maTitel(m)} <b>${esc(m.name)}</b> hat heute Morgen das Lager angesehen. `;
+    if (V.liste.length) {
+      t += `Das reicht nicht mehr lange: <ul>${V.liste.map(x => `<li><b>${esc(namen(x.k))}</b> – noch etwa ${x.tage} ${x.tage === 1 ? "Tag" : "Tage"}; ${ich.er} würde <b>${kgT(x.menge)}</b> nachbestellen (${fmt(x.preis)})</li>`).join("")}</ul>`;
+      const sum = runde2(V.liste.reduce((a, x) => a + x.preis, 0)); t += `Die Lieferung käme morgen früh, zusammen ${fmt(sum)}. {Du entscheidest|Sie entscheiden}: ${ich.er} bestellt nichts ohne {dein|Ihr} Ja.`;
+      if (V.st >= 2 && (s === 1 || s === 2) && V.liste.some(x => FUTTER[x.k].art === "raufutter")) t += " Im Sommer und Herbst gibt es Heu reichlich – deshalb schlägt " + ich.er + " gleich eine größere Menge vor.";
+    }
+    if (V.knapp.length && (neuJz || !V.liste.length)) t += ` <br>⚠️ Für ${V.knapp.map(k => esc(namen(k))).join(", ")} ist im Lager zu wenig Platz – so reicht der Vorrat nie lange. Ein größeres Heu- und Strohlager bzw. mehr Futterkammern würden helfen.`;
+    if (V.verderb.length && neuJz) t += ` <br>🍂 Von ${V.verderb.map(k => esc(namen(k))).join(", ")} liegt mehr, als in ${LK.verderbTage} Tagen verbraucht wird – davon verdirbt ein Teil. Besser weniger auf einmal kaufen.`;
+    F.lk.jz = jzJetzt(); V.liste.forEach(x => { F.lk.gemeldet[x.k] = spiel.tag; });
+    brief("Hofverwaltung", V.liste.length ? `${m.name}: Futter nachbestellen?` : `${m.name}: Hinweis zum Lager`, t, V.liste.length ? { aktion: { typ: "lkBestellen", liste: V.liste.map(x => ({ k: x.k, menge: x.menge })), m: m.id } } : {});
+    try { maLernt(m, "futter", 0.2 * 7 / tpj()); } catch (e) { }
+  }
   // morgens: bestellte Lieferungen kommen an (vor dem Füttern)
   function futterLieferung() {
     const F = futterkammer(); if (!(F.liefer || []).length) return;
@@ -18039,9 +18111,10 @@ if (HENGST.lewitzer) HENGST.lewitzer.gentest = { pflicht: ["ca"], empf: [] };   
   const MA_AUFGABEN = {
     fuettern: "Füttern", misten: "Misten", weide: "Weidegang (morgens raus, abends wieder rein)",
     putzen: "Putzen (bürsten, kämmen, Hufe auskratzen)", waschen: "Waschen (verschwitzt oder schmutzig, mit Waschplatz)", maehne: "Mähne und Schopf kürzen", hufe: "Hufe auskratzen", decke: "Decke wechseln (Pension)", leicht: "leichte Arbeit (Bodenarbeit, Freiarbeit, Spaziergang, Longieren)", behandeln: "Medikamente geben (Behandlungsplan, Wurmkur)",
-    gesundheitskontrolle: "Gesundheits-Rundgang (schaut täglich nach den Pferden, die er nicht selbst versorgt; meldet Auffälliges)", besamen: "Stuten besamen (nur mit Besamungswart-Lehrgang oder als Meister; spart den Tierarzt)", geburt: "Nachtdienst bei Geburten", abc: "Fohlen-ABC (Halfter, Führen, Hufe geben)", duschen: "Fohlen duschen üben (mit Waschplatz)", training: "Reittraining und intensives Training", reparieren: "Gebäude ausbessern", termine: "Hufschmied-Termine organisieren (ruft den Hufschmied, legt Termine zusammen)", plaene: "Futterpläne jede Jahreszeit prüfen", futtervorschlag: "Futterpläne vorschlagen (Mengen je Pferd; du übernimmst per Knopf)", einstellerberatung: "Einsteller betreuen und beraten (Eindruck, Warnung vor Kündigung, Vorschläge)", verpaaren: "Verpaarungen vorschlagen (Hengste für die Stuten)", eignung: "Zuchteignung beurteilen (Einschätzung der eigenen Zuchtpferde)", deckplan: "Decken planen und Deckanfragen beurteilen (Verpaarungen im Kalender)", papiere: "Papiere melden (Deckschein, Fohlenmeldung, Fristen und Gebühren)", vorfuehren: "Vorführen üben (ruhig an der Hand für Schau, Prüfung und Körung)", erinnerung: "An Zuchttermine erinnern (Untersuchung, Abfohlbox, Fohlenschau, Stutbuch, Körung, Leistungsprüfung)", aepfeln: "Weide abäppeln (1 Weide am Tag; Stallbursche und Azubi äppeln und misten den Sandpaddock mit, wenn sie Boxen misten)" };
-  const MA_AUFGABEN_TYP = { stallbursche: ["fuettern", "misten", "weide"], azubi: ["fuettern", "misten", "weide"], pfleger: ["putzen", "waschen", "maehne", "decke", "behandeln", "geburt"],
-    pferdewirtHS: ["fuettern", "misten", "weide", "putzen", "waschen", "maehne", "decke", "leicht", "behandeln", "futtervorschlag", "einstellerberatung", "gesundheitskontrolle"], pferdewirt: ["fuettern", "misten", "weide", "putzen", "abc", "duschen", "geburt", "behandeln", "decke", "leicht", "verpaaren", "eignung", "deckplan", "erinnerung", "vorfuehren", "papiere", "besamen", "gesundheitskontrolle"], bereiter: ["training"], renntrainer: ["training"], westerntrainer: ["training"], hofhelfer: ["reparieren"], stallmeister: ["termine", "decke", "fuettern", "misten", "weide", "putzen", "waschen", "maehne", "behandeln", "verpaaren", "eignung", "deckplan", "erinnerung", "vorfuehren", "papiere", "besamen", "futtervorschlag", "einstellerberatung", "gesundheitskontrolle"], futterexperte: ["plaene"] };
+    lagerkontrolle: "Futter- und Einstreulager im Blick (schlägt rechtzeitig die Nachbestellung vor, bestellt nie allein)",
+    gesundheitskontrolle: "Gesundheits-Rundgang (schaut täglich nach den Pferden, die er nicht selbst versorgt; meldet Auffälliges)", turnierbegleitung: "Turnier und Schau begleiten (fährt mit, betreut bzw. führt vor; fehlt dann im Stall)", besamen: "Stuten besamen (nur mit Besamungswart-Lehrgang oder als Meister; spart den Tierarzt)", geburt: "Nachtdienst bei Geburten", abc: "Fohlen-ABC (Halfter, Führen, Hufe geben)", duschen: "Fohlen duschen üben (mit Waschplatz)", training: "Reittraining und intensives Training", reparieren: "Gebäude ausbessern", termine: "Hufschmied-Termine organisieren (ruft den Hufschmied, legt Termine zusammen)", plaene: "Futterpläne jede Jahreszeit prüfen", futtervorschlag: "Futterpläne vorschlagen (Mengen je Pferd; du übernimmst per Knopf)", einstellerberatung: "Einsteller betreuen und beraten (Eindruck, Warnung vor Kündigung, Vorschläge)", verpaaren: "Verpaarungen vorschlagen (Hengste für die Stuten)", eignung: "Zuchteignung beurteilen (Einschätzung der eigenen Zuchtpferde)", deckplan: "Decken planen und Deckanfragen beurteilen (Verpaarungen im Kalender)", papiere: "Papiere melden (Deckschein, Fohlenmeldung, Fristen und Gebühren)", vorfuehren: "Vorführen üben (ruhig an der Hand für Schau, Prüfung und Körung)", erinnerung: "An Zuchttermine erinnern (Untersuchung, Abfohlbox, Fohlenschau, Stutbuch, Körung, Leistungsprüfung)", aepfeln: "Weide abäppeln (1 Weide am Tag; Stallbursche und Azubi äppeln und misten den Sandpaddock mit, wenn sie Boxen misten)" };
+  const MA_AUFGABEN_TYP = { stallbursche: ["fuettern", "misten", "weide"], azubi: ["fuettern", "misten", "weide"], pfleger: ["putzen", "waschen", "maehne", "decke", "behandeln", "geburt", "turnierbegleitung"],
+    pferdewirtHS: ["fuettern", "misten", "weide", "putzen", "waschen", "maehne", "decke", "leicht", "behandeln", "futtervorschlag", "einstellerberatung", "gesundheitskontrolle", "turnierbegleitung", "lagerkontrolle"], pferdewirt: ["fuettern", "misten", "weide", "putzen", "abc", "duschen", "geburt", "behandeln", "decke", "leicht", "verpaaren", "eignung", "deckplan", "erinnerung", "vorfuehren", "papiere", "besamen", "gesundheitskontrolle", "turnierbegleitung"], bereiter: ["training"], renntrainer: ["training"], westerntrainer: ["training"], hofhelfer: ["reparieren"], stallmeister: ["termine", "decke", "fuettern", "misten", "weide", "putzen", "waschen", "maehne", "behandeln", "verpaaren", "eignung", "deckplan", "erinnerung", "vorfuehren", "papiere", "besamen", "futtervorschlag", "einstellerberatung", "gesundheitskontrolle", "turnierbegleitung", "lagerkontrolle"], futterexperte: ["plaene"] };
   const maDarf = (m, k) => !(m && m.aus && m.aus[k]);
   // v719 (Dome 23.10.): Wünsche an die Mitarbeiter je eigenem Pferd (Whiteboard · Boxen, Haken); ohne Eintrag gilt „ja“ (wie bisher) – nur Solarium ist standardmäßig aus
   const WUNSCH = { fuettern: ["🍽️", "Füttern", "stall"], misten: ["🧹", "Misten", "stall"], weide: ["🌿", "Auslauf", "stall"], putzen: ["🧽", "Putzen", "pfleger"], maehne: ["✂️", "Mähne/Schopf", "pfleger"], waschen: ["🚿", "Waschen", "pfleger"], solarium: ["☀️", "Solarium", "pfleger"], leicht: ["🐎", "leichte Arbeit", "pfleger"], training: ["🏇", "Training", "bereiter"], abc: ["🍼", "Fohlen-ABC", "fohlen"], duschen: ["🚿", "Fohlen duschen", "fohlen"] }, WUNSCH_AUS = ["solarium", "duschen"];   // v959 (Dome 8.11.): Art „fohlen“ – nur der Pferdewirt Zucht, zählt nicht für die Zuteilung (wunschArt)
@@ -18109,7 +18182,7 @@ if (HENGST.lewitzer) HENGST.lewitzer.gentest = { pflicht: ["ca"], empf: [] };   
     if (neu >= cap && alt < cap && cap < 100) { (m.grenze = m.grenze || {})[k] = jzJetzt(); maMeld.push({ m, k, grenze: true }); } }
   // Lerntempo je Jahreszeit gleich (4/7/10 Tage): Tageswert × 7 ÷ Tage je Jahreszeit · Zielwerte: Fachkraft in ihren Berufsbereichen „erfahren“ (40) nach ~1 Jahr, „sehr erfahren“ (60) nach 3–4, Experte (80) nach 8–10 Jahren
   const MA_LERN = { beruf: 0.45, rest: 0.12, azubiFach: 0.2, azubiRest: 0.1, stallmeister: 0.2, zuchtOhne: 0.4 };
-  const AUFG_BEREICH = { fuettern: ["futter"], misten: ["klima"], weide: ["huf"], putzen: ["haut", "huf"], waschen: ["haut"], maehne: ["haut"], decke: ["haut"], leicht: ["verhalten", "ruecken"], geburt: ["zucht"], abc: ["zucht", "verhalten"], verpaaren: ["zucht"], eignung: ["zucht"], deckplan: ["zucht"], erinnerung: ["zucht"], besamen: ["zucht"], vorfuehren: ["zucht"], papiere: ["zucht"], duschen: ["zucht", "verhalten"], training: ["ruecken"], termine: ["huf"], plaene: ["futter"], futtervorschlag: ["futter"], einstellerberatung: ["einsteller"], gesundheitskontrolle: ["verhalten"], aepfeln: ["klima"] };
+  const AUFG_BEREICH = { fuettern: ["futter"], misten: ["klima"], weide: ["huf"], putzen: ["haut", "huf"], waschen: ["haut"], maehne: ["haut"], decke: ["haut"], leicht: ["verhalten", "ruecken"], geburt: ["zucht"], abc: ["zucht", "verhalten"], verpaaren: ["zucht"], eignung: ["zucht"], deckplan: ["zucht"], erinnerung: ["zucht"], besamen: ["zucht"], vorfuehren: ["zucht"], papiere: ["zucht"], duschen: ["zucht", "verhalten"], training: ["ruecken"], termine: ["huf"], plaene: ["futter"], futtervorschlag: ["futter"], einstellerberatung: ["einsteller"], gesundheitskontrolle: ["verhalten"], turnierbegleitung: ["verhalten"], lagerkontrolle: ["futter"], aepfeln: ["klima"] };
   function maLernTag(m, zucht) {   // ein Arbeitstag: Berufsbereiche schnell, übrige Bereiche aus den eigenen Aufgaben langsam (bis zur Grenze)
     const t = 7 / tpj(), bb = maBB(m), auf = new Set((MA_AUFGABEN_TYP[m.typ] || []).filter(k => maDarf(m, k)).flatMap(k => AUFG_BEREICH[k] || []));
     if (m.typ === "azubi") { azubiLernTag(m); return; }   // S6
@@ -18347,7 +18420,7 @@ if (HENGST.lewitzer) HENGST.lewitzer.gentest = { pflicht: ["ca"], empf: [] };   
   const zufrText = m => { const z = zufr(m); return z >= 65 ? "wirkt zufrieden" : z >= 40 ? "wirkt ganz okay" : "wirkt unzufrieden"; };
   const maUrlaub = m => !!(m.urlaub && m.urlaub.ok !== false && spiel.tag >= m.urlaub.von && spiel.tag <= m.urlaub.bis);
   const maKrank = m => !!(m.krankBis && spiel.tag <= m.krankBis && spiel.tag >= (m.krankAb != null ? m.krankAb : 0));
-  const maDa = m => maAktiv(m) && !maUrlaub(m) && !maKrank(m) && !maLehrgang(m) && !maBesKurs(m) && !maSchule(m);   // S5 Lehrgang, S6 Berufsschule: im Lehrgang fehlt er wie im Urlaub
+  const maDa = m => maAktiv(m) && !maUrlaub(m) && !maKrank(m) && !maLehrgang(m) && !maBesKurs(m) && !maSchule(m) && !(m.begleitTag === spiel.tag);   // S5 Lehrgang, S6 Berufsschule: im Lehrgang fehlt er wie im Urlaub
   const URLAUB_CHANCE = 0.06, KRANK_CHANCE = 0.015, KUENDIGEN_AB = 25;
   // S7 (PLAN-MITARBEITER): Probezeit für neue Fachkräfte (2 Jahreszeiten, kein Urlaub, 1. Jz 75 % Gehalt und 1 Box weniger, fristlose Kündigung beidseitig)
   // und Urlaub als ein Block je Jahr (Tempo 4/7/10: 2/3/4 Tage), geplant per Sammelbrief „Urlaubsplanung“ zu Beginn jeder Jahreszeit für die nächste. Zahlen: Startwerte, leicht änderbar
@@ -19433,7 +19506,7 @@ if (HENGST.lewitzer) HENGST.lewitzer.gentest = { pflicht: ["ca"], empf: [] };   
     try { hofWertMerken(); } catch (e) { }
     flaechenGeschenk(); halleGeschenk(); try { gebVerschmelzen(); } catch (er) { console.error("Verschmelzen:", er); } turnierMorgen(); hausturnierMorgen(); verkaufsrennenAbgang(); verkaufsrennenMarkt(); befundTestTag(); try { a18Tag(); } catch (er) { console.error("a18Tag:", er); } hofhelferTag(); reparaturTag(); umbauPlanTag(); futterwieseTag(); rateVorwarnung();   // Turniertag: genannte Pferde fahren los
     stutenInAbfohl(); stutenAusAbfohl();   // v419: Abfohlbox – Einzug kurz vor der Geburt, Auszug nach dem Fohlen
-    futterLieferung();  // bestelltes Futter kommt an
+    futterLieferung();  /* bestelltes Futter kommt an */ try { lkTag(); } catch (er) { console.error("Lagerkontrolle:", er); }
     azubiBetriebEinkauf();   // v1035: im Azubi-Modus füllt der Betrieb Futter und Einstreu auf
     maFreischaltTag();   // v649: Popup, wenn neue Mitarbeiter-Berufe freigeschaltet werden
     try { futterexperteTagCheck(); } catch (e) { console.error("Futterexperte:", e); }   // v990
@@ -21449,7 +21522,7 @@ function ausbAktion(i, stId) {
     const meisterKarte = m => { const da = maDa(m), n = ["stall", "pfleger"].reduce((s, a) => s + Object.values(Z[a]).filter(y => y === m).length, 0);   /* v1001 (Dome 9.11.): der Pferdewirtschaftsmeister steht als Karte im Whiteboard (nicht zuteilbar, springt ein) */
       return `<div class="wb-ma wb-ma-info${da ? "" : " weg"}" title="${esc(m.name)} (${esc(maTitel(m))}) – ruft den Hufschmied, wechselt Decken und springt ein, wenn kein anderer kann (höchstens ${SM_EINSPRINGEN} Tätigkeiten); schafft allen Mitarbeitern ${SM_PLUS() || 2} Tätigkeiten mehr; wird nicht einzelnen Boxen zugeteilt">${maAva(m, 44)}<b>${esc(m.name)}</b><small>${esc(wbTitel(m))}</small><small class="wb-kap">${da ? `📋 ${n} von ${SM_EINSPRINGEN} Tätigkeiten <i title="Er springt nur ein, wenn kein anderer Mitarbeiter kann">(springt ein)</i>` : maKrank(m) ? "🤒 krank" : maLehrgang(m) ? "📚 im Lehrgang" : maSchule(m) ? "🏫 Berufsschule" : "🏖️ im Urlaub"}</small></div>`; };
     const maKartenL = MAs.length ? MAs.map(m => { if (m.typ === "physio") return physioKarte(m); if (m.typ === "futterexperte") return futterKarte(m); if (m.typ === "stallmeister") return meisterKarte(m); const a = wbArt(m), AA = wbArten(m), fz = m.typ === "pferdewirt" ? fohlenZuteilung().filter(x => x.m === m).length : 0, n = AA.reduce((s, x) => s + new Set(Object.entries(Z[x]).filter(([bi, y]) => y === m).map(([bi]) => { const bb = spiel.boxen[bi]; return bb.offen ? "og" + (bb.og || 0) : bi; })).size, 0) + fz, kap = wbKap(m), da = maDa(m), zuviel = da ? AA.reduce((s, x) => s + spiel.boxen.filter((bb, bi) => bb.pferd && !bb.tot && bb.maPlan && bb.maPlan[x] === m.id && Z[x][bi] !== m).length, 0) : 0;   // v999 (Dome, Aufnahme 25): von Hand eingetragen, aber über der Kapazität → steht jetzt auf der Karte   // v959 (Dome 8.11.): zählt nach Tätigkeiten – Füttern und Misten, Putzen und Fohlen üben je 1
-      return `<div class="wb-ma${sel("m:" + m.id)}${da ? "" : " weg"}" data-wbq="m:${m.id}" title="${esc(m.name)} (${esc(maTitel(m))}) – ziehen oder antippen und dann eine Box antippen">${maAva(m, 44)}<b>${esc(m.name)}${staerkeIcos(m.wissen) ? ` <span class="wb-stark" title="Stark in: ${staerken(m.wissen).map(k => wissenListe(m.wissen).find(x => x[0] === k)[3]).join(", ")}">${staerkeIcos(m.wissen)}</span>` : ""}</b><small>${esc(wbTitel(m))}</small><small class="wb-kap">${da ? `${AA.map(x => WB_ART[x][0]).join("")}${fz ? "🍼" : ""} ${n} von ${kap} ${m.typ === "physio" ? (kap === 1 ? "Aqua-Platz" : "Aqua-Plätzen") : (kap === 1 ? "Tätigkeit" : "Tätigkeiten")}${zuviel ? ` <i style="color:#b3392b;font-style:normal" title="Mehr eingetragen, als er an einem Tag schafft – diese Boxen macht heute jemand anderes (oder du)">⚠️ ${zuviel} eingetragen, nicht geschafft</i>` : ""}${Object.entries(Z[a]).some(([bi, x]) => x === m && spiel.boxen[bi] && !spiel.boxen[bi].offen && spiel.boxen[bi].einstreu === "pellets") ? ` <i title="Strohpellets werden angefeuchtet – Füttern und Misten einer Box damit zählt wie 1½ Tätigkeiten">(Pellets zählen 1½)</i>` : ""}` : maKrank(m) ? "🤒 krank" : maLehrgang(m) ? "📚 im Lehrgang" : maSchule(m) ? "🏫 Berufsschule" : "🏖️ im Urlaub"}</small>${m.typ === "azubi" ? `<button class="mini-knopf wb-eins" data-wbeins="${m.id}" title="Einsatz ändern (gilt ab morgen)">${{ stall: "🧹 Stalldienst", putzen: "🧽 Putzen", mitlaufen: "🚶 Mitlaufen" }[m.einsatz || "stall"]}${m.einsatzNeu ? ` → ${{ stall: "Stalldienst", putzen: "Putzen", mitlaufen: "Mitlaufen" }[m.einsatzNeu.e]} ab morgen` : ""}</button>` : ""}</div>`; })
+      return `<div class="wb-ma${sel("m:" + m.id)}${da ? "" : " weg"}" data-wbq="m:${m.id}" title="${esc(m.name)} (${esc(maTitel(m))}) – ziehen oder antippen und dann eine Box antippen">${maAva(m, 44)}<b>${esc(m.name)}${staerkeIcos(m.wissen) ? ` <span class="wb-stark" title="Stark in: ${staerken(m.wissen).map(k => wissenListe(m.wissen).find(x => x[0] === k)[3]).join(", ")}">${staerkeIcos(m.wissen)}</span>` : ""}</b><small>${esc(wbTitel(m))}</small><small class="wb-kap">${da ? `${AA.map(x => WB_ART[x][0]).join("")}${fz ? "🍼" : ""} ${n} von ${kap} ${m.typ === "physio" ? (kap === 1 ? "Aqua-Platz" : "Aqua-Plätzen") : (kap === 1 ? "Tätigkeit" : "Tätigkeiten")}${zuviel ? ` <i style="color:#b3392b;font-style:normal" title="Mehr eingetragen, als er an einem Tag schafft – diese Boxen macht heute jemand anderes (oder du)">⚠️ ${zuviel} eingetragen, nicht geschafft</i>` : ""}${Object.entries(Z[a]).some(([bi, x]) => x === m && spiel.boxen[bi] && !spiel.boxen[bi].offen && spiel.boxen[bi].einstreu === "pellets") ? ` <i title="Strohpellets werden angefeuchtet – Füttern und Misten einer Box damit zählt wie 1½ Tätigkeiten">(Pellets zählen 1½)</i>` : ""}` : m.begleitTag === spiel.tag ? "🏆 begleitet heute" : maKrank(m) ? "🤒 krank" : maLehrgang(m) ? "📚 im Lehrgang" : maSchule(m) ? "🏫 Berufsschule" : "🏖️ im Urlaub"}</small>${m.typ === "azubi" ? `<button class="mini-knopf wb-eins" data-wbeins="${m.id}" title="Einsatz ändern (gilt ab morgen)">${{ stall: "🧹 Stalldienst", putzen: "🧽 Putzen", mitlaufen: "🚶 Mitlaufen" }[m.einsatz || "stall"]}${m.einsatzNeu ? ` → ${{ stall: "Stalldienst", putzen: "Putzen", mitlaufen: "Mitlaufen" }[m.einsatzNeu.e]} ab morgen` : ""}</button>` : ""}</div>`; })
       : [];
     // v985 (Dome 8.11.): Mitarbeiter unten umschaltbar – „Alle“ (nach Beruf sortiert wie in Hofverwaltung → Mitarbeiter, mehrere Reihen) oder „Gruppen“ (Berufs-Kacheln, antippen → die Mitarbeiter des Berufs in einer Reihe)
     const maTypIdx = ty => { const i = MITARBEITER.findIndex(x => x[0] === ty); return i < 0 ? 99 : i; }, maBerufName = ty => ((MITARBEITER.find(x => x[0] === ty) || [])[2]) || (MA_TYP[ty] || {}).n || ty;
@@ -22591,7 +22664,7 @@ function ausbAktion(i, stId) {
     if (spiel.ausbPruef) add(spiel.ausbPruef.tag, "ma", "🎓", "Du: Ausbildereignungsprüfung (AEVO)");
     const P = new Map(spiel.boxen.filter(b => b.pferd).map(b => [b.pferd.id, b.pferd]));
     (spiel.turniere || []).filter(t => FAHREN_AN || t.typ !== "fahren").forEach(t => { const eig = [...new Set((t.nennung || []).map(x => x.pid))].map(id => P.get(id)).filter(Boolean);
-      if (eig.length || t.haus === aktivHid()) add(t.tag, "turnier", zbTermin(t) ? "🏅" : t.art === "fohlenschau" ? "🍼" : "🏆", `${esc(t.name)}${eig.length ? `: ${eig.map(p => esc(p.name)).join(", ")}` : " (dein Hausturnier)"}`);
+      if (eig.length || t.haus === aktivHid()) add(t.tag, "turnier", zbTermin(t) ? "🏅" : t.art === "fohlenschau" ? "🍼" : "🏆", `${esc(t.name)}${eig.length ? `: ${eig.map(p => esc(p.name)).join(", ")}${beglText(t)}` : " (dein Hausturnier)"}`);
       if (eig.length && (t.art === "hlp" || (t.pruef[0] || {}).zb === "station")) add(t.tag + 1, "turnier", "🏅", `${esc(t.name)} (2. Tag): ${eig.map(p => esc(p.name)).join(", ")}`); });
     if (jz % 4 === 0 && STUFE().zucht && (spiel.hof || spiel).zbJahr !== Math.floor(jz / 4)) { const n = alleEigenenPferde().filter(x => x.ort !== "Gnadenhof").map(x => x.p).filter(p => p && !fremd(p) && alterJahre(p) <= ZB_GEBUEHR_BIS && zuchtbuchVon(p) && p.zb && p.zb.ruht !== Math.floor(jz / 4) && !ZB_AUTO.includes((verbandVon(p) || {}).sys)).length; if (n) add(t0, "pferd", "💶", `Jahresgebühr Zuchtverband: ${n} ${n === 1 ? "Stute" : "Stuten"} · ${fmt(n * ZB.jahr)}`); }
     (spiel.deckAnfragen || []).filter(a => a.status === "ok" && a.hid === aktivHid()).forEach(a => { const q = P.get(a.pid); if (q) { add(a.tag, "pferd", "💞", `Decktermin: ${esc(a.stute.name)} × ${esc(q.name)}${a.art === "versand" ? " (Besamungsstation)" : ""}`); if (a.gast) add(a.tag - 1, "pferd", "🏠", `Gaststute ${esc(a.stute.name)} kommt (bleibt bis zum Tag nach dem Decken)`); } });
@@ -29660,6 +29733,9 @@ ${e.blutTag != null ? `<small>🩸 Der Bluttest wird nachgereicht – ${e.blutTa
     if (A.typ === "bewerbung") { const Bw = (spiel.bewerbungen || {})[A.bid]; if (!Bw) return "";   // Auftrag 20
       if (Bw.status !== "neu") return `<p class="brief-aktion-info">${Bw.status === "ja" ? "✅ Eingestellt." : Bw.status === "nein" ? "Abgesagt." : "Hat eine andere Stelle angenommen."}</p>`;
       return `<div class="brief-aktion"><button class="knopf" data-baktion="bw-gespraech" data-bid="${br.id}">${Bw.gefragt ? "💬 Entscheiden" : "💬 Zum Gespräch einladen"}</button><button class="knopf zweit" data-baktion="bw-absage" data-bid="${br.id}">Absagen</button></div>`; }
+    if (A.typ === "lkBestellen") { if (A.antwort) return `<p class="brief-aktion-info">${A.antwort}</p>`;
+      const sum = runde2((A.liste || []).reduce((a, x) => a + (FUTTER[x.k] ? FUTTER[x.k].preis * x.menge : 0), 0));
+      return `<div class="brief-aktion"><button class="knopf" data-baktion="lk-ja" data-bid="${br.id}">🛒 Bestellen · ${fmt(sum)}</button><button class="knopf zweit" data-baktion="lk-nein" data-bid="${br.id}">Nicht jetzt</button></div>`; }
     if (A.typ === "gastAbholen") { const e = gastEintrag(A.pid);   /* Dome 21.11.2026 */
       if (A.antwort || !e || e.stand !== "gedeckt") return `<p class="brief-aktion-info">${A.antwort || "Erledigt."}</p>`;
       return `<div class="brief-aktion"><button class="knopf" data-baktion="ga-ja" data-bid="${br.id}">🚚 Jetzt abholen · Transport ${fmt(transportPreis(e.km || 0))}</button><button class="knopf zweit" data-baktion="ga-nein" data-bid="${br.id}">Bleibt bis zur Untersuchung</button></div>`; }
@@ -29701,6 +29777,11 @@ ${e.blutTag != null ? `<small>🩸 Der Bluttest wird nachgereicht – ${e.blutTa
     if (b.dataset.baktion === "zw-ja" || b.dataset.baktion === "zw-nein") { const x = alleEigenenPferde().find(y => y.p.id === A.pid); if (x) zwillingAbdruecken(x.p, b.dataset.baktion === "zw-ja"); nachher(); return; }   // Auftrag 12
     if (b.dataset.baktion === "bw-gespraech") { const Bw = (spiel.bewerbungen || {})[A.bid]; if (Bw && Bw.gefragt) bewerbungEntscheid(A.bid, nachher); else gespraechDialog(A.bid, nachher); return; }   // Auftrag 20
     if (b.dataset.baktion === "bw-absage") { const Bw = (spiel.bewerbungen || {})[A.bid]; if (Bw && Bw.status === "neu") { Bw.status = "nein"; prot("Bewerbung abgesagt", { p: Bw.x.name }); speichern(); } nachher(); return; }
+    if (/^lk-(ja|nein)$/.test(b.dataset.baktion)) { const F = futterkammer();
+      if (b.dataset.baktion === "lk-nein") { A.antwort = "Nicht bestellt – die Meldung kommt wieder, wenn es knapp bleibt."; if (F.lk && F.lk.gemeldet) (A.liste || []).forEach(x => delete F.lk.gemeldet[x.k]); }
+      else { const fehler = []; (A.liste || []).forEach(x => { const f = FUTTER[x.k] ? futterKaufen(x.k, x.menge) : ""; if (f) fehler.push(`${FUTTER[x.k].n}: ${f}`); }); prot("Futter nachbestellt (Vorschlag Pferdewirt)");
+        A.antwort = fehler.length ? `⚠️ ${fehler.join(" · ")}` : "✅ Bestellt – wird morgen früh geliefert."; if (fehler.length && F.lk && F.lk.gemeldet) (A.liste || []).forEach(x => delete F.lk.gemeldet[x.k]); }
+      speichern(); nachher(); return; }
     if (/^ga-(ja|nein)$/.test(b.dataset.baktion)) { if (b.dataset.baktion === "ga-ja") { const r = gastAbholen(A.pid); A.antwort = r || "Erledigt."; } else A.antwort = "Bleibt bis zur Untersuchung im Gestüt."; speichern(); nachher(); return; }   /* Dome 21.11.2026 */
     if (/^wu-(ja|nein)$/.test(b.dataset.baktion)) { const ja = b.dataset.baktion === "wu-ja"; let ok = false;
       if (ja) jedenHof(() => { const bx = spiel.boxen.find(x => x.pferd && x.pferd.id === A.pid && !x.tot); if (bx && welshUmSetzen(bx.pferd)) ok = true; });

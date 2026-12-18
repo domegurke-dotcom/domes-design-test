@@ -1505,7 +1505,7 @@
 <script>
   window.ladeFehler = []; addEventListener("error", e => { if (!window.spielGestartet) window.ladeFehler.push(e.message); });   // v307: Fehler beim Start für das Sicherheitsnetz merken
   // Versionsprüfung: lädt automatisch neu, wenn auf GitHub eine neuere Version liegt
-  const SPIEL_VERSION = "1126";
+  const SPIEL_VERSION = "1127";
   const fahrRichter = e => FAHREN_AN ? e : [e[0].replace(", Fahren", ""), e[1].replace(/Fahren: Gewonnen hat.*?(?=Distanzritt:)/, "")];
   const FAHREN_AN = false || (typeof window !== "undefined" && window.FAHREN_AN_TEST === true);   /* Dome 15.12.2026: Fahren im 2D noch nicht ins Spiel nehmen (Kutschen fehlen) – hier auf true setzen, dann ist alles wieder da; Spielstände bleiben unberührt, Tests schalten über window.FAHREN_AN_TEST ein */
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(v => {
@@ -1515,15 +1515,15 @@
     }
   }).catch(() => {});
 </script>
-<script src="lz-string.min.js?v=1126"></script>
-<script src="ausbildungsstaelle.js?v=1126"></script>
-<script src="aufzuchtbetriebe.js?v=1126"></script>
-<script src="pferd.js?v=1126"></script>
-<script src="boxstufen.js?v=1126"></script>
-<script src="kopfneu.js?v=1126"></script>
-<script src="waschbild.js?v=1126"></script>
-<script src="avatare.js?v=1126"></script>
-<script src="daten/brandzeichen.js?v=1126" defer></script>
+<script src="lz-string.min.js?v=1127"></script>
+<script src="ausbildungsstaelle.js?v=1127"></script>
+<script src="aufzuchtbetriebe.js?v=1127"></script>
+<script src="pferd.js?v=1127"></script>
+<script src="boxstufen.js?v=1127"></script>
+<script src="kopfneu.js?v=1127"></script>
+<script src="waschbild.js?v=1127"></script>
+<script src="avatare.js?v=1127"></script>
+<script src="daten/brandzeichen.js?v=1127" defer></script>
 <script>
   // ---------- Spielzustand ----------
   const SPEICHER = "zuchtstall-v2";   // Autospeicher (PLAN-SPIELSTAND.md S1): der laufende Stand, wird nach jeder Aktion geschrieben
@@ -13801,27 +13801,42 @@ const TAUB_ZWEI = .8, TAUB_BLAU = 3, TAUB_SW5 = .6;   /* FG6: zwei Allele 70–9
   function ukProj(p) { let best = 0, bd = 1e9; for (let i = 0; i < UK_LOOP.length; i++) { const d = Math.hypot(UK_LOOP[i][0] - p[0], UK_LOOP[i][1] - p[1]); if (d < bd) { bd = d; best = UK_SL[i]; } } return best; }
   const ukSpurPkt = l => l === "X" ? [10, 20] : ukAt(ukProj(ukPunkt(l)));   /* Punkt des Buchstabens auf dem Hufschlag */
   function ukTangente(l, hand) { const s = ukProj(ukPunkt(l)), a = ukAt(s - 0.5), b = ukAt(s + 0.5), d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, v = [(b[0] - a[0]) / d, (b[1] - a[1]) / d]; return hand === "l" ? [-v[0], -v[1]] : v; }   /* Fahrtrichtung am Buchstaben */
-  function ukHufschlag(von, nach, hand) { const a = ukProj(ukPunkt(von)); let b = ukProj(ukPunkt(nach)); const out = [];
+  function ukHufschlag(von, nach, hand, vonPt) { const a = vonPt ? ukProj(vonPt) : ukProj(ukPunkt(von)); let b = ukProj(ukPunkt(nach)); const out = [];
     if (hand === "r") { if (b <= a) b += UK_LEN; for (let s = a; s < b; s += 0.5) out.push(ukAt(s)); } else { if (b >= a) b -= UK_LEN; for (let s = a; s > b; s -= 0.5) out.push(ukAt(s)); }
     out.push(ukSpurPkt(nach)); return out; }
   const ukR = d => d >= 20 ? d / 2 - 1 : d / 2 - 0.5;
   function ukKreisAn(l, d, hand) { const q = ukSpurPkt(l), r = ukR(d), n = q[0] <= 1.01 ? [1, 0] : q[0] >= 18.99 ? [-1, 0] : q[1] <= 1.01 ? [0, 1] : [0, -1], c = [q[0] + n[0] * r, q[1] + n[1] * r], w0 = Math.atan2(q[1] - c[1], q[0] - c[0]), N = Math.max(16, Math.round(2 * Math.PI * r / 0.5)), out = [];
     for (let i = 0; i <= N; i++) { const w = w0 + (hand === "l" ? 1 : -1) * 2 * Math.PI * i / N; out.push([c[0] + Math.cos(w) * r, c[1] + Math.sin(w) * r]); } return out; }
   function ukLinie(p, q) { const d = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Math.max(1, Math.round(d / 0.5)), out = []; for (let i = 0; i <= n; i++) out.push([p[0] + (q[0] - p[0]) * i / n, p[1] + (q[1] - p[1]) * i / n]); return out; }
-  function ukSchlange(bogen, rueck) { const out = [], n = 80; for (let i = 0; i <= n; i++) { const f = i / n; out.push([10 + 7 * Math.sin(f * bogen * Math.PI), 1 + 38 * (rueck ? 1 - f : f)]); } return out; }
+  /* Schlangenlinie durch die ganze Bahn (Dome 18.12.2026, Skizze): man faehrt auf dem Hufschlag an A vorbei bis 5 m neben die Mittellinie, dort beginnt der erste Bogen (Spitze), 3 Boegen bis zur gegenueberliegenden Spitze an C – die Hand bleibt, am Ende geht es auf dem Hufschlag weiter */
+  function ukSchlangeHand(hand, bogen, von, bis) { /* Schlangenlinie durch die ganze Bahn (Quellen: pferdewissen.ch Bahnfiguren, pferderevue.at, FEI/USDF-Aufgaben): beginnt in der Mitte der einen kurzen Seite, endet in der Mitte der anderen; gleich grosse Boegen (Halbkreise/Halbellipsen) liegen abwechselnd links und rechts der Mittellinie und beruehren fast die langen Seiten; die Mittellinie wird im rechten Winkel (Pferd parallel zur kurzen Seite) ueberquert. Der erste Bogen liegt auf der Seite, von der man kommt; ungerade Zahl = Hand bleibt. */ const t = ukTangente(von, hand), s0 = t[0] >= 0 ? 1 : -1, y0 = ukAt(ukProj(ukPunkt(von)))[1], y1 = ukAt(ukProj(ukPunkt(bis)))[1], n = bogen || 3, h = (y1 - y0) / n, W = []; for (let k = 0; k < n; k++) { const sg = k % 2 ? -s0 : s0; for (let i = (k ? 1 : 0); i <= 40; i++) { const ph = Math.PI * i / 40; W.push([10 + sg * 8.5 * Math.sin(ph), y0 + h * k + h * (1 - Math.cos(ph)) / 2]); } } return W; }
+  function ukSchlange(bogen, rueck) { const out = [], n = 80; for (let i = 0; i <= n; i++) { const f = i / n, e = Math.min(1, f * 6, (1 - f) * 6), sm = e * e * (3 - 2 * e); out.push([10 + 7 * Math.sin(f * bogen * Math.PI) * sm, 1 + 38 * (rueck ? 1 - f : f)]); } return out; }   /* Anfang und Ende laufen gerade auf der Mittellinie (Fahrtrichtung passt zum Anschluss) */
   const UK_HAND = { r: "rechte Hand", l: "linke Hand" };
   /* Aufgabe aus Schritten bauen: typ mitte (Mittellinie von-bis), halt, spur (Hufschlag bis Buchstabe), kreis (Zirkel/Volte am Buchstaben), wechsel (durch die Bahn, Hand wechselt), schlange */
-  function ukBaue(defs) { let pos = null, hand = null; return defs.map(d => { const s = Object.assign({ tempo: "arbeit" }, d); let pf = [];
+  function ukBaue(defs) { let pos = null, hand = null, posPt = null; return defs.map(d => { const s = Object.assign({ tempo: "arbeit" }, d); let pf = [];
       if (d.typ === "mitte") { pf = ukLinie(ukSpurPkt(d.von), ukSpurPkt(d.bis)); pos = d.bis; }
       else if (d.typ === "halt") { pf = [ukSpurPkt(pos)]; }
-      else if (d.typ === "spur") { hand = d.hand || hand; s.von = pos; pf = ukHufschlag(pos, d.nach, hand); pos = d.nach; }
+      else if (d.typ === "spur") { if (!pos) pos = d.von || "A"; hand = d.hand || hand; s.von = pos; pf = ukHufschlag(pos, d.nach, hand, posPt); pos = d.nach; posPt = null; }
       else if (d.typ === "kreis") { hand = d.hand || hand; s.von = pos; pf = ukKreisAn(pos, d.d, hand); }
       else if (d.typ === "wechsel") { s.von = pos; pf = ukLinie(ukSpurPkt(d.von), ukSpurPkt(d.nach)); pos = d.nach; hand = hand === "r" ? "l" : "r"; }
-      else if (d.typ === "schlange") { pf = ukSchlange(d.bogen || 3, d.von === "C"); pos = d.bis; }
-      s.pfad = pf; s.figur = d.typ === "halt" ? "halt" : d.typ; s.handNach = hand; s.ort = pos; return s; }); }
+      else if (d.typ === "schlange") { pf = ukSchlangeHand(hand, d.bogen || 3, d.von || pos, d.bis); pos = d.bis; posPt = pf[pf.length - 1]; }
+      s.pfad = pf; s.figur = d.typ === "halt" ? "halt" : d.typ; s.handNach = hand; s.ort = pos; return s; }).map((s, i, L) => { if (i) ukAnschluss(L[i - 1], s); return s; }); }
+  /* Figuren gehen ineinander ueber (Dome 18.12.2026): knickt der Weg am Buchstaben ab, wird die Ecke mit einem Bogen (Radius etwa 2 m) gerundet – die Fahrtrichtung am Ende der einen Figur ist die am Anfang der naechsten */
+  function ukRichtung(P, vorn, m) { const n = P.length; let k = vorn ? 0 : n - 1, j = k; for (let i = 0; i < n; i++) { j = vorn ? Math.min(n - 1, i) : Math.max(0, n - 1 - i); if (Math.hypot(P[j][0] - P[k][0], P[j][1] - P[k][1]) >= m) break; } const dx = vorn ? P[j][0] - P[k][0] : P[k][0] - P[j][0], dy = vorn ? P[j][1] - P[k][1] : P[k][1] - P[j][1], d = Math.hypot(dx, dy) || 1; return [dx / d, dy / d]; }
+  function ukLaenge(P) { let l = 0; for (let i = 1; i < P.length; i++) l += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); return l; }
+  function ukAnschluss(A, B) { const a = A.pfad, b = B.pfad; if (a.length < 6 || b.length < 6) return;
+    const hA = ukRichtung(a, false, 1), hB = ukRichtung(b, true, 1), cr = hA[0] * hB[1] - hA[1] * hB[0], th = Math.atan2(cr, hA[0] * hB[0] + hA[1] * hB[1]); if (Math.abs(th) < 0.26 || Math.abs(th) > 2.9) return;
+    const lim = Math.min(ukLaenge(a), ukLaenge(b)) * 0.45, tt = Math.min(2.2 * Math.tan(Math.abs(th) / 2), 3.4, lim);
+    const kA = (P) => { let l = 0, i = P.length - 1; while (i > 1 && l < tt) { l += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); i--; } return i + 1; }, kB = (P) => { let l = 0, i = 0; while (i < P.length - 2 && l < tt) { l += Math.hypot(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]); i++; } return i; };
+    const ia = kA(a), ib = kB(b); if (ia < 2 || ib > b.length - 2) return; const P0 = a[ia - 1], P3 = b[ib], nz = (u, v) => { const d = Math.hypot(v[0] - u[0], v[1] - u[1]) || 1; return [(v[0] - u[0]) / d, (v[1] - u[1]) / d]; }, tA = nz(a[ia - 2], P0), tB = nz(b[ib], b[ib + 1]), d = Math.hypot(P3[0] - P0[0], P3[1] - P0[1]), k = d * 0.42;
+    /* weicher Bogen (Bezier) zwischen dem Ende der einen und dem Anfang der naechsten Figur, in der jeweiligen Fahrtrichtung – die Haelfte gehoert zur ersten, die Haelfte zur zweiten Figur */
+    const C1 = [P0[0] + tA[0] * k, P0[1] + tA[1] * k], C2 = [P3[0] - tB[0] * k, P3[1] - tB[1] * k], N = Math.max(8, Math.round(d / 0.3)), arc = [];
+    for (let i = 0; i <= N; i++) { const u = i / N, w = 1 - u; arc.push([w * w * w * P0[0] + 3 * w * w * u * C1[0] + 3 * w * u * u * C2[0] + u * u * u * P3[0], w * w * w * P0[1] + 3 * w * w * u * C1[1] + 3 * w * u * u * C2[1] + u * u * u * P3[1]]); }
+    const mid = Math.floor(N / 2); A.pfad = a.slice(0, ia).concat(arc.slice(1, mid + 1)); B.pfad = arc.slice(mid + 1).concat(b.slice(ib + 1)); }
   function ukSchrittPfad(s) { return s.pfad || []; }
   const ukS = (typ, t, gang, o) => Object.assign({ typ, t, gang }, o || {});
-  const UK_EIN = (g, lang) => [ukS("mitte", "Bei A einreiten und " + (lang || "im Mittelschritt") + " bis X", g, { von: "A", bis: "X" }), ukS("halt", "In X halten und grüßen", 0), ukS("mitte", "Im selben Tempo weiter bis C", g, { von: "X", bis: "C" })];
+  /* zuerst eine Runde im Schritt auf dem Hufschlag zum Eingewoehnen (Dome 18.12.2026), dann erst die Aufgabe */
+  const UK_EIN = (g, lang) => [ukS("spur", "Zum Eingewöhnen eine Runde im Schritt auf dem Hufschlag (rechte Hand): von A bis C", 1, { von: "A", nach: "C", hand: "r", tempo: "mittel" }), ukS("spur", "…und weiter im Schritt bis A", 1, { nach: "A", tempo: "mittel" }), ukS("mitte", "Bei A einreiten und " + (lang || "im Mittelschritt") + " bis X", g, { von: "A", bis: "X" }), ukS("halt", "In X halten und grüßen", 0), ukS("mitte", "Im selben Tempo weiter bis C", g, { von: "X", bis: "C" })];
   const UK_AUS = (t) => [ukS("mitte", t || "Bei A abbiegen, durchparieren zum Schritt und auf der Mittellinie bis X", 1, { von: "A", bis: "X" }), ukS("halt", "In X halten und grüßen", 0)];
   /* Katalog Dressur nach Stufe (1..5). Weitere Disziplinen folgen in E4/E5 */
   const UK_AUFG = {
@@ -13839,8 +13854,9 @@ const TAUB_ZWEI = .8, TAUB_BLAU = 3, TAUB_SW5 = .6;   /* FG6: zwei Allele 70–9
           ukS("spur", "Bei C rechte Hand: im Arbeitstrab (M) bis B", 2, { nach: "B", hand: "r" }),
           ukS("kreis", "Bei B Zirkel 20 m rechts herum, zu Ende reiten", 2, { d: 20 }),
           ukS("spur", "Bei B auf den Hufschlag zurück, durch die Ecke (F) bis A", 2, { nach: "A" }),
-          ukS("schlange", "Bei A Schlangenlinie durch die ganze Bahn mit 3 Bögen bis C", 2, { von: "A", bis: "C", bogen: 3 }),
-          ukS("spur", "Bei C linke Hand: im Mittelschritt am langen Zügel (H, E, K) bis A", 1, { nach: "A", hand: "l", tempo: "mittel" }), ...UK_AUS()]) }],
+          ukS("schlange", "Bei A Schlangenlinie durch die ganze Bahn mit 3 Bögen bis C (die Bögen reichen fast bis an den Hufschlag, die Mittellinie wird quer überquert, die Hand bleibt rechts)", 2, { von: "A", bis: "C", bogen: 3 }),
+          ukS("spur", "Bei C rechte Hand: im Arbeitstrab auf dem Hufschlag bis M", 2, { nach: "M" }),
+          ukS("spur", "Bei M durchparieren, im Mittelschritt am langen Zügel (B, F) bis A", 1, { nach: "A", tempo: "mittel" }), ...UK_AUS()]) }],
       3: [{ id: "d3a", name: "Aufgabe A–L: Volte, Mitteltrab durch die Bahn, Galopp auf dem Zirkel", schritte: ukBaue([...UK_EIN(2, "im Arbeitstrab"),
           ukS("spur", "Bei C linke Hand: im Arbeitstrab (H) bis E", 2, { nach: "E", hand: "l" }),
           ukS("kreis", "Bei E Volte 10 m links herum, zu Ende reiten", 2, { d: 10 }),
@@ -13975,14 +13991,14 @@ const TAUB_ZWEI = .8, TAUB_BLAU = 3, TAUB_SW5 = .6;   /* FG6: zwei Allele 70–9
       out.push({ p, v: d, f, wort: d <= -1.5 ? "viel weiter als du" : d < -0.3 ? "etwas weiter als du" : d <= 1 ? "passt gut zu deinem Können" : d <= 2 ? "etwas einfacher als dein Können" : "viel zu einfach für dich" }); });
     return out.sort((a, b) => b.f - a.f);
   }
-  function unterrichtBuchen(g, lid, pid) {
+  function unterrichtBuchen(g, lid, pid, ort) {
     const R = reiterErgaenzen(); if (!REITER_DISZ[g] || (g === "fahren" && !FAHREN_AN)) return { fehler: "Diese Disziplin gibt es nicht." };
     if (!unterrichtAnlage(g)) return { fehler: `Für ${REITER_DISZ[g].n} fehlt die nötige Anlage – die Stunde ist nicht buchbar.` };
     const L = unterrichtLehrer(g).find(x => x.id === lid); if (!L) return { fehler: "Dieser Lehrer ist nicht da." };
     if (R.koennen[g] >= Math.min(95, L.ko)) return { fehler: `${L.name} bringt dich in ${REITER_DISZ[g].n} nicht weiter – dafür braucht es einen besseren Lehrer.` };
     const P = unterrichtPferde(g).find(x => x.p.id === pid); if (!P) return { fehler: "Dieses Pferd geht heute nicht." };
     const hid = typeof aktivHid === "function" ? aktivHid() : null, tag = spiel.tag + 1; if (untTerminListe().some(t => t.tag === tag && t.lid === lid && !L.ext)) return { fehler: `${L.name} hat morgen schon eine Stunde.` };
-    untTerminListe().push({ id: "ut" + spiel.tag + "-" + untTerminListe().length + "-" + Math.floor(Math.random() * 1e4), tag, g, pid, lid, hid, preis: L.preis, ko: L.ko, name: L.name, ext: L.ext, f: P.f });
+    untTerminListe().push({ id: "ut" + spiel.tag + "-" + untTerminListe().length + "-" + Math.floor(Math.random() * 1e4), tag, g, pid, lid, hid, preis: L.preis, ko: L.ko, name: L.name, ext: L.ext, f: P.f, ort: (ort === "reitplatz" || ort === "reithalle") && ortOffen(ort) ? ort : null });
     prot("Reitstunde gebucht", { o: REITER_DISZ[g].n }); speichern(); return { ok: true, tag, L, P };
   }
   function unterrichtMorgen() {

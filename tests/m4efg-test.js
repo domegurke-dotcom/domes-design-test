@@ -7,6 +7,7 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   const L = [], ok = (n, c, x = '') => { L.push((c ? '✓ ' : '✗ ') + n + (x !== '' ? ' (' + x + ')' : '')); console.log('  … ' + L[L.length - 1].slice(0, 110)); };   /* 3.12.2026: Teilausgaben, damit ein Hänger sichtbar wird */
   const bild = async n => { if (ORD) await pg.screenshot({ path: ORD + '/' + n + '.png' }); };
   const dlgText = () => pg.evaluate(() => document.getElementById('dlg').hidden ? '' : document.getElementById('dlg').innerText);
+  const deckKlick = async i => { await pg.click(`.panel:has(b:has-text("Gestütshengste")) .paar >> nth=${i}`); await pg.waitForTimeout(300); await pg.click('#dlgKnoepfe button:has-text("Decken")'); };   /* 19.12.2026: Hengste sind Fotokarten */
   await pg.goto('file://' + path.resolve(__dirname, '..', 'index.html')); await pg.waitForTimeout(400);
   await pg.click('#smNeu'); await pg.fill('#chName', 'T'); await pg.click('#chLos'); await pg.waitForTimeout(250); await pg.click('#dlgKnoepfe button');
   await pg.click('[data-immo="pension"]'); await pg.waitForTimeout(200);
@@ -33,7 +34,7 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   const impf1 = await pg.evaluate(() => { const p = spiel.boxen.find(x => x.pferd && x.pferd.id === 'st1').pferd; return impfFaellig(p); });
   if (impf1) await pg.evaluate(() => { const p = spiel.boxen.find(x => x.pferd && x.pferd.id === 'st1').pferd; const alt = impfFaellig; window.__impfTest = true; p.impfungen = p.impfungen || []; });
   await pg.waitForTimeout(400); await bild('m4g-schwaiganger');
-  await pg.click('[data-gdecken="schwaiganger|0"]'); await pg.waitForTimeout(300); await pg.click('[data-gst="st2"]'); await pg.waitForTimeout(300); let d = await dlgText();
+  await deckKlick(0); await pg.waitForTimeout(300); await pg.click('[data-gst="st2"]'); await pg.waitForTimeout(300); let d = await dlgText();
   ok('Deckart-Fenster nennt Tupferprobe und Tagessatz nach dem Decken', /Tupferprobe/.test(d) && /nach dem Decken/.test(d), d.slice(0, 160).replace(/\n/g, ' '));
   await pg.click('#dlgKnoepfe button:has-text("Natursprung")'); await pg.waitForTimeout(300); d = await dlgText();
   const impf2 = await pg.evaluate(() => impfFaellig(spiel.extern && spiel.extern.length ? spiel.extern[0].pferd : spiel.boxen.find(x => x.pferd && x.pferd.id === 'st2').pferd));

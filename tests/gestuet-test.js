@@ -7,6 +7,7 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   const L = [], ok = (n, c, x = '') => L.push((c ? '✓ ' : '✗ ') + n + (x !== '' ? ' (' + x + ')' : ''));
   const bild = async n => { if (ORD) await pg.screenshot({ path: ORD + '/' + n + '.png', fullPage: false }); };
   const dlgText = () => pg.evaluate(() => document.getElementById('dlg').hidden ? '' : document.getElementById('dlg').innerText);
+  const deckKlick = async i => { await pg.click(`.panel:has(b:has-text("Gestütshengste")) .paar >> nth=${i}`); await pg.waitForTimeout(300); await pg.click('#dlgKnoepfe button:has-text("Decken")'); };   /* 19.12.2026: Hengste sind Fotokarten, Decken steht im Infofenster */
   const knopf = async t => { await pg.click(`#dlgKnoepfe button:has-text("${t}")`); await pg.waitForTimeout(350); };
   const schirm = () => pg.evaluate(() => document.getElementById('nebenSchirm').innerText);
   await pg.goto('file://' + path.resolve(__dirname, '..', 'index.html')); await pg.waitForTimeout(400);
@@ -63,7 +64,7 @@ const { chromium } = require('playwright'); const path = require('path'); const 
     const mk = (id, rasse) => { const p = neuesPferd({ id, name: id === 'st1' ? 'Hanna' : 'Gerda', rasse, geschlecht: 'Stute', alter: 7 }); p.pflege = erzeugePflege(p); p.pflege.gesundheit = 100; p.pflege.wohl = 100; const bx = spiel.boxen.find(x => !x.pferd && !x.reserviert && !x.tot); bx.pferd = p; return bx; };
     mk('st1', 'haflinger'); mk('st2', 'hannoveraner'); speichern(); });
   await pg.evaluate(() => { marktBereich = 'gestuet'; gestuetWahl = 'haflinger'; zeigeMarkt(); }); await pg.waitForTimeout(400);
-  await pg.click('[data-gdecken="ebbs|1"]'); await pg.waitForTimeout(350); d = await dlgText();
+  await deckKlick(1); await pg.waitForTimeout(350); d = await dlgText();
   ok('Decken: Stute wählen', /welche Stute/.test(d) && /Hanna/.test(d));
   await pg.click('[data-gst="st1"]'); await pg.waitForTimeout(350); d = await dlgText();
   ok('Deckarten von Ebbs: Natursprung (Gastbox) und Versandsamen', /Natursprung \(Gastbox\)/.test(d) && /Versandsamen/.test(d) && /Gastbox 15/.test(d), d.slice(0, 160).replace(/\s+/g, ' '));
@@ -77,7 +78,7 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   ok('Gastbox: Stute kommt mit Brief zurück (tragend oder leer), Rechnung für die Gastbox', erg && erg.brief.length && erg.rechnung && erg.extern === 0, JSON.stringify(erg));
   await pg.evaluate(() => { document.getElementById('dlg').hidden = true; const d0 = datum(); if (d0.s !== 0) { spiel.tag += (4 - d0.s) * tpj() - (d0.t - 1); } marktBereich = 'gestuet'; gestuetWahl = 'hannoveraner'; zeigeMarkt(); }); await pg.waitForTimeout(400);
   const taxe = await pg.evaluate(() => gHerde('celle').hengste[0].gTaxe), g2 = await pg.evaluate(() => spiel.geld);
-  await pg.click('[data-gdecken="celle|0"]'); await pg.waitForTimeout(300); await pg.click('[data-gst="st2"]'); await pg.waitForTimeout(300); await knopf('Versandsamen'); await pg.waitForTimeout(300); d = await dlgText();
+  await deckKlick(0); await pg.waitForTimeout(300); await pg.click('[data-gst="st2"]'); await pg.waitForTimeout(300); await knopf('Versandsamen'); await pg.waitForTimeout(300); d = await dlgText();
   const vs = await pg.evaluate(g => { const p = spiel.boxen.find(x => x.pferd && x.pferd.id === 'st2').pferd; return { ged: !!p.gedeckt, art: p.gedeckt && p.gedeckt.art, abz: g - spiel.geld, rest: p.deckRest && p.deckRest.betrag }; }, g2);
   ok('Versandsamen aus Celle: Anzahlung 350 € + Tierarzt, Rest bei Trächtigkeit (M4E)', vs.ged && vs.art === 'besamung' && vs.abz === 350 + 120 && vs.rest === taxe - 350 && /Besamt/.test(d) && /Anzahlung/.test(d), `${vs.abz} € (Taxe ${taxe}, Rest ${vs.rest})`);
   await pg.evaluate(() => { document.getElementById('dlg').hidden = true; });

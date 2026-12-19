@@ -13,10 +13,11 @@ const [W, H] = (process.argv[2] || '390x844').split('x').map(Number), ORD = proc
     const p = neuesPferd({ rein: true, rasse: 'hannoveraner', geschlecht: 'Stute', alter: 8, name: 'Flocke' }); p.pflege = erzeugePflege(p); p.dreck = { fell: 60, maehne: 30 }; spiel.boxen[0].pferd = p; aktBox = 0; spiel.aktBox = 0; zeigeSchirm(null); zeigeStall(); zeigeTag(); });
   await pg.waitForTimeout(500);
   const bild = async n => { if (ORD) await pg.screenshot({ path: `${ORD}/boxmobil-${n}-${W}x${H}.png` }); };
+  const ZU = HOCH ? '#bxUnten .bx-reihe .bxs.an' : '#boxUI [data-bxtool="zu"]', WZ = HOCH ? '#bxUnten .bx-reihe' : '#boxUI';
   const klick = async sel => { await pg.click(sel); await pg.waitForTimeout(350); };
   const zust = () => pg.evaluate(() => { const I = document.getElementById('info'), q = I.getBoundingClientRect();
     return { f: bxFenster, ring: bxRing, putz: bxPutz, offen: document.body.classList.contains('infoOffen'), breit: Math.round(q.width), links: Math.round(q.left), oben: Math.round(q.top),
-      tabs: [...document.querySelectorAll('#info .vs-tabs button')].map(x => x.dataset.vstab + (x.classList.contains('an') ? '*' : '')), tools: [...document.querySelectorAll('#boxUI .bxtool')].map(x => x.dataset.bxtool || x.dataset.bxring) }; });
+      tabs: [...document.querySelectorAll('#info .vs-tabs button')].map(x => x.dataset.vstab + (x.classList.contains('an') ? '*' : '')), tools: [...document.querySelectorAll('#boxUI .bxtool, #bxUnten .bx-reihe .bxit')].map(x => x.dataset.bxtool || x.dataset.bxring).concat(document.querySelector('#bxUnten .bx-reihe.bx-scroll') ? ['zu'] : []) }; });   /* 19.12.2026: hochkant sind die Werkzeuge/Ringe eine verschiebbare Reihe unten, ✕ = erstes Symbol */
   const imBild = async sel => { const raus = await pg.evaluate(s => [...document.querySelectorAll(s)].filter(x => x.offsetParent).filter(x => { const r = x.getBoundingClientRect(); return !(r.left >= -1 && r.right <= innerWidth + 1 && r.top >= -1); }).map(x => (x.dataset.bx || x.dataset.bxtool || x.dataset.bxring) + JSON.stringify(x.getBoundingClientRect())), sel); if (raus.length) console.log('außerhalb:', raus.join(' ')); return !raus.length; };
   const ueberlapp = sel => pg.evaluate(s => { const E = [...document.querySelectorAll(s)].filter(x => x.offsetParent), P = [];
     E.forEach((a, i) => E.forEach((c, j) => { if (j <= i) return; const A = a.getBoundingClientRect(), C = c.getBoundingClientRect(), rund = x => /bxs|bxtool/.test(x.className);
@@ -28,7 +29,7 @@ const [W, H] = (process.argv[2] || '390x844').split('x').map(Number), ORD = proc
     ok('hochkant: Symbolreihe unter dem Bild (Tierarzt, Füttern, Einstreu, Orte, Ausrüstung, Steckbrief)', z.reihe.join() === 'tierarzt,fuettern,einstreu,orte,ausruestung,steckbrief' && z.reiheOben >= z.stallUnten - 1, z);
     ok('hochkant: drei Balken (Gesundheit, Wohlbefinden, Pflege), keine Ringe oben, keine Symbole im Bild', z.balken.join() === 'gesund,heute,heute' && z.ringe === 'none' && z.imBild === 0, z);
     ok('hochkant: Klemmbrett „Flocke · heute“ unter den Balken', z.kb);
-    ok('hochkant: Symbolreihe passt in die Breite', await imBild('#bxUnten .bx-reihe .bxs'));
+    ok('hochkant: Symbolreihe liegt im Bild (verschiebbar, wenn sie nicht ganz passt)', await imBild('#bxUnten .bx-reihe'));
   } else {
     const z = await pg.evaluate(() => ({ sym: [...document.querySelectorAll('#boxUI .bxs')].map(x => x.dataset.bx), ringe: [...document.querySelectorAll('#kopfRinge .kring')].length, unten: document.getElementById('bxUnten').offsetParent }));
     ok('quer: Symbole am Rand, Ringe in der Kopfleiste, nichts unter dem Bild', z.sym.join() === 'tierarzt,fuettern,einstreu,orte,ausruestung,steckbrief' && z.ringe === 3 && !z.unten, z);
@@ -47,17 +48,17 @@ const [W, H] = (process.argv[2] || '390x844').split('x').map(Number), ORD = proc
   // Klemmbrett (hochkant in der Hauptansicht)
   if (HOCH) { await klick('#bxUnten .kb-zeile[data-kb="heu"]'); ok('Klemmbrett „Heu“: Heuhaufen leuchtet auf', await pg.evaluate(() => document.querySelectorAll('.bxpuls').length === 1));
     await klick('#bxUnten .kb-zeile[data-kb="putz"]'); z = await zust(); ok('Klemmbrett „Putzen“: Putzkiste mit Werkzeugen im Kreis', z.putz && ['striegel', 'kard', 'kamm', 'huf', 'streicheln', 'zu'].every(t => z.tools.includes(t)), z);
-    await klick('#boxUI [data-bxtool="zu"]'); }
+    await klick(ZU); }
   // Ausrüstung → Kreis → Putzkiste
   await klick(`${HOCH ? '#bxUnten' : '#boxUI'} [data-bx="ausruestung"]`); z = await zust();
   ok('Ausrüstung öffnet den Kreis: Zaumzeug, Putzkiste, Hufschuhe', z.ring === 'ausruestung' && ['zaum', 'putzkiste', 'hufschuhe'].every(t => z.tools.includes(t)), z);
-  ok('Kreis-Knöpfe überdecken sich nicht und bleiben im Bild', !(await ueberlapp('#boxUI .bxtool, #boxUI .bxs')) && await imBild('#boxUI .bxtool'), await ueberlapp('#boxUI .bxtool, #boxUI .bxs'));
+  ok('Kreis-Knöpfe überdecken sich nicht und bleiben im Bild', HOCH || !(await ueberlapp('#boxUI .bxtool, #boxUI .bxs')) && await imBild('#boxUI .bxtool'), await ueberlapp('#boxUI .bxtool, #boxUI .bxs'));   /* hochkant: Reihe scrollt, nichts über dem Pferd */
   await bild('kreis');
-  await klick('#boxUI [data-bxring="putzkiste"]'); z = await zust();
+  await klick(WZ + ' [data-bxring="putzkiste"]'); z = await zust();
   ok('Putzkiste: Werkzeuge im Kreis, kein Fenster', z.putz && !z.offen && ['striegel', 'kard', 'kamm', 'huf', 'streicheln', 'zu'].every(t => z.tools.includes(t)), z);
   await bild('putzkreis');
-  ok('Werkzeuge überdecken sich nicht und bleiben im Bild', !(await ueberlapp('#boxUI .bxtool')) && await imBild('#boxUI .bxtool'), await ueberlapp('#boxUI .bxtool'));
-  await klick('#boxUI [data-bxtool="striegel"]');
+  ok('Werkzeuge überdecken sich nicht und bleiben im Bild', HOCH || !(await ueberlapp('#boxUI .bxtool')) && await imBild('#boxUI .bxtool'), await ueberlapp('#boxUI .bxtool'));
+  await klick(WZ + ' [data-bxtool="striegel"]');
   ok('Bürste: Wischen läuft, kein Hinweisfeld mehr', await pg.evaluate(() => wisch && wisch.tool === 'buerste' && !document.querySelector('.bxhinweis')));
   await bild('putzen');
   // Wischen mit dem Finger über das Pferd
@@ -69,11 +70,11 @@ const [W, H] = (process.argv[2] || '390x844').split('x').map(Number), ORD = proc
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); }
   await pg.waitForTimeout(300);
   ok('Wischen mit dem Finger putzt das Fell', await pg.evaluate(v => B().pferd.dreck.fell < v, vorher), { vorher, nachher: await pg.evaluate(() => B().pferd.dreck.fell) });
-  await klick('#boxUI [data-bxtool="zu"]'); z = await zust(); ok('✕ schließt die Putzkiste', !z.putz && !z.tools.length, z);
+  await klick(ZU); z = await zust(); ok('✕ schließt die Putzkiste', !z.putz && !z.tools.length, z);
   // Steckbrief-Kreis
   await klick(`${HOCH ? '#bxUnten' : '#boxUI'} [data-bx="steckbrief"]`); z = await zust();
   ok('Steckbrief-Kreis: Daten, Genetik, Merkmale, Ausbildung', ['steckbrief', 'genetik', 'merkmale', 'ausbildung'].every(t => z.tools.includes(t)), z);
-  await klick('#boxUI [data-bxring="merkmale"]'); z = await zust(); ok('Merkmale öffnet das Steckbrief-Fenster', z.f === 'steckbrief' && await pg.evaluate(() => aktenReiter === 'merkmale'), z);
+  await klick(WZ + ' [data-bxring="merkmale"]'); z = await zust(); ok('Merkmale öffnet das Steckbrief-Fenster', z.f === 'steckbrief' && await pg.evaluate(() => aktenReiter === 'merkmale'), z);
   await klick('#info .info-zu');
   // Orte
   await klick(`${HOCH ? '#bxUnten' : '#boxUI'} [data-bx="orte"]`); z = await zust(); ok('Orte öffnet ein Fenster', z.f === 'orte' && z.offen, z);

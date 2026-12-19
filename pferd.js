@@ -1330,8 +1330,11 @@ function zeichnePferd(rasseId, farbId, opt = {}) {
     const st = Math.max(0, Math.min(3, opt.aepfelStufe | 0)), P = [{ s: 3.9, n: .26, a: .22 }, { s: 3.6, n: .34, a: .28 }, { s: 3.3, n: .42, a: .34 }, { s: 3.1, n: .5, a: .4 }][st];
     const rk = C.russ ? (C.russK == null ? 1 : C.russK) : 0, ra = zufall((opt.seed || rasseId) + "-aep3"), li = mix(C.russ ? mix(C.body, "#ffffff", .1) : body, "#ffffff", .2), da = mix(body, "#000000", .72);
     const ph = [ra() * 6, ra() * 6, ra() * 6, ra() * 6], W0 = maxX - minX, x0 = minX - 4, x1 = maxX + 4, y0 = top - 0.7 * D, y1 = top + 0.95 * D;
+    /* 20.12.2026 (Dome Nr. 14): Achsel, Bauch und Flanke aus Domes Körperzonen (KOERPER_ZONEN) bleiben frei bzw. nur schwach gezeichnet, mit weichem Rand */
+    const inPoly = (P, qx, qy) => { let r = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > qy) !== (P[j][1] > qy) && qx < (P[j][0] - P[i][0]) * (qy - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) r = !r; return r; };
+    const zoneFrei = (x, y) => { const qx = (x - minX) / (maxX - minX), qy = (y - minY) / -minY; let m = 1; for (const [k, st] of [["achsel", 0], ["bauch", 0], ["flanke", .45]]) { const P = KOERPER_ZONEN[k]; if (!P) continue; if (inPoly(P, qx, qy)) m = Math.min(m, st); else { let dmin = 9; for (let i = 0; i < P.length; i++) { const A = P[i], B = P[(i + 1) % P.length], vx = B[0] - A[0], vy = B[1] - A[1], t = Math.max(0, Math.min(1, ((qx - A[0]) * vx + (qy - A[1]) * vy) / (vx * vx + vy * vy || 1))); dmin = Math.min(dmin, Math.hypot(qx - A[0] - t * vx, qy - A[1] - t * vy)); } if (dmin < .03) m = Math.min(m, st + (1 - st) * dmin / .03); } } return m; };
     const nz = (x, y) => .5 + .25 * Math.sin(x * .035 + ph[0]) * Math.cos(y * .05 + ph[1]) + .25 * Math.sin((x + y) * .02 + ph[2]);
-    const fade = (x, y) => { const u = (x - minX) / W0, v = (y - top) / D; let a = 1; if (v > .5) a *= Math.max(0, 1 - (v - .5) / .2); if (u < .26) a *= Math.max(0, (u - .12) / .14) * (v > .3 ? 1 : 1); if (v > .38) a *= 1 - .6 * Math.exp(-(((u - .73) / .05) ** 2)); a *= Math.min(1, .35 + 1.3 * nz(x, y)); return Math.max(0, Math.min(1, a)); };
+    const fade = (x, y) => { const u = (x - minX) / W0, v = (y - top) / D; let a = 1; if (v > .5) a *= Math.max(0, 1 - (v - .5) / .2); if (u < .26) a *= Math.max(0, (u - .12) / .14) * (v > .3 ? 1 : 1); if (v > .38) a *= 1 - .6 * Math.exp(-(((u - .73) / .05) ** 2)); a *= Math.min(1, .35 + 1.3 * nz(x, y)); a *= zoneFrei(x, y); return Math.max(0, Math.min(1, a)); };
     const pts = []; for (let i = 0; i < 60000 && pts.length < 4000; i++) { const x = x0 + ra() * (x1 - x0), y = y0 + ra() * (y1 - y0), r = P.s * (.7 + .9 * nz(x * 1.3, y * 1.3)); if (pts.every(q => (q[0] - x) ** 2 + (q[1] - y) ** 2 > r * r)) pts.push([x, y, r]); }
     let net = "", lit = "";
     for (const p of pts) { const a = fade(p[0], p[1]); if (a < .08) continue;
@@ -1829,6 +1832,7 @@ function ALTERS_K(stufe, k) {
 // Kopfform je Pferd: { f: "gerade" | "hecht" | "ramsnase" | "rams" | "keil" | "schaf" | "schwein", s: 0 (gerade) | 1 leicht | 2 normal | 3 stark }
 const KOPFFORMEN = { gerade: "Gerader Kopf", hecht: "Hechtkopf", ramsnase: "Ramsnase", rams: "Ramskopf", keil: "Keilkopf", schaf: "Schafskopf", schwein: "Schweinskopf" };
 const KOPF_STUFE = ["", "leicht", "normal", "stark"];
+const MAUL_WEICH = 6;
 const ROSA_HAUT = {"an":true,"farbe":"#e0aaa5","maul":0.8,"mt":0.5,"mrx":80,"mry":70,"mb":18,"lrx":60,"lry":30,"ly":10,"auge":0.6,"as":1.45,"ab":5,"nase":0.12};   /* Dome 11.12.: zart – nur Nüstern/Lippen, dünnes Lid, kaum Nasenrücken */
 /* Auge: Domes Augenform (Mandel aus augeClip) etwas vergrößert, weich, direkt am Auge anliegend – kein schwebender Ring (Dome 11.12.) */
 function kopfRosaAuge(K, H) {
@@ -1915,7 +1919,8 @@ function kopfNeuSVG(key, uid, o = {}) {
   const abzSVG = a => { const [k, v] = a.split("~"), A = ABZ_VARIANTE[k + "~" + v], basis = F.abz && F.abz[k]; if (!basis) return ""; if (!A) return basis;
     const fid = `__U__rv${k}`; return `<filter id="${fid}" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="${A.freq}" numOctaves="2" seed="${A.seed}"/><feDisplacementMap in="SourceGraphic" scale="${A.scale}"/></filter><g filter="url(#${fid})">${basis}</g>`; };
   const spl = o.splKopf && o.splKopf.d ? '<path d="' + o.splKopf.d + '" fill="__WEISS__" fill-rule="evenodd"/>' : "";
-  const zeichen = (o.maul && F.maul && F.maul[o.maul] && !spl ? F.maul[o.maul] : "") + (o.abz || []).map(abzSVG).join("") + spl + (spl && ROSA_HAUT.an ? kopfRosaHaut(F, o.splKopf.d) : "");
+  const maulWeich = t => t.replace(/<filter([^>]*?) x="[^"]*" y="[^"]*" width="[^"]*" height="[^"]*">\s*<feGaussianBlur stdDeviation="0\.91"/g, '<filter$1 x="-0.3" y="-0.3" width="1.6" height="1.6"><feGaussianBlur stdDeviation="MAULW"').replace(/MAULW/g, MAUL_WEICH);   /* 20.12.2026 (Dome Nr. 10/14): Maulfärbung mit weichem Rand statt harter Kante */
+  const zeichen = (o.maul && F.maul && F.maul[o.maul] && !spl ? maulWeich(F.maul[o.maul]) : "") + (o.abz || []).map(abzSVG).join("") + spl + (spl && ROSA_HAUT.an ? kopfRosaHaut(F, o.splKopf.d) : "");
   const zeichenSVG = zeichen ? `<defs>${farbe(kopfDefs(zeichen))}</defs><g clip-path="url(#${uid}-fell)"><g transform="${kmText(am)}">${farbe(zeichen)}</g></g>` : "";
   // v952 (Dome 8.11.): bei Rußfarben (Dunkelbrauner, Dunkelfuchs, Rußfalbe …) liegt der Rußanflug in der Schattierung – er färbte Blesse/Stern grau-braun. Dann kommen die Abzeichen über die Schattierung (o.abzUeber), sonst wie bisher darunter.
   return ohr("R") + farbe(fell) + `<clipPath id="${uid}-fell">${fell}</clipPath>` +

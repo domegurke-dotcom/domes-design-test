@@ -48,8 +48,8 @@ const ORDNER = process.argv[2];
   const S = await pg.evaluate(() => ({ tag: spiel.tag, geld: spiel.geld, auto: localStorage.getItem('zuchtstall-v2'), p1: localStorage.getItem('zuchtstall-p1') }));
   ok('Tag beenden gesperrt (Zeit steht)', S.tag === N.tag, S.tag + ' / ' + N.tag);
   // Box öffnen, Pferdepflege: Knöpfe gesperrt, Füttern ändert nichts
-  await pg.click('.boxen-liste [data-zubox="0"]').catch(e => console.log('Box:', e.message)); await pg.waitForTimeout(400);
-  await pg.click('#info [data-m="pflege"]').catch(e => console.log('Pflege:', e.message)); await pg.waitForTimeout(300);
+  await pg.evaluate(() => { document.getElementById('dlg').hidden = true; }); await pg.click('.boxen-liste [data-zubox="0"]').catch(e => console.log('Box:', e.message)); await pg.waitForTimeout(400);
+  await pg.evaluate(() => { document.getElementById('dlg').hidden = true; }); await pg.click('#info [data-m="pflege"]').catch(e => console.log('Pflege:', e.message)); await pg.waitForTimeout(300);
   const P = await pg.evaluate(() => { const kn = [...document.querySelectorAll('#info .karte button')]; const gesperrt = kn.filter(x => x.classList.contains('ans-aus') || ansehenGesperrt(x)).length;
     const vorher = JSON.stringify(spiel.boxen[0]); kn.slice(0, 6).forEach(x => x.click()); return { n: kn.length, gesperrt, gleich: vorher === JSON.stringify(spiel.boxen[0]), reiter: [...document.querySelectorAll('#info .reiter button')].every(x => !ansehenGesperrt(x)) }; });
   ok('Pferdepflege: alle Knöpfe gesperrt', P.n > 0 && P.gesperrt === P.n, P.gesperrt + '/' + P.n); ok('Klicks ändern die Box nicht', P.gleich); ok('Reiter bleiben bedienbar', P.reiter);

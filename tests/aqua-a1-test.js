@@ -10,7 +10,7 @@ const ORD = process.argv[2];
     await pg.click('#smNeu'); await pg.waitForTimeout(150); await pg.fill('#chName', 'Test'); await pg.click('#chLos'); await pg.waitForTimeout(150);
     await pg.click('#dlgKnoepfe button'); await pg.click('[data-immo="pension"]'); await pg.fill('#kaufName', 'Testhof'); await pg.click('#dlgKnoepfe button:first-child'); await pg.waitForTimeout(400);
     const R = await pg.evaluate(() => { const R = {}; const zu = () => { document.getElementById('dlg').hidden = true; }; zu(); spiel.tippsAus = true; spiel.geld = 400000; VET.verbotAb = 99;
-      spiel.stufenAn = true; spiel.spieler.stufe = 'fort'; R.fort = frei('bauen', 'aqua'); spiel.spieler.stufe = 'exp'; R.exp = frei('bauen', 'aqua');
+      spiel.stufenAn = true; /* seit v1038 keine Modi mehr: Freischalt-Stufen (spiel.frei), Aqua-Center ab Stufe 4 */ spiel.frei = { punkte: 0, stufe: 3 }; R.fort = frei('bauen', 'aqua'); spiel.frei = { punkte: 0, stufe: 4 }; R.exp = frei('bauen', 'aqua');
       R.preise = [1, 2, 3].map(st => bauPreis('aqua', st)).join('/'); R.flaeche = [1, 2, 3].map(st => platzVon('aqua', 0, st)).join('/');
       while (datum().s !== 1) { naechsteNacht(); zu(); }
       spiel.hof.bauHa = 5; const ok1 = bauStarten('aqua', 1); try { planAutoSetzen(); } catch (e) { } R.gebaut = ok1; R.bauTage = (gebaeude().find(g => g.typ === 'aqua').bau || {}).rest; R.tpj = tpj();

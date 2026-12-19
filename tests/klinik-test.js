@@ -8,7 +8,7 @@ const { chromium } = require('playwright'); const path = require('path');
     document.getElementById('dlg').hidden = true; spiel.stufenAn = false; spiel.tippsAus = true; VET.verbotAb = 99; spiel.geld = 20000;
     const mk = (name, i) => { const P = neuesPferd({ rasse: 'paint', geschlecht: 'Stute', alter: 8, name }); P.pflege = erzeugePflege(P); P.werte = P.werte || erzeugeWerte(P); spiel.boxen[i].pferd = P; return P; };
     const A = mk('Husti', 0), C = mk('Chron', 1);
-    A.pflege.gesundheit = 20; A.pflege.impf = spiel.tag - 3 * tpj(); A.pflege.zahn = spiel.tag; befundNeu(A, 'husten', 2, 'Test'); fahrtStress(A, 'klinik'); A.klinik = { seit: spiel.tag };
+    A.pflege.gesundheit = 20; A.pflege.impf = spiel.tag - IMPF_JZ * tpj() + 1; /* seit 30.11. gilt die Impfung 4 Jz */ A.pflege.zahn = spiel.tag; befundNeu(A, 'husten', 2, 'Test'); fahrtStress(A, 'klinik'); A.klinik = { seit: spiel.tag };
     C.pflege.gesundheit = 20; befundNeu(C, 'arthrose', 2, 'Test'); C.klinik = { seit: spiel.tag };
     let n = 0, ent = null; while (n++ < 40 && A.klinik) { naechsteNacht(); }
     ok('Pferd mit Husten bleibt, bis der Husten weg ist', !A.klinik && !befundListe(A).some(x => x.art === 'husten'), 'Tage: ' + n);

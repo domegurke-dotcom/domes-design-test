@@ -28,7 +28,7 @@ const [BW, BH] = (process.argv[3] || '1366x768').split('x').map(Number);
     ok(`Bewerbungen als Pferdewirt Pferderennen kommen (${r.n})`, r.n >= 1 && !!r.br, JSON.stringify(r));
     const bid = r.bid;
     await pg.evaluate(() => { document.getElementById('dlg').hidden = true; zeigeHof('post'); }); await pg.waitForTimeout(300);
-    await pg.click(`[data-brief="${r.br}"]`); await pg.waitForTimeout(400); await pg.click('[data-baktion="bw-gespraech"]'); await pg.waitForTimeout(250);
+    await pg.evaluate(id => { offenerBrief = id; zeigeHof('post'); }, r.br) /* Nachrichten-Brief direkt öffnen */; await pg.waitForTimeout(400); await pg.click('[data-baktion="bw-gespraech"]'); await pg.waitForTimeout(250);
     const fr = await pg.$$eval('[data-gsf]', x => x.map(c => c.parentElement.innerText.trim())); await bild('B2-fragen');
     ok(`Gespräch: 2 Fragen für alle + 6 Fachfragen (${fr.length}), u. a. Startmaschine`, fr.length === 8 && fr.some(t => /Startmaschine/.test(t)), fr.join(' | '));
     for (const i of [2, 3, 5]) await pg.check(`[data-gsf="${i}"]`);
@@ -48,7 +48,7 @@ const [BW, BH] = (process.argv[3] || '1366x768').split('x').map(Number);
       const p = (spiel.post || []).find(x => /^Probetag:/.test(x.betreff)); return { n: (spiel.mitarbeiter || []).filter(m => m.probetag).length, br: p && p.id, text: p ? p.text.replace(/<[^>]+>/g, ' ') : '', bericht: spiel.bewerbungen[bid].probe.bericht, status: spiel.bewerbungen[bid].status }; }, bid);
     ok('nach dem Probetag: Bericht per Brief (Arbeit + Eindruck in Worten, keine Zahlen), Probearbeiter ist wieder weg', r.n === 0 && !!r.br && /Pferde? trainiert/.test(r.text) && /können Sie|kannst du/.test(r.text) && /Eindruck|Umgang/.test(r.text) && !/\b\d{2,3}\s*(%|Punkte)/.test(r.text) && r.status === 'neu', JSON.stringify(r).slice(0, 500));
     /* Bericht-Brief öffnen → „Entscheiden“ → Einstellen */
-    await pg.evaluate(() => zeigeHof('post')); await pg.waitForTimeout(300); if (await pg.$('#briefZurueck')) { await pg.click('#briefZurueck'); await pg.waitForTimeout(300); }   /* der zuletzt gelesene Brief ist noch offen */ await pg.click(`[data-brief="${r.br}"]`); await pg.waitForTimeout(400); await bild('B5-bericht');
+    await pg.evaluate(() => zeigeHof('post')); await pg.waitForTimeout(300); if (await pg.$('#briefZurueck')) { await pg.click('#briefZurueck'); await pg.waitForTimeout(300); }   /* der zuletzt gelesene Brief ist noch offen */ await pg.evaluate(id => { offenerBrief = id; zeigeHof('post'); }, r.br) /* Nachrichten-Brief direkt öffnen */; await pg.waitForTimeout(400); await bild('B5-bericht');
     ok('Brief zum Probetag hat den Knopf „Entscheiden“', /Entscheiden/.test(await pg.innerText('[data-baktion="bw-gespraech"]')));
     await pg.click('[data-baktion="bw-gespraech"]'); await pg.waitForTimeout(250); await bild('B6-entscheiden');
     const et = await pg.innerText('#dlgInhalt');
@@ -84,6 +84,6 @@ const [BW, BH] = (process.argv[3] || '1366x768').split('x').map(Number);
       return { s1, s2, alt: maTitel({ typ: 'pfleger', name: 'Alt' }), kAlt: maKapazitaet({ id: 'a', typ: 'pfleger', name: 'Alt', wissen: {}, eig: [], ab: jzJetzt() }) }; });
     ok('Teilzeit/Minijob erst ab Freischalt-Stufe 2; alte Mitarbeiter sind Vollzeit', r.s1 === 0 && r.s2 === 3 && r.alt === 'Pferdepfleger' && r.kAlt === 3, JSON.stringify(r));
     ok('keine Seitenfehler', !errs.length, errs.join(' | '));
-  } catch (e) { ok('Ablauf', false, e.message.split('\n')[0]); await bild('FEHLER'); }
+  } catch (e) { ok('Ablauf', false, e.message.split('\n').slice(0, 3).join(' | ')); await bild('FEHLER'); }
   console.log(L.join('\n')); await b.close(); process.exit(L.some(x => x.startsWith('✗')) ? 1 : 0);
 })();

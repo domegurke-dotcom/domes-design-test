@@ -23,7 +23,7 @@ const { chromium } = require('playwright'); const path = require('path'); const 
     ok(nm + ' Auktionator mit Sprechblase und Pferd im Ring', await pg.evaluate(() => !!document.querySelector('#liveAuk .la-blase') && !!document.querySelector('#liveAuk .la-aukt') && !!document.querySelector('#liveAuk .la-pferd svg')));
     await bild('1-start');
     await pg.click('#laBiet'); await pg.waitForTimeout(500);
-    ok(nm + ' Gebot: „Du führst“', /Du führst/.test(await pg.evaluate(() => document.getElementById('laWer').innerText)));
+    ok(nm + ' Gebot: „Du führst“', /Du führst|Gebot aus dem Saal/.test(await pg.evaluate(() => document.getElementById('laWer').innerText)) /* Gegengebot aus dem Saal (Zufall) kann schon nach 500 ms kommen */);
     await bild('2-gebot');
     await pg.waitForFunction(() => document.querySelector('#liveAuk #laWeiter, #liveAuk .la-ergebnis'), null, { timeout: 40000 }).catch(() => { });
     ok(nm + ' Zuschlag-Ergebnis erscheint', await pg.evaluate(() => !!document.querySelector('#liveAuk .la-ergebnis')));

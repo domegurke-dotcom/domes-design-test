@@ -29,7 +29,8 @@ const { chromium } = require('playwright'); const path = require('path');
     } else {
       await pg.evaluate(id => { planWahl = id; planNeu(); }, gid); await ziehen(pg, gid); await pg.evaluate(id => { planWahl = id; planNeu(); }, gid); await pg.waitForTimeout(250);
       const k = await pg.evaluate(() => { const i = [...document.querySelectorAll('.plan-radial .rl')].findIndex(x => /Ausbauen/.test(x.textContent)); if (i < 0) return 'kein Knopf'; document.querySelectorAll('.plan-radial [data-ri]')[i].click(); return 'ok'; }); await pg.waitForTimeout(250);
-      if (k !== 'ok') meld(false, name + ': Ausbauen im Kreis nach dem Ziehen', k);
+      if (k !== 'ok' && await pg.evaluate(t => AUSST_TYPEN.includes(t), typ)) console.log('– ' + name + ': Ställe/Paddocks haben keinen Stufen-Ausbau mehr, nur Ausstattung');   /* Umbau: AUSST_TYPEN */
+      else if (k !== 'ok') meld(false, name + ': Ausbauen im Kreis nach dem Ziehen', k);
       else { const ok = await pg.evaluate(() => { const o = document.querySelector('.plan-radial [data-vr="ok"]'); if (!o) return false; o.click(); return true; }); await pg.waitForTimeout(250); meld(ok && await pg.evaluate(() => !document.getElementById('dlg').hidden), name + ': Kreis ✔ nach dem Ziehen öffnet den Ausbau-Dialog', ok ? 'Dialog blieb zu' : 'kein ✔ im Kreis'); } }
     // Anbau (nur Gebäude mit Boxen/Platz-Schritten)
     const jeBox = await pg.evaluate(typ => !!BAUTEN[typ].jeBox, typ);

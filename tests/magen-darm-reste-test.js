@@ -64,7 +64,9 @@ const { chromium } = require('playwright'); const path = require('path');
   ok('Zähne lange nicht kontrolliert: Haken/Wellen, überfällig, Karte und Knopf', r.h > 1.6 && r.ueber && r.karte && r.knopf >= 1 && r.termin, JSON.stringify(r));
   await bild('zahnkontrolle-1366');
   await klick('[data-vorsorge="zahn"]');
-  r = await pg.evaluate(() => { const P = spiel.boxen[4].pferd, B = (spiel.post || []).find(x => /Zahnkontrolle/.test(x.betreff || '')); return { rest: P.zahnRest || 0, befund: befundListe(P).some(b => b.art === 'zahnhaken'), raspeln: B && /Raspeln/.test(JSON.stringify(B)), folge: /Folgetermin|nur zum Teil/.test(JSON.stringify(B || {})), bald: zahnRestTage(P) < 4 * tpj() }; });
+  /* seit v1066 ist Zahn ein Tierarzt-Termin: den Termin auf heute legen und den Morgenlauf ausführen */
+  await pg.evaluate(() => { vetTermine().forEach(t => { t.tag = spiel.tag; }); vetTerminTag(aktivHid()); document.getElementById('dlg').hidden = true; });
+  r = await pg.evaluate(() => { const P = spiel.boxen[4].pferd, B = (spiel.post || []).find(x => /Zahnkontrolle|Zähne|Impfen und Zähne/.test(JSON.stringify(x)) /* Rechnungsbrief des Sammeltermins */); return { rest: P.zahnRest || 0, befund: befundListe(P).some(b => b.art === 'zahnhaken'), raspeln: B && /Raspeln/.test(JSON.stringify(B)), folge: /Folgetermin|nur zum Teil/.test(JSON.stringify(B || {})), bald: zahnRestTage(P) < 4 * tpj() }; });
   ok('Klick Zahnkontrolle: geraspelt, Befund geheilt, starke Wellen → Folgetermin früher', !r.befund && r.raspeln && r.rest > 0 && r.folge && r.bald, JSON.stringify(r));
   r = await pg.evaluate(() => { const [P] = neu(5); P.vl = { ...veranlagungVon(P), biss: 0.05 }; P.pflege.zahn = spiel.tag - Math.round(2.5 * tpj()); delete P.zahnRest; const n = zahnUeber(P);
     P.futterStatus = { tag: spiel.tag, rauWenig: true }; const r2 = zahnRestTage(P); P.futterStatus = { tag: spiel.tag }; const r1 = zahnRestTage(P); return { n, schneller: r2 < r1 }; });
@@ -75,6 +77,7 @@ const { chromium } = require('playwright'); const path = require('path');
     return { vorher, knopf: !!document.querySelector('[data-m15="ome"]') }; });
   ok('Pferd mit früherem Magengeschwür ist genannt: Karte „Magenschutz vorbeugend“ mit Knopf', r.vorher === 1 && r.knopf, JSON.stringify(r));
   await bild('omeprazol-1366');
+  await pg.evaluate(() => { document.getElementById('dlg').hidden = true; });   /* offener Dialog verdeckt sonst den Knopf */
   await klick('[data-m15="ome"]');
   r = await pg.evaluate(() => { const P = spiel.boxen[6].pferd; const f = magenVorFaktor(P); fahrtStress(P, 'turnier'); const g = magenVorFaktor(P); delete P.omeVor; const h = magenVorFaktor(P);
     spiel.turniere = spiel.turniere.filter(t => t.id !== 'tt'); return { f, g, h }; });

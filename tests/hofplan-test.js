@@ -19,7 +19,7 @@ const [bw, bh] = (process.argv[2] || '390x844').split('x').map(Number), ordner =
   ok('nichts überschneidet sich', r.ueber === 0);
   ok('Weideland wie bisher 1 ha (Hof 1,5 ha − 0,5 ha Bauland)', Math.abs(r.weideland - 1) < 1e-6, r.weideland);
   r = await pg.evaluate(() => [planMassTyp('stall', 6, 1), planMassTyp('stall', 8, 1), planMassTyp('reitplatz', 0, 1), planMassTyp('reitplatz', 0, 3), planMassTyp('sandpaddock', 0, 1), planMassTyp('sandpaddock', 2, 1), planMassTyp('rennbahn', 0, 1)].map(x => x.join('x')).join(' '));
-  ok('Grundrisse: Stall 6 = 4×2 (mit Futterkammer), 8 = 4×2, Reitplatz 8×4 / 16×8, Sandpaddock 4×4 (+300 m² → 7×4), Rennbahn 40×20', r === '4x2 4x2 8x4 16x8 4x4 7x4 40x20', r);
+  ok('Grundrisse: Stall 6 = 3×2 (Boxbreite + Pfosten, seit 25.11.), 8 = 4×2, Reitplatz 8×4 / 16×8, Sandpaddock 4×4 (+300 m² → 7×4), Rennbahn 40×20', r === '3x2 4x2 8x4 16x8 4x4 7x4 40x20', r);
   // Hofplan öffnen
   await pg.evaluate(() => { hofBereich = 'plan'; zeigeHof('hof'); });
   await pg.waitForTimeout(300);
@@ -76,10 +76,10 @@ const [bw, bh] = (process.argv[2] || '390x844').split('x').map(Number), ordner =
     const knoepfe = [...document.querySelectorAll('#planBox .plan-kn button')].map(b => b.textContent).join('|');
     // Platz schaffen: Stall an eine freie Stelle mit Luft rechts
     const it = planItems().find(x => x.id === st.gid); const z = planFreiePos(it.l + 3, it.t, st.gid); if (z) { P.pos[st.gid] = { x: z.x, y: z.y, r: z.r }; } return { knoepfe, l: it.l, gid: st.gid }; });
-  ok('Stall antippen: Anbauen, Ausbauen, Reparieren/Abreißen', /Anbauen/.test(r.knoepfe) && /Ausbauen/.test(r.knoepfe) && /Abreißen/.test(r.knoepfe), r.knoepfe);
+  ok('Stall antippen: Anbauen, Ausstattung (Ställe werden nicht mehr stufenweise ausgebaut), Reparieren/Abreißen', /Anbauen/.test(r.knoepfe) && /Ausstattung/.test(r.knoepfe) && /Abreißen/.test(r.knoepfe), r.knoepfe);
   const stGid = r.gid, l0 = r.l;
   await pg.evaluate(() => planNeu());
-  await pg.evaluate(() => { const b = [...document.querySelectorAll('.plan-radial [data-ri]')].find(x => /Anbau/.test(x.getAttribute('aria-label'))); if (b) b.click(); });   // seit v768 über das Kreis-Menü await pg.waitForTimeout(150);
+  await pg.evaluate(() => { const b = [...document.querySelectorAll('.plan-radial [data-ri]')].find(x => /Anbau/.test(x.getAttribute('aria-label'))); if (b) b.click(); });   /* seit v768 über das Kreis-Menü */ await pg.waitForTimeout(150);
   r = await pg.evaluate(() => ({ v: !!planVorschau, ok: !!document.querySelector('[data-pvok]:not([disabled])'), mass: planVorschau && planVorschau.mass }));
   ok('Anbauen zeigt die Vorschau (grün, Bau bestätigen)', r.v && r.ok, JSON.stringify(r));
   await bild('5-anbau-vorschau');

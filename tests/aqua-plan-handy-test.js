@@ -1,7 +1,7 @@
 // v975: Aqua-Plan-Fenster auf dem Handy hochkant (390x844, Touch): nichts läuft über, Zeile mit dem Finger gedrückt halten und ziehen
 const { chromium } = require('playwright'); const path = require('path');
 (async () => { const b = await chromium.launch(); const errs = []; const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }); const pg = await ctx.newPage(); pg.on('pageerror', e => errs.push(e.message));
-  await pg.goto('file://' + path.resolve(__dirname, '..', 'index.html')); await pg.waitForTimeout(500);
+  await pg.goto('file://' + (process.env.MOTOR ? path.resolve(__dirname, '..', '..', 'zuchtstall-app', 'motor', 'index.html') : path.resolve(__dirname, '..', 'index.html'))); await pg.waitForTimeout(500);
   await pg.$eval('#smNeu', e => e.click()); await pg.fill('#chName', 'T'); await pg.$eval('#chLos', e => e.click()); await pg.waitForTimeout(250); await pg.$eval('#dlgKnoepfe button', e => e.click());
   await pg.$eval('[data-immo="pension"]', e => e.click()); await pg.fill('#kaufName', 'W'); await pg.$eval('#dlgKnoepfe button:first-child', e => e.click()); await pg.waitForTimeout(250);
   await pg.evaluate(() => { document.getElementById('dlg').hidden = true; spiel.stufenAn = false; spiel.tippsAus = true; spiel.geld = 1e7; VET.verbotAb = 99;

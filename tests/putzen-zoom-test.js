@@ -5,7 +5,7 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   for (const zoom of [true, false]) {
   const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 1536, height: 864 } }); const pg = await ctx.newPage(); const errs = []; pg.on('pageerror', e => errs.push(e.message));
   await pg.addInitScript(z => { try { if (z) localStorage.setItem('zuchtstall-pczoom', '1'); localStorage.setItem('zuchtstall-boxfenster', '1'); } catch (e) {} }, zoom);
-  await pg.goto('file://' + path.resolve('index.html')); await pg.waitForTimeout(800);
+  await pg.goto('file://' + path.resolve(__dirname, '..', 'index.html')); await pg.waitForTimeout(800);
   await pg.click('#smNeu'); await pg.waitForTimeout(150); await pg.fill('#chName', 'T'); await pg.click('#chLos'); await pg.waitForTimeout(150);
   await pg.click('#dlgKnoepfe button'); await pg.click('[data-immo="pension"]'); await pg.fill('#kaufName', 'H'); await pg.click('#dlgKnoepfe button:first-child'); await pg.waitForTimeout(500);
   const info = await pg.evaluate(() => { document.getElementById('dlg').hidden = true; speicherSperre = true; spiel.tippsAus = true;

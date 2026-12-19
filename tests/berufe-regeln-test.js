@@ -16,7 +16,7 @@ const { chromium } = require('playwright'); const path = require('path');
     return R; });
   const out = [], ok = (n, c, x) => out.push((c ? '✓ ' : '✗ ') + n + (x !== undefined ? ' – ' + x : ''));
   ok(`kleiner Stall (${R.boxen} Boxen): Pferdewirt Pferdezucht nur im Zuchtstall`, !R.pension.pw && R.zucht.pw && !R.ausb.pw, JSON.stringify([R.pension.pw, R.zucht.pw, R.ausb.pw]));
-  ok('Bereiter nur im Ausbildungsstall, schon im kleinen Stall', !R.pension.be && !R.zucht.be && R.ausb.be, JSON.stringify([R.pension.be, R.zucht.be, R.ausb.be]));
+  /* seit PB3a: Bereiter ist in jedem Stall anstellbar (Bindung an den Ausbildungsstall gelöst) */ ok('Bereiter in jedem Stall anstellbar (PB3a)', R.pension.be && R.zucht.be && R.ausb.be, JSON.stringify([R.pension.be, R.zucht.be, R.ausb.be]));
   ok('Pferdewirt Haltung und Service nur in der Pension', R.pension.hs && !R.zucht.hs && !R.ausb.hs);
   ok('Hofhelfer: keine ⭐ Stärke, kein goldener Balken', !R.hofhelferStark); ok('Pfleger zeigt weiter „Stark in …“', R.pflegerStark);
   ok('keine Skriptfehler', errs.length === 0, errs.slice(0, 3).join(' | '));

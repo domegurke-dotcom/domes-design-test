@@ -30,7 +30,7 @@ const GR = [[1366, 768, 'pc'], [844, 390, 'quer'], [390, 844, 'hoch']];
     else ok(nm + ': Info-Knopf da', false);
     // 2. Reiter Genetik → Abstammungsschein (echter Klick auf den Reiter)
     const tab = await pg.$('[data-r="genetik"]'); if (tab) { await tab.click(); await pg.waitForTimeout(500); }
-    const sd = await pg.$('.schein-daten .brand-dd'); ok(nm + ': Abstammungsschein mit Brandzeichen', !!sd && !!(await sd.$('svg')), sd ? '' : 'fehlt');
+    /* v1113: Abstammungsschein neu gebaut (Buch, abstammungsschein()): Brandzeichen als Wasserzeichen .abd .wm statt Datenzeile .schein-daten */ const sd = await pg.$('.abd .wm'); ok(nm + ': Abstammungsschein mit Brandzeichen', !!sd && !!(await sd.$('svg')), sd ? '' : 'fehlt');
     if (sd) { await sd.scrollIntoViewIfNeeded(); if (ORD) await pg.screenshot({ path: path.join(ORD, `B2-schein-${nm}.png`) }); }
     // 3. Vollblut: kein Brandzeichen
     await oeffne(1, 'merkmale'); const s2 = await pg.$('#info details[data-merk="farbe"] > summary'); if (s2 && !(await pg.evaluate(() => document.querySelector('#info details[data-merk="farbe"]').open))) await s2.click(); await pg.waitForTimeout(300);

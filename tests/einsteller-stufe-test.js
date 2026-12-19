@@ -7,7 +7,7 @@ const { chromium } = require('playwright'); const path = require('path');
   const R = await pg.evaluate(() => { const out = [], ok = (n, c, x) => out.push((c ? '✓ ' : '✗ ') + n + (x ? ' – ' + x : ''));
     document.getElementById('dlg').hidden = true; speicherSperre = true; spiel.stufenAn = false; spiel.tippsAus = true; VET.verbotAb = 99; pensionRegeln().offen = true;
     gebaeude();   // erst die Gebäude anlegen (sie setzen die Boxstufe des Hofs)
-    spiel.boxen.forEach((bx, i) => { bx.stufe = i < 3 ? 1 : 2; });   // 3 einfache, 3 bessere Boxen (ein Gebäude – für den Test reicht es)
+    spiel.boxen.forEach((bx, i) => { bx.stufe = i < 3 ? 1 : 2; }); boxenStufe = b => b.stufe || 1;   /* seit der Einzel-Ausstattung (24.11.) berechnet das Spiel die Stufe aus den Ausstattungs-Punkten; der Test setzt sie fest */   // 3 einfache, 3 bessere Boxen (ein Gebäude – für den Test reicht es)
     let ws = 0; for (let i = 0; i < 40; i++) { spiel.pensionAnfragen = []; pensionAnfrageNeu(); const a = spiel.pensionAnfragen[0]; if (a && a.stufeWunsch) ws++; }
     ok('Anfragen nennen manchmal eine Wunsch-Boxstufe', ws > 5, ws + ' von 40');
     spiel.pensionAnfragen = []; pensionAnfrageNeu(); const a = spiel.pensionAnfragen[0]; a.stufeWunsch = 2; a.angenommen = true; a.tag = spiel.tag - 1;

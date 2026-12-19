@@ -45,7 +45,7 @@ const [BW, BH] = (process.argv[3] || '1366x768').split('x').map(Number);
     r = await pg.evaluate(() => { const J = spiel.boxen[1].pferd; return { N: J.nachsorge, T: (spiel.vetTermine || []).filter(t => t.pid === J.id).map(t => t.was.join() + ' ' + (t.tag - spiel.tag)) }; });
     ok('Entlassungsbrief mit Nachsorgeplan (Schritt, Kontrolltermin)', br && /Nachsorgeplan/.test(br.text) && /Schritt führen/.test(br.text) && /Kontrolltermin/.test(br.text), br ? br.text.slice(0, 400) : 'kein Brief');
     ok('Kontrolltermin steht im Kalender, p.nachsorge gesetzt', r.N && r.N.kontrolle && r.T.some(x => /^kontrolle/.test(x)), JSON.stringify(r));
-    if (br) { await pg.evaluate(() => { document.getElementById('dlg').hidden = true; zeigeHof('post'); }); await pg.waitForTimeout(250); if (await pg.$('#briefZurueck')) { await pg.click('#briefZurueck'); await pg.waitForTimeout(250); } await pg.click(`[data-brief="${br.id}"]`); await pg.waitForTimeout(350); await bild('S4-entlassung'); }
+    if (br) { await pg.evaluate(() => { document.getElementById('dlg').hidden = true; zeigeHof('post'); }); await pg.waitForTimeout(250); if (await pg.$('#briefZurueck')) { await pg.click('#briefZurueck'); await pg.waitForTimeout(250); } await pg.evaluate(id => { const b = (spiel.post || []).find(q => q.id === id); if (b) b.gelesen = true; offenerBrief = id; zeigeHof('post'); }, br.id); await pg.waitForTimeout(350); await bild('S4-entlassung'); }
     await zurBox(1); await bild('S5-nachsorgekarte'); ok('Versorgung zeigt „Nachsorgeplan (Klinik)“', /Nachsorgeplan \(Klinik\)/.test(await pg.innerText('body')));
     /* zu früh angestrengt → höheres Lahmheitsrisiko */
     r = await pg.evaluate(() => { const bx = spiel.boxen[1], J = bx.pferd, vor = Object.fromEntries(befundRisiko(J, bx, 'box')).lahmheit; J.trainHeute = { tag: spiel.tag - 1, liste: [], verbraucht: 45 }; const nach = Object.fromEntries(befundRisiko(J, bx, 'box')).lahmheit; delete J.trainHeute; return { vor, nach, zu: J.nachsorge.zuViel }; });
@@ -72,7 +72,7 @@ const [BW, BH] = (process.argv[3] || '1366x768').split('x').map(Number);
     let bb = await post(/Biestmilch getrunken/); for (let k = 0; k < 2 && !bb; k++) { await nacht(); bb = await post(/Biestmilch getrunken/); }
     ok('Brief „Hat das Fohlen Biestmilch getrunken?“ mit Erklärung', bb && /Kolostrum/.test(bb.text) && /IgG/.test(bb.text), bb ? bb.text.slice(0, 300) : 'kein Brief');
     if (bb) { await pg.evaluate(() => { document.getElementById('dlg').hidden = true; zeigeHof('post'); }); await pg.waitForTimeout(250); if (await pg.$('#briefZurueck')) { await pg.click('#briefZurueck'); await pg.waitForTimeout(250); }
-      await pg.click(`[data-brief="${bb.id}"]`); await pg.waitForTimeout(350); await bild('S6-biestbrief');
+      await pg.evaluate(id => { const b = (spiel.post || []).find(q => q.id === id); if (b) b.gelesen = true; offenerBrief = id; zeigeHof('post'); }, bb.id); await pg.waitForTimeout(350); await bild('S6-biestbrief');
       await pg.evaluate(() => { spiel.rechnungen = []; }); const tk = await pg.$('[data-baktion="biest-test"]'); ok('Knopf „IgG-Schnelltest · 45 €“', !!tk);
       if (tk) { await tk.click(); await pg.waitForTimeout(400); await bild('S7-ergebnis'); }
       const pk = await pg.$('[data-baktion="biest-plasma"]'); ok('Ergebnis „zu wenig Abwehrstoffe“ → Knopf Plasma-Infusion', !!pk && /zu wenig Abwehrstoffe/.test(await pg.innerText('body')));

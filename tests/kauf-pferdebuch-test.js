@@ -14,7 +14,7 @@ const { chromium } = require('playwright'); const path = require('path');
   if (kn) { await kn.click(); await pg.waitForTimeout(500);
     const l = await pg.evaluate(() => ({ offen: !document.getElementById('lese').hidden, titel: document.getElementById('leseTitel').textContent, text: document.getElementById('leseInfo').innerText.slice(0, 300) }));
     ok('Pferdebuch (Lesemodus) öffnet mit dem Namen', l.offen && l.titel.includes(names.privat), JSON.stringify(l.titel));
-    await pg.screenshot({ path: process.env.BILD || 'C:/Users/Admin/AppData/Local/Temp/kauf-buch.png' });
+    await pg.screenshot({ path: process.env.BILD || require('path').join(require('os').tmpdir(), 'kauf-buch.png') });
     await pg.click('#leseZu'); await pg.waitForTimeout(400);
     const d = await pg.evaluate(() => ({ lese: !document.getElementById('lese').hidden, dlg: !document.getElementById('dlg').hidden, txt: document.getElementById('dlg').innerText.slice(0, 80) }));
     ok('Schließen führt zurück in den Kaufdialog', !d.lese && d.dlg && d.txt.includes(names.privat), JSON.stringify(d)); }

@@ -8,7 +8,8 @@ const { chromium } = require('playwright'); const path = require('path');
   await pg.click('#dlgKnoepfe button'); await pg.click('[data-immo="pension"]'); await pg.fill('#kaufName', 'Testhof'); await pg.click('#dlgKnoepfe button:first-child'); await pg.waitForTimeout(400);
   const out = [], ok = (n, c, x) => out.push((c ? '✓ ' : '✗ ') + n + (x !== undefined ? ' – ' + x : ''));
   const ev = (f, a) => pg.evaluate(f, a).catch(e => ({ __fehler: e.message.split('\n')[0] }));
-  const klick = async sel => { const r = await pg.evaluate(s => { const e = document.querySelector(s); if (!e) return false; e.click(); return true; }, sel); await pg.waitForTimeout(250); if (!r) out.push('✗ Klick fehlt: ' + sel); return r; };
+  const klick = async sel => { const mb = /^\[data-brief="(.+)"\]$/.exec(sel); if (mb) { /* Briefe von Hofverwaltung/Hufschmied usw. liegen jetzt im Ordner Nachrichten: direkt öffnen */ await pg.evaluate(id => { offenerBrief = id; zeigeHof('post'); }, mb[1]); await pg.waitForTimeout(250); return true; }
+    const r = await pg.evaluate(s => { const e = document.querySelector(s); if (!e) return false; e.click(); return true; }, sel); await pg.waitForTimeout(250); if (!r) out.push('✗ Klick fehlt: ' + sel); return r; };
   const dlgText = () => pg.evaluate(() => document.getElementById('dlgInhalt').textContent);
   await ev(() => { window.zu = () => { document.getElementById('dlg').hidden = true; }; zu(); spiel.tippsAus = true; spiel.stufenAn = false; spiel.geld = 400000; VET.verbotAb = 99;
     window.pf = (n, g = 'Stute') => { const p = neuesPferd({ name: n, rasse: 'hannoveraner', geschlecht: g, alter: 8 }); p.pflege = erzeugePflege(p); p.werte = p.werte || erzeugeWerte(p); werteErgaenzen(p); ['impf', 'wurm', 'zahn', 'huf'].forEach(k => p.pflege[k] = spiel.tag); return p; };
@@ -71,7 +72,9 @@ const { chromium } = require('playwright'); const path = require('path');
   // ===== 3 Weihnachten: Brief, Weitergeben =====
   await ev(() => { document.querySelectorAll('.schirm.offen').forEach(x => x.classList.remove('offen')); ortModus = null; spiel.mitarbeiter = [maN('Mit', 'pfleger')]; const Rg = pensionRegeln(); Rg.offen = true; Rg.max = 99; Rg.ansehen = 170;
     const p = pf('Gast'); spiel.boxen[2].pferd = p; const e = { eid: 'eGast', vn: 'Anna', nn: 'Test', w: true, pid: p.id, stufe: 1, leistungen: {}, haltung: 'box', zufr: 90, zs: 90 * 20, zn: 20, zj: 0, seit: jzJetzt() - 8, einzug: spiel.tag - 400, kuendigt: null, log: [], plus: [], befSeen: [], preis: 200 }; p.einsteller = e.eid; einstellerListe().push(e); });
-  const X = await ev(() => { let i = 0; while (!(datum().s === 3 && datum().t >= tpj() - 2) && i++ < 400) nacht1(); let j = 0; while (!spiel.post.some(x => /Weihnachtsgr/.test(x.betreff)) && j++ < 4) nacht1(); const b = spiel.post.find(x => /Weihnachtsgr/.test(x.betreff)); return { id: b && b.id, spons: spiel.post.find(x => /Sponsoring/.test(x.betreff)) ? spiel.post.find(x => /Sponsoring/.test(x.betreff)).id : null, stall: spiel.post.some(x => /Stall des Jahres/.test(x.betreff)) }; });
+  await ev(() => { let i = 0; while (!(datum().s === 3 && datum().t >= tpj() - 2) && i++ < 400) nacht1(); let j = 0; while (!spiel.post.some(x => /Weihnachtsgr/.test(x.betreff)) && j++ < 4) nacht1(); });
+  await pg.waitForTimeout(1000);   /* die Weihnachtsbriefe kommen mit kleiner Verzögerung nach der Nacht */
+  const X = await ev(() => { const b = spiel.post.find(x => /Weihnachtsgr/.test(x.betreff)); return { id: b && b.id, spons: spiel.post.find(x => /Sponsoring/.test(x.betreff)) ? spiel.post.find(x => /Sponsoring/.test(x.betreff)).id : null, stall: spiel.post.some(x => /Stall des Jahres/.test(x.betreff)) }; });
   ok('Winter: Weihnachtsgrüße der Einsteller kommen per Post', !!X.id, JSON.stringify(X));
   if (X.id) { await ev(() => { offenerBrief = null; postAuswahl = null; zeigeHof('post'); }); await pg.waitForTimeout(200); await klick(`[data-brief="${X.id}"]`);
     const knopf = await ev(() => [...document.querySelectorAll('[data-baktion]')].map(k => k.dataset.baktion + '|' + k.textContent.trim()));

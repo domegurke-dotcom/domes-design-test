@@ -41,7 +41,8 @@ const [W, H] = (process.argv[2] || '390x844').split('x').map(Number), ORD = proc
   await pg.evaluate(() => document.getElementById('heuhaufen').dispatchEvent(new MouseEvent('click', { bubbles: true }))); await zuDialog(); await pg.waitForTimeout(1300);
   const vorPutz = await senk();
   if (ORD) { await pg.evaluate(() => document.getElementById('stall').scrollIntoView({ block: 'center' })); await pg.screenshot({ path: `${ORD}/fress_box_heu_${W}x${H}.png` }); }
-  await pg.evaluate(() => { aktenReiter = 'ausruestung'; putzModus = true; zeigeAkte(); document.querySelector('[data-putz="buerste"]').click(); });
+  /* Werkzeug heißt jetzt Kardätsche (kard), alias buerste */
+  await pg.evaluate(() => { aktenReiter = 'ausruestung'; putzModus = true; zeigeAkte(); document.querySelector('[data-putz="kard"]').click(); });
   await pg.waitForTimeout(250);
   ok('unten beim Fressen', vorPutz === 1, vorPutz);
   ok('Bürste: Kopf sofort oben, keine Animation mehr', (await senk()) === 0 && await pg.evaluate(() => !fressBox), await senk());
@@ -59,7 +60,7 @@ const [W, H] = (process.argv[2] || '390x844').split('x').map(Number), ORD = proc
   const kz = await pg.evaluate(() => [fressBox && fressBox.liste[0], Math.min(3, Math.max(1, boxenStufe(B()) || 2))]);
   ok('Kraftfutter: Kopf zur Krippe (Stufe 1: Futtereimer am Boden)', kz[0] === (kz[1] === 1 ? 'boden' : 'krippe') && (await senk()) === 1, kz);
   for (const st of [2, 3]) {   // Krippe an der Wand / hängender Eimer: Kopf nur bis zur Krippe
-    await vorbereiten(); await pg.evaluate(st => { B().stufe = st; zeigeStall(); zeigeTag(); document.getElementById('krippe').dispatchEvent(new MouseEvent('click', { bubbles: true })); document.getElementById('dlg').hidden = true; }, st);
+    await vorbereiten(); await pg.evaluate(st => { /* Futterstelle kommt aus der Ausstattung (futterAmBoden: A.futter): ab Stufe 2 Krippe */ { const A = boxAusst(B()); if (A) A.futter = "krippe"; } B().stufe = st; zeigeStall(); zeigeTag(); document.getElementById('krippe').dispatchEvent(new MouseEvent('click', { bubbles: true })); document.getElementById('dlg').hidden = true; }, st);
     await pg.waitForTimeout(1300);
     ok(`Stufe ${st}: Kraftfutter → Kopf bis zur Krippe`, await pg.evaluate(() => fressBox && fressBox.liste[0] === 'krippe') && (await senk()) === 1, await senk());
     if (ORD) { await pg.evaluate(() => document.getElementById('stall').scrollIntoView({ block: 'center' })); await pg.screenshot({ path: `${ORD}/fress_box_krippe${st}_${W}x${H}.png` }); }

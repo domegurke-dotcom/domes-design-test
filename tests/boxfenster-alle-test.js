@@ -33,7 +33,8 @@ const [W, H] = (process.argv[2] || '1366x768').split('x').map(Number), ORD = pro
       for (const it of items) { const id = it.replace('(aus)', '');
         await zu(); await pg.click(`#boxUI [data-bx="${k}"]`); await pg.waitForTimeout(250); await pg.click(`#boxUI [data-bxring="${id}"]`); await pg.waitForTimeout(400);
         const z = await pruefFenster();
-        const gut = it.endsWith('(aus)') ? z.dlg : (z.sicht && z.txt.length > 20) || z.dlg || (z.putz && (await pg.$$('#boxUI [data-bxtool="buerste"]')).length > 0);
+        /* Putzkiste hat Gummistriegel/Kardätsche statt Bürste (PUTZ_WZ_F) */
+        const gut = it.endsWith('(aus)') ? z.dlg : (z.sicht && z.txt.length > 20) || z.dlg || (z.putz && (await pg.$$('#boxUI [data-bxtool="striegel"]')).length > 0);
         ok(`${name}: ${k} → ${it}`, gut, z);
         if (ORD) await pg.screenshot({ path: `${ORD}/alle-${name.replace(/\W+/g, '_')}-${k}-${id}.png` }); }
       await zu(); }

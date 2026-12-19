@@ -16,8 +16,8 @@ const [BW, BH] = (process.argv[3] || '1366x768').split('x').map(Number);
     ok('Rassennamen', n.v === 'Englisches Vollblut' && n.t === 'Deutscher Traber' && n.f === 'Französischer Traber' && /^Standardbred/.test(n.s), JSON.stringify(n));
     ok('EX_NAME.zwillA', /Zwillingsneigung/.test(n.zn || ''), n.zn);
     /* Aufschlüsselung eines Pferdes mit Herkunft */
-    const h = await pg.evaluate(() => { const p = neuesPferd({ rasse: 'hannoveraner', geschlecht: 'Stute', alter: 8, name: 'Nixe' }); p.pflege = erzeugePflege(p); p.werte = p.werte || erzeugeWerte(p); spiel.boxen[0].pferd = p; aktBox = 0; aufschlTeil = 'exterieur'; return { html: aufschluesselungHTML(p), hk: !!p.herkunft }; });
-    ok('Aufschlüsselung (Größe & Exterieur) nennt „Zwillingsneigung“ – Herkunft ' + h.hk, /Zwillingsneigung/.test(h.html), h.html.replace(/<[^>]+>/g, ' ').slice(0, 300));
+    const h = await pg.evaluate(() => { const p = neuesPferd({ rasse: 'hannoveraner', geschlecht: 'Stute', alter: 8, name: 'Nixe' }); p.pflege = erzeugePflege(p); p.werte = p.werte || erzeugeWerte(p); spiel.boxen[0].pferd = p; aktBox = 0; aufschlTeil = 'anlage'; return { html: aufschluesselungHTML(p), hk: !!p.herkunft }; });
+    ok('Aufschlüsselung (Anlagen; seit 28.11. nicht mehr unter Exterieur) nennt „Zwillingsneigung“ – Herkunft ' + h.hk, /Zwillingsneigung/.test(h.html), h.html.replace(/<[^>]+>/g, ' ').slice(0, 300));
     /* Gene selbst wählen in der Enzyklopädie – Rassenansicht */
     await pg.evaluate(() => { zeigeRassen(); }); await pg.waitForTimeout(300);
     const liste = await pg.evaluate(() => document.getElementById("auswahl").innerText); await bild('N1-enz');

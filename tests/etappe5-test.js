@@ -41,8 +41,8 @@ const ORD = process.env.BILDER_ORDNER;
 
   // ---- Teil 2: Stuteneintragung auf der Fohlenschau ----
   await pg.evaluate(() => { deckModus = false; document.getElementById('dlg').hidden = true; window.S = mk('Stina', 'Stute', 2); delete S.zbBestand; S.zb = null;
-    const F = neuesPferd({ rasse: 'hannoveraner', geschlecht: 'Stute', alter: 0, name: 'Fini' }); F.anteile = { hannoveraner: 100 }; F.werte = F.werte || erzeugeWerte(F); F.pflege = erzeugePflege(F); F.papiere = false; F.ahnen = { mutter: { nr: S.nr, name: S.name } }; spiel.boxen[2].fohlen = F; window.F = F;
-    spiel.kal = null; spiel.tag = 1 + tpj(); const T = { id: 'fsx', tag: spiel.tag + 4, art: 'fohlenschau', typ: 'zucht', name: 'Fohlenschau in Testdorf', pruef: [{ id: 'pfs', disz: 'fohlenschau', fohlenschau: true, klasse: 'stut', stufe: -1, starter: 10, name: 'Stutfohlen', nenn: FS_NENNGELD, preis: 0 }], nennung: [] }; spiel.turniere.push(T);
+    const F = neuesPferd({ rasse: 'hannoveraner', geschlecht: 'Stute', alter: 0, name: 'Fini' }); F.anteile = { hannoveraner: 100 }; F.werte = F.werte || erzeugeWerte(F); F.pflege = erzeugePflege(F); F.geb = { s: datum().s, j: datum().j }; /* Geburt fest: sichereGeburt würfelt sonst je Pferde-ID Jahreszeit/Jahr (alter 0 konnte als 3 Jz alt enden) */ F.papiere = false; F.ahnen = { mutter: { nr: S.nr, name: S.name } }; spiel.boxen[2].fohlen = F; window.F = F;
+    spiel.kal = null; spiel.tag = 1 + tpj(); const T = { id: 'fsx', tag: spiel.tag + 4, art: 'fohlenschau', typ: 'zucht', name: 'Fohlenschau in Testdorf', pruef: [{ id: 'pfs', disz: 'fohlenschau', fohlenschau: true, fsv: 'hann', /* Fohlenschauen sind je Verband (fsv) */ klasse: 'stut', stufe: -1, starter: 10, name: 'Stutfohlen', nenn: FS_NENNGELD, preis: 0 }], nennung: [] }; spiel.turniere.push(T);
     zuchtverbandDialog(S, null); });
   r = await pg.evaluate(() => $('dlg').textContent); ok('Hinweis im Zuchtverband-Fenster', /auf derselben Schau gleich ins Stutbuch/.test(r), r.slice(0, 120));
   await klick('[data-fsnenn="fsx:pfs"]');

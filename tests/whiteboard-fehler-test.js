@@ -24,11 +24,11 @@ const { chromium } = require('playwright'); const path = require('path');
     // Pensionspferd: alle gebuchten Extras stehen da (Pflege, Waschen …), auch wenn sie heute nicht dran sind
     gebaeude().push({ gid: 'gw', typ: 'waschplatz', stufe: 1, zustand: 100 }); spiel.anlage.waschplatz = true;
     const P = neuesPferd({ rasse: 'haflinger', geschlecht: 'Wallach', alter: 8, name: 'Pluto' }); P.pflege = erzeugePflege(P); P.werte = P.werte || erzeugeWerte(P); spiel.boxen[2].pferd = P;
-    const e = { eid: 'eP', vn: 'Leon', nn: 'Werner', w: false, pid: P.id, stufe: 1, leistungen: { putzen: true, waschen: true, einstreu: true }, haltung: 'box', zufr: 90, seit: jzJetzt() - 8, einzug: spiel.tag - 40, kuendigt: null, log: [], plus: [], befSeen: [], preis: 200, besuchTag: spiel.tag };
-    P.einsteller = e.eid; P.putzzeug = 'besitzer'; einstellerListe().push(e);
+    const e = { eid: 'eP', vn: 'Leon', nn: 'Werner', w: false, pid: P.id, stufe: 1, leistungen: { putzen: true, waschen: true, einstreu: true }, haltung: 'box', zufr: 90, seit: jzJetzt() - 8, einzug: spiel.tag - 40, kuendigt: null, log: [], plus: [], befSeen: [], preis: 200, besuchTag: spiel.tag - 3 };
+    P.dreck = { fell: 60, maehne: 0, seit: null }; P.einsteller = e.eid; P.putzzeug = 'besitzer'; einstellerListe().push(e);
     zeigeWhiteboard(); const t2 = document.getElementById('nebenSchirm').innerText;
-    ok('Pension: Pflege steht da (Besitzer pflegt heute selbst)', /Pflege[\s\S]{0,60}Besitzer/.test(t2), t2.slice(t2.indexOf('Pluto'), t2.indexOf('Pluto') + 300));
-    ok('Pension: Waschen steht da (heute nicht nötig)', /Waschen[\s\S]{0,30}nicht nötig/.test(t2), '');
+    ok('Pension: gebuchte Pflege steht da (der Besitzer war nicht heute da; an Besuchstagen pflegt er selbst)', /Pflege \(bürsten/.test(t2), t2.slice(t2.indexOf('Pluto'), t2.indexOf('Pluto') + 300));
+    ok('Pension: Waschen steht da (Pferd ist schmutzig; nur wenn nötig)', /🚿 Waschen/.test(t2), '');
     ok('Pension: staubarme Einstreu steht da', /staubarme Einstreu|Staubarme Einstreu/.test(t2), '');
     // Übersicht „Noch offen“: bei „alle 2 Tage“ je Tag prüfen (Peggy Tag A, Jewel Tag B treffen sich nicht)
     spiel.boxen[2].pferd = null; spiel.einsteller = []; gebaeude().push({ gid: 'pd1', typ: 'sandpaddock', stufe: 1, zustand: 100 }); spiel.anlage.paddock = true;

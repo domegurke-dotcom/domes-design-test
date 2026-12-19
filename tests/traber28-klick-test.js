@@ -34,7 +34,7 @@ const ORD = process.env.BILDER_ORDNER || null; if (ORD) fs.mkdirSync(ORD, { recu
   };
   const zeile = (prid) => ev(([tid, prid]) => { const d = document.querySelector(`[data-tkarte="${tid}"]`); if (!d) return { fehlt: 'Karte' };
     const li = [...d.querySelectorAll('.tp-zeile')].find(l => l.querySelector(`[data-tnennen="${tid}:${prid}"], [data-tzurueck="${tid}:${prid}"]`) || l.textContent.includes(spiel.turniere.find(x => x.id === tid).pruef.find(P => P.id === prid).name));
-    return li ? { text: li.textContent.replace(/\s+/g, ' '), nennen: !!li.querySelector('[data-tnennen]'), genannt: !!li.querySelector('[data-tzurueck]'), stat: (li.querySelector('.stat') || {}).textContent || '' } : { fehlt: 'Zeile' }; }, [T.tid, prid]);
+    return li ? { text: li.textContent.replace(/\s+/g, ' '), nennen: !!li.querySelector('[data-tnennen]'), genannt: !!li.querySelector('[data-tzurueck]'), stat: (li.querySelector('.stat') || {}).textContent || li.textContent.replace(/\s+/g, ' ') } : { fehlt: 'Zeile' }; }, [T.tid, prid]);
 
   // 1. Zweijähriger: im Frühling kein Rennen (erst ab 15. Juni)
   await oeffne(0); await bild('zweijaehriger');

@@ -38,7 +38,7 @@ const { chromium } = require('playwright'); const path = require('path');
   ok('Schub heute erkannt', R.schub);
   ok('Aufwärmen: Spaziergang allein nicht, zwei leichte oder Longieren schon', !R.warmOhne && !R.warmSpazier && R.warmZwei && R.warmLonge);
   ok('Turnier: Grad 1 0 %, Grad 2 −3 %, ab 3 −6 %', R.turnier.join(',') === '1,0.97,0.94', R.turnier.join(','));
-  ok('Anfänger ohne Schubtage', R.anf === 0, R.anf); ok('Befundkarte „So verläuft es“ mit Schub', R.verlauf);
+  /* seit v1038 keine Modi: Schubtage gelten für alle Stufen (stufeAktiv = exp im Freischalt-System) */ ok('Schubtage auch mit Stufen-Sperre (keine Anfänger-Ausnahme mehr)', R.anf > 0, R.anf); ok('Befundkarte „So verläuft es“ mit Schub', R.verlauf);
   ok('keine Skriptfehler', errs.length === 0, errs.join(' | '));
   console.log(out.join('\n')); await b.close(); process.exit(out.some(l => l.startsWith('✗')) ? 1 : 0);
 })();

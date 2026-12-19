@@ -13,12 +13,12 @@ const [BW, BH] = (process.argv[3] || '1366x768').split('x').map(Number);
     await pg.goto('file://' + datei); await pg.waitForTimeout(500);
     await pg.click('#smNeu'); await pg.fill('#chName', 'T'); await pg.click('#chLos'); await pg.waitForTimeout(250); await pg.click('#dlgKnoepfe button');
     await pg.click('[data-immo="pension"]'); await pg.fill('#kaufName', 'W'); await pg.click('#dlgKnoepfe button:first-child'); await pg.waitForTimeout(300);
-    await pg.evaluate(() => { document.getElementById('dlg').hidden = true; speicherSperre = true; spiel.stufenAn = false; spiel.tippsAus = true; spiel.admin = false; VET.verbotAb = 99; spiel.geld = 200000; spiel.einsteller = []; spiel.pensionAnfragen = []; spiel.boxen.forEach(bx => { bx.pferd = null; bx.tot = false; }); });
+    await pg.evaluate(() => { document.getElementById('dlg').hidden = true; speicherSperre = true; window.__altesBuch = true; /* seit 16.12.: Markt-Klick öffnet sonst das neue Pferdebuch statt des Kaufdialogs */ spiel.stufenAn = false; spiel.tippsAus = true; spiel.admin = false; VET.verbotAb = 99; spiel.geld = 200000; spiel.einsteller = []; spiel.pensionAnfragen = []; spiel.boxen.forEach(bx => { bx.pferd = null; bx.tot = false; }); });
     /* 1. Röntgen-Stufen und Marktwert */
     let r = await pg.evaluate(() => { const P = neuesPferd({ rasse: 'hannoveraner', geschlecht: 'Stute', alter: 7, name: 'Rö' }); P.pflege = erzeugePflege(P); werteErgaenzen(P); P.befunde = []; const w0 = marktwert(P); P.roeBefund = { k: 2 }; const w2 = marktwert(P); P.roeBefund = { k: 3 }; const w3 = marktwert(P); return { w0, q2: w2 / w0, q3: w3 / w0, L: ROENTGEN.slice(1) }; });
     ok(`Röntgen 2018: „ohne besonderen Befund“, „Risiko nicht einschätzbar“ ×${r.q2.toFixed(2)}, „Risiko“ ×${r.q3.toFixed(2)} im Marktwert`, Math.abs(r.q2 - 0.92) < 0.02 && Math.abs(r.q3 - 0.8) < 0.02 && r.L[0] === 'ohne besonderen Befund' && /nicht einschätzbar/.test(r.L[1]) && /Risiko für Lahmheit/.test(r.L[2]), JSON.stringify(r));
     /* 2. Händler: Hinweis im Kauf-Fenster, Kauf mit echten Klicks, verdeckte Lahmheit */
-    r = await pg.evaluate(() => { const h = marktpferde()[0]; h.akuF = [{ art: 'lahmheit', grad: 1, check: 'beuge', maskiert: true, text: 'Schmerzmittel im Blut – eine Lahmheit wurde verschleiert!', minus: 0.08 }]; h.akuKlasse = 1; marktBereich = 'haendler'; zeigeSchirm('markt'); zeigeMarkt(); return { name: h.name, preis: h.preis }; });
+    r = await pg.evaluate(() => { const h = marktpferde()[0]; h.akuF = [{ art: 'lahmheit', grad: 1, check: 'beuge', maskiert: true, text: 'Schmerzmittel im Blut – eine Lahmheit wurde verschleiert!', minus: 0.08 }]; h.akuKlasse = 1; marktBereich = 'haendler'; zeigeSchirm('nebenSchirm'); zeigeMarkt(); return { name: h.name, preis: h.preis }; });
     await pg.waitForTimeout(400); await pg.click(`.paar:has-text("${r.name}")`); await pg.waitForTimeout(300); await pg.click('#dlgKnoepfe button[data-txt^="Kaufen"]'); await pg.waitForTimeout(300); await bild('K1-haendler');
     let t = await pg.innerText('#dlgInhalt');
     ok('Händler-Kauffenster nennt das Kaufrecht (6 Monate, Rücktritt, Röntgen kein Mangel)', /6 Monate/.test(t) && /zurücktreten/.test(t) && /Röntgenbefund ohne Beschwerden ist kein Mangel/.test(t), t.slice(0, 400));
@@ -56,7 +56,7 @@ const [BW, BH] = (process.argv[3] || '1366x768').split('x').map(Number);
       const br = (spiel.post || []).find(q => q.betreff === 'Kaufvertrag: ' + p.name); return { txt, roe: p.roeBefund, q: w / w0, brief: br ? br.text.replace(/<[^>]+>/g, ' ') : '' }; });
     ok(`Große AKU: Protokoll „Röntgen (Leitfaden 2018): Befund mit Risiko … −20 %“, Stufe bleibt am Pferd (Marktwert ×${r.q.toFixed(2)}), steht im Kaufvertrag`, /Röntgen \(Leitfaden 2018\): Befund mit Risiko für Lahmheit/.test(r.txt) && /20 %/.test(r.txt) && /kein Mangel/.test(r.txt) && r.roe && r.roe.k === 3 && Math.abs(r.q - 0.8) < 0.03 && /Röntgen: Befund mit Risiko/.test(r.brief), JSON.stringify(r).slice(0, 600));
     /* 6. Auktionshaus: Röntgen vorab veröffentlicht (Kachel und Bieten-Fenster) */
-    await pg.evaluate(() => { document.getElementById('dlg').hidden = true; marktBereich = 'auktion'; zeigeSchirm('markt'); zeigeMarkt(); }); await pg.waitForTimeout(400); await bild('K5-auktion');
+    await pg.evaluate(() => { document.getElementById('dlg').hidden = true; marktBereich = 'auktion'; zeigeSchirm('nebenSchirm'); zeigeMarkt(); }); await pg.waitForTimeout(400); await bild('K5-auktion');
     r = await pg.evaluate(() => { const A = marktNeu().auktion || []; return { n: A.length, mit: A.filter(a => a.pferd.roeBefund).length, stufen: A.map(a => a.pferd.roeBefund && a.pferd.roeBefund.k), text: document.body.innerText.includes('Röntgen:') }; });
     ok(`Auktionshaus: alle ${r.n} Pferde mit veröffentlichtem Röntgen, Kachel zeigt „Röntgen:“`, r.n > 0 && r.mit === r.n && r.text, JSON.stringify(r));
     await pg.click('.paar >> nth=0'); await pg.waitForTimeout(300); const bk = await pg.$('#dlgKnoepfe button[data-txt^="Bieten"]'); if (bk) { await bk.click(); await pg.waitForTimeout(300); }
@@ -68,6 +68,6 @@ const [BW, BH] = (process.argv[3] || '1366x768').split('x').map(Number);
     r = await pg.evaluate(i => spiel.boxen[i].pferd.roeBefund, r.i);
     ok('Eigene große Untersuchung: „Röntgen (Leitfaden 2018): Befund, Risiko nicht einschätzbar“, bleibt am Pferd', /Risiko nicht einschätzbar/.test(t) && r && r.k === 2, t.slice(0, 300) + JSON.stringify(r));
     ok('keine Seitenfehler', !errs.length, errs.join(' | '));
-  } catch (e) { ok('Ablauf', false, e.message.split('\n')[0]); await bild('FEHLER'); }
+  } catch (e) { ok('Ablauf', false, e.message.split('\n').slice(0,3).join(' | ')); await bild('FEHLER'); }
   console.log(L.join('\n')); await b.close(); process.exit(L.some(x => x.startsWith('✗')) ? 1 : 0);
 })();

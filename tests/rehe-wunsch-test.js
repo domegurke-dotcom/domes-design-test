@@ -23,7 +23,7 @@ const { chromium } = require('playwright'); const path = require('path');
     P.paddock = { seit: spiel.tag, pid: paddocks()[0].gid }; const ab = wbAbweichung(P, box); ok('auf dem Sandpaddock: kein roter Hinweis „Weide gebucht“', !/Weide gebucht, steht aber/.test(ab), ab); delete P.paddock;
     zuJz(1);
     ok('Sommer: wieder Wunsch Weide', haltungJetzt(e, P) === 'weide' && !/statt Weide/.test(haltungText(e, P)));
-    zuJz(0); P.fz = 5; P.rasse = 'hannoveraner';
+    zuJz(0); P.fz = 5; P.rasse = 'araber';
     ok('ohne Hufrehe-Gefahr: Wunsch Weide auch im Frühling', !reheGefaehrdet(P) && haltungJetzt(e, P) === 'weide');
     return out; });
   R.forEach(l => console.log(l)); console.log(errs.length ? '✗ Seitenfehler: ' + errs.join('; ') : '✓ keine Seitenfehler'); await b.close(); process.exit(R.some(l => l[0] === '✗') || errs.length ? 1 : 0); })();

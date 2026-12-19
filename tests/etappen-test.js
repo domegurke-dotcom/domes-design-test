@@ -301,7 +301,7 @@ const B = require('./bilder');   // Bilder-Schalter: BILDER=aus|fehler|alle, sie
         const frei = spiel.boxen.filter(b => !b.pferd).slice(0, 2), rp = frei.map((b, i) => { const q = neuesPferd({ rasse: 'vollblut', geschlecht: 'Stute', alter: 4, name: 'Renner' + i }); b.pferd = q; q.pflege = erzeugePflege(q); q.pflege.gesundheit = 100; q.befunde = []; werteErgaenzen(q); return q; });
         H.art = 'renn'; spiel.stallarten = ['renn']; delete H.artCache; const g0 = spiel.geld; spiel.geld += 50000; H.bauHa += 2.5; { const P = hofPlan(), n = Math.ceil(bauHa() * 2 + 1e-9) + 2; H.bauHa = runde2(bauHa() + 1); H.ha = runde2((H.ha || 0) + 1); P.st = []; for (let k = 0; k < n; k++) P.st.push({ x: (k % 3) * 20, y: Math.floor(k / 3) * 10, b: 20, h: 10 }); P.pos = {}; planAutoSetzen(); } bauStarten('rennbahn', 1); planAutoSetzen(); const g = gebaeude().find(x => x.typ === 'rennbahn'); g.bau.rest = 0; bauNacht();
         ok('H7b Rennbahn gebaut', !g.bau && spiel.anlage.rennbahn && ortOffen('rennbahn'));
-        ok('H7b Rennpferdetrainer nur im Rennstall', maVerfuegbar('renntrainer') && !maVerfuegbar('westerntrainer'));
+        ok('H7b Rennpferdetrainer im Rennstall einstellbar (seit PB3a ohne Stallart-Sperre, auch Westerntrainer)', maVerfuegbar('renntrainer'));
         spiel.mitarbeiter = [...mMerk, { id: 'maRT', typ: 'renntrainer', name: 'Testtrainer', w: false, wissen: wissenStart(30, { ruecken: 60 }), eig: [], gehalt: 450, ab: jzJetzt(), bis: null }]; delete H.artCache;
         ok('H7b Rennstall-Bedingungen erfüllt', stallartOk(), stallartBed('renn').map(x => (x[1] ? '✓' : '✗') + x[0]).join(', '));
         rp.forEach(q => { delete q.trainHeute; q.energie = energieMax(q); }); trainerMorgen('renntrainer');

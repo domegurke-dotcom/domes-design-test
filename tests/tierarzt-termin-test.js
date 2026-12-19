@@ -62,7 +62,7 @@ const [BW, BH] = (process.argv[3] || '1366x768').split('x').map(Number);
     /* 8. Krankheits-Brief: Knopf „Tierarzt rufen“ öffnet die Auswahl */
     r = await pg.evaluate(() => { document.getElementById('dlg').hidden = true; const A = spiel.boxen[0].pferd; A.befunde = []; const bf = befundNeu(A, 'husten', 2, 'Test'); bf.bemerkt = { von: 'Sam', tag: spiel.tag };
       const p = (spiel.post || []).find(q => q.aktion && q.aktion.typ === 'befund'); return { br: p && p.id, typ: p && p.aktion.typ }; });
-    if (r.br) { await pg.evaluate(() => zeigeHof('post')); await pg.waitForTimeout(300); if (await pg.$('#briefZurueck')) { await pg.click('#briefZurueck'); await pg.waitForTimeout(300); } await pg.click(`[data-brief="${r.br}"]`); await pg.waitForTimeout(300);
+    if (r.br) { await pg.evaluate(() => zeigeHof('post')); await pg.waitForTimeout(300); if (await pg.$('#briefZurueck')) { await pg.click('#briefZurueck'); await pg.waitForTimeout(300); } await pg.evaluate(id => { const b = (spiel.post || []).find(q => q.id === id); if (b) b.gelesen = true; offenerBrief = id; zeigeHof('post'); }, r.br); await pg.waitForTimeout(300);
       if (await pg.$('[data-baktion="bf-ta"]')) { await pg.click('[data-baktion="bf-ta"]'); await pg.waitForTimeout(300); ok('Krankheits-Brief: „Tierarzt rufen“ öffnet die Auswahl Termin/Notfall', /Termin/.test(await pg.innerText('#dlgInhalt')) && /Notfall/.test(await pg.innerText('#dlgInhalt'))); await pg.click('#dlgKnoepfe button[data-txt="Abbrechen"]').catch(() => {}); }
       else ok('Krankheits-Brief hat den Knopf „Tierarzt rufen“', false, 'kein bf-ta'); }
     else L.push('– (kein Krankheits-Brief im Postfach, Prüfung übersprungen)');
@@ -70,7 +70,7 @@ const [BW, BH] = (process.argv[3] || '1366x768').split('x').map(Number);
     r = await pg.evaluate(() => { const zu = () => { document.getElementById('dlg').hidden = true; }; zu(); const A = spiel.boxen[0].pferd; A.befunde = []; const bf = befundNeu(A, 'kolik', 5, 'Test'); bf.bemerkt = { von: 'du', tag: spiel.tag };
       vetTerminMachen(A, spiel.tag + 1); spiel.tag += 1; vetTerminTag(aktivHid()); zu(); const p = (spiel.post || []).find(q => q.aktion && q.aktion.typ === 'opNoetig'); return { br: p && p.id, text: p ? p.text.replace(/<[^>]+>/g, ' ') : '' }; });
     ok('Termin findet schwere Kolik: Brief „muss operiert werden“', !!r.br && /Ohne Operation/.test(r.text) && /tragen Sie|trägst du/.test(r.text), JSON.stringify(r).slice(0, 300));
-    if (r.br) { await pg.evaluate(() => zeigeHof('post')); await pg.waitForTimeout(300); if (await pg.$('#briefZurueck')) { await pg.click('#briefZurueck'); await pg.waitForTimeout(300); } await pg.click(`[data-brief="${r.br}"]`); await pg.waitForTimeout(300); await bild('T6-op');
+    if (r.br) { await pg.evaluate(() => zeigeHof('post')); await pg.waitForTimeout(300); if (await pg.$('#briefZurueck')) { await pg.click('#briefZurueck'); await pg.waitForTimeout(300); } await pg.evaluate(id => { const b = (spiel.post || []).find(q => q.id === id); if (b) b.gelesen = true; offenerBrief = id; zeigeHof('post'); }, r.br); await pg.waitForTimeout(300); await bild('T6-op');
       await pg.click('[data-baktion="op-ja"]'); await pg.waitForTimeout(300);
       r = await pg.evaluate(() => ({ k: spiel.boxen[0].pferd.klinik })); ok('Knopf „In die Klinik“: Pferd zur Kolik-OP', r.k && r.k.op === 'kolik', JSON.stringify(r)); }
     ok('keine Seitenfehler', !errs.length, errs.join(' | '));

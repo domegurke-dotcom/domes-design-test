@@ -6,7 +6,7 @@ const { chromium } = require('playwright'); const path = require('path'); const 
  const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 1366, height: 768 }, acceptDownloads: true }); const p = await ctx.newPage();
  const fehler = []; p.on('pageerror', e => fehler.push(e.message));
  const ok = (n, c) => console.log((c ? '✓ ' : '✗ ') + n);
- await p.goto('file:///' + path.resolve('animationstool/index.html').split(String.fromCharCode(92)).join('/')); await p.waitForTimeout(600);
+ await p.goto('file:///' + path.resolve(__dirname, '..', 'animationstool/index.html').split(String.fromCharCode(92)).join('/')); await p.waitForTimeout(600);
  await p.evaluate(() => localStorage.removeItem('animationstool-v1')); await p.reload(); await p.waitForTimeout(600);
  for (const [g, soll] of [['schritt', '3:2:3:2:3:2:3:2'], ['trab', '2:0:2:0'], ['galoppR', '1:3:2:3:1:0'], ['galoppL', '1:3:2:3:1:0'], ['flachwalk', '3:2:3:2:3:2:3:2'], ['steppingpace', '3:2:3:2'], ['saddlerack', '3:2:3:2:3:2:3:2'], ['rack', '1:2:1:2'], ['foxtrot', '2:3:2:3:2:3:2:3'], ['pass', '2:0:2:0']]) { p.once('dialog', d => d.accept()); await p.selectOption('#gang', g); await p.click('#vorlageLaden'); await p.waitForTimeout(200);
   ok('Vorlage ' + g + ': Stützfolge ' + await p.textContent('#folge') + ', Takte ' + await p.textContent('#takte'), (await p.textContent('#pdfVergleich')).includes('passt')); }
@@ -57,7 +57,7 @@ const { chromium } = require('playwright'); const path = require('path'); const 
  ok('Shetty: Bewegung übertragen, keine kaputten Punkte; Stützfolge ' + await p.textContent('#folge'), r);
  await p.locator('#buehne').screenshot({ path: out + '/bedien-shetty.png' });
  // 8. Vorlagebild
- await p.setInputFiles('#bildDatei', path.resolve('../arbeitsordner/pdfs/08-allgemeines-wissen/bilder-gangarten-skelett/horse_gaits_the-walk.jpg')); await p.waitForTimeout(500);
+ await p.setInputFiles('#bildDatei', path.resolve(__dirname, '..', '..', 'arbeitsordner/pdfs/08-allgemeines-wissen/bilder-gangarten-skelett/horse_gaits_the-walk.jpg')); await p.waitForTimeout(500);
  ok('Vorlagebild liegt unter der Bühne', await p.locator('#vorlageBild').count() === 1);
  await p.click('#bildZiehen'); await p.evaluate(() => window.scrollTo(0, 0)); await p.waitForTimeout(100); const vb = await p.locator('#vorlageBild').boundingBox();
  await p.mouse.move(vb.x + 50, vb.y + 50); await p.mouse.down(); await p.mouse.move(vb.x + 120, vb.y + 80, { steps: 5 }); await p.mouse.up();

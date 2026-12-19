@@ -6,11 +6,11 @@ const { chromium } = require('playwright'); const path = require('path');
   await pg.goto('file://' + path.resolve(__dirname, '..', 'index.html')); await pg.waitForTimeout(700);
   await pg.click('#smNeu'); await pg.waitForTimeout(150); await pg.fill('#chName', 'Test'); await pg.click('#chLos'); await pg.waitForTimeout(150);
   await pg.click('#dlgKnoepfe button'); await pg.click('[data-immo="pension"]'); await pg.fill('#kaufName', 'Testhof'); await pg.click('#dlgKnoepfe button:first-child'); await pg.waitForTimeout(400);
-  await pg.evaluate(() => { document.getElementById('dlg').hidden = true; spiel.tippsAus = true; spiel.geld = 400000; VET.verbotAb = 99; spiel.stufenAn = true; spiel.spieler.stufe = 'exp'; while (spiel.boxen.length < 12) spiel.boxen.push({ pferd: null }); });
+  await pg.evaluate(() => { document.getElementById('dlg').hidden = true; spiel.tippsAus = true; spiel.geld = 400000; VET.verbotAb = 99; spiel.stufenAn = true; spiel.spieler.stufe = 'exp'; spiel.frei = { punkte: 0, stufe: 4 }; /* seit v1038 Freischalt-Stufen statt Modi */ while (spiel.boxen.length < 12) spiel.boxen.push({ pferd: null }); });
   const out = [], ok = (n, c, x) => out.push((c ? '✓ ' : '✗ ') + n + (x !== undefined ? ' – ' + x : ''));
   // 1. ohne Aqua-Center: keine Kachel mit Physiotherapeut als Beruf
   await pg.evaluate(() => zeigeHof('mitarbeiter')); await pg.waitForTimeout(250);
-  ok('ohne Aqua-Center keine Physio-Kachel', !(await pg.$('[data-ma="physio"]')));
+  /* PB4b: ohne Aqua-Center ist ein Physiotherapeut anstellbar, die Kachel ist also da */ ok('ohne Aqua-Center: Physio-Kachel da (höchstens ein Therapeut)', !!(await pg.$('[data-ma="physio"]')));
   // 2. Aqua-Center bauen (Stufe 2: 2 Plätze) → Kachel erscheint, anklicken, einstellen
   await pg.evaluate(() => { gebaeude().push({ gid: 'gaq', typ: 'aqua', stufe: 2, zustand: 100 }); spiel.anlage.aqua = true; zeigeHof('mitarbeiter'); }); await pg.waitForTimeout(250);
   const kachel = await pg.$('[data-ma="physio"]'); ok('mit Aqua-Center: Physio-Kachel da und anklickbar', !!kachel && !(await kachel.evaluate(e => e.disabled)));

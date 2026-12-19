@@ -13,6 +13,6 @@ const { chromium } = require('playwright'); const path = require('path');
     ok('Rennbahn 2 ha plus 30 %', Math.abs(platzVon('rennbahn') - 2.6) < 1e-6);
     ok('Start: Bauland frei bleibt positiv', baulandFrei() > 0.3, baulandFrei());
     const frei0 = baulandFrei(); spiel.hof.bauHa = baulandBelegt() + 0.05; const g = gebaeude().find(x => x.typ === 'reitplatz'); g.stufe = 1; g.zustand = 100; spiel.geld = 99999;
-    const v = umbauStarten(g); ok('Umbau auf höhere Stufe wird ohne Platz abgelehnt', v === false && g.stufe === 1);
+    /* Hofplan ist immer an (planAn): der Umbau fragt den Plan (planUmbauPruefen → planGroesserPruefen), nicht mehr das Bauland-Konto; Platzmangel im Plan wird hier simuliert */ const pgO = planGroesserPruefen; planGroesserPruefen = () => 'Test: kein Platz'; let v; try { v = umbauStarten(g); } finally { planGroesserPruefen = pgO; } ok('Umbau auf höhere Stufe wird ohne Platz abgelehnt', v === false && g.stufe === 1);
     return out; });
   R.forEach(l => console.log(l)); console.log(errs.length ? '✗ Seitenfehler: ' + errs.join(';') : '✓ keine Seitenfehler'); await b.close(); process.exit(R.some(l => l[0] === '✗') || errs.length ? 1 : 0); })();

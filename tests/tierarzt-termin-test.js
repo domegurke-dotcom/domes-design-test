@@ -34,7 +34,7 @@ const [BW, BH] = (process.argv[3] || '1366x768').split('x').map(Number);
     ok('am Termin: Tierarzt untersucht Anna, Rechnung mit Hausbesuch 60 € (kein Notdienst)', r.diag && r.T === 0 && r.posten.some(x => /Anna: Hausbesuch und Untersuchung 60/.test(x)) && !r.posten.some(x => /Notdienst/.test(x)), JSON.stringify(r));
     /* 3. Notfall bei Bella (echte Klicks): sofort, 60 + 50, Behandlung doppelt */
     const preis1 = await pg.evaluate(() => { const b = spiel.boxen[1].pferd.befunde[0]; return behandlungsPreis(b); });
-    await zurBox(1); await pg.click('#tierarztKnopf'); await pg.waitForTimeout(300); await pg.click('#dlgKnoepfe button[data-txt^="🚨 Notfall"]'); await pg.waitForTimeout(400); await bild('T4-notfall'); await pg.click('#dlgKnoepfe button').catch(() => {});
+    await pg.evaluate(() => { spiel.vetAnfahrt = -1; }); await zurBox(1); await pg.click('#tierarztKnopf'); await pg.waitForTimeout(300); await pg.click('#dlgKnoepfe button[data-txt^="🚨 Notfall"]'); await pg.waitForTimeout(400); await bild('T4-notfall'); await pg.click('#dlgKnoepfe button').catch(() => {});
     r = await pg.evaluate(() => { const B = spiel.boxen[1].pferd, R = (spiel.rechnungen || []).find(q => q.von === 'Tierarztpraxis'); return { diag: !!B.befunde.find(b => b.art === 'husten' && b.diagnose), posten: R ? R.posten.filter(x => /^Bella/.test(x.text)).map(x => [x.text, x.betrag]) : [] }; });
     const nfB = r.posten.find(x => /Notfall-Hausbesuch/.test(x[0])), nfG = r.posten.find(x => /Notdienstgebühr/.test(x[0])), beh = r.posten.find(x => /Erstbehandlung.*doppelter Satz/.test(x[0]));
     ok(`Notfall: sofort untersucht; 60 € + Notdienstgebühr 50 € + Behandlung doppelt (${beh && beh[1]} € statt ${preis1} €)`, r.diag && nfB && nfB[1] === 60 && nfG && nfG[1] === 50 && beh && beh[1] === Math.round(preis1 * 2), JSON.stringify(r));
@@ -74,6 +74,6 @@ const [BW, BH] = (process.argv[3] || '1366x768').split('x').map(Number);
       await pg.click('[data-baktion="op-ja"]'); await pg.waitForTimeout(300);
       r = await pg.evaluate(() => ({ k: spiel.boxen[0].pferd.klinik })); ok('Knopf „In die Klinik“: Pferd zur Kolik-OP', r.k && r.k.op === 'kolik', JSON.stringify(r)); }
     ok('keine Seitenfehler', !errs.length, errs.join(' | '));
-  } catch (e) { ok('Ablauf', false, e.message.split('\n')[0]); await bild('FEHLER'); }
+  } catch (e) { ok('Ablauf', false, e.stack.split('\n').slice(0,4).join(' / ')); await bild('FEHLER'); }
   console.log(L.join('\n')); await b.close(); process.exit(L.some(x => x.startsWith('✗')) ? 1 : 0);
 })();

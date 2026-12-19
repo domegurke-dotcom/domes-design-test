@@ -36,7 +36,7 @@ const { chromium } = require('playwright'); const path = require('path');
     spiel.mitarbeiter = [H1]; mitarbeiterDialog('pfleger'); R.haken = !!document.querySelector('[data-maaqua]'); zu();
     return R; });
   const out = [], ok = (n, c, x) => out.push((c ? '✓ ' : '✗ ') + n + (x !== undefined ? ' – ' + x : ''));
-  ok('Physiotherapeut nur mit Aqua-Center', !R.ohne && R.mit); ok('höchstens so viele wie Plätze (Stufe 2: 2)', !R.voll);
+  ok('Physiotherapeut auch ohne Aqua-Center (PB4b, Dome 18.12.) und mit', R.ohne && R.mit); ok('höchstens so viele wie Plätze (Stufe 2: 2)', !R.voll);
   ok('Kapazität Stufe 2: 2 Therapeuten à 2 + 2 Helfer + Meister (je Therapeut +2) = 10', R.anzahl === 10 && R.fehlt === 0, `${R.anzahl} (ohne Platz: ${R.fehlt})`);
   ok('Helfer fehlt bei einer Box', R.helfer); ok('Personal trocknet ab', R.trocken);
   ok('Reha nötig bei Arthrose → Programm Reha', R.rehaNoetig && R.wunsch === 'reha', R.wunsch);

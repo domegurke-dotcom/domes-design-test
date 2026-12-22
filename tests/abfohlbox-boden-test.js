@@ -12,8 +12,8 @@ const { chromium } = require('playwright'); const path = require('path');
     // die Nacht für leere Boxen läuft in naechsteNacht – wir spielen eine Nacht
     naechsteNacht();
     ok('Leere Abfohlbox nach der Nacht: keine Einstreu mehr (nackter Boden, kein Stroh)', !box.einstreu || box.ohneEinstreu === true, JSON.stringify({ e: box.einstreu, o: box.ohneEinstreu }));
-    aktBox = 2; spiel.aktBox = 2; zeigeStall(); zeigeSchirm(null); const stroh = document.querySelector('#abfBoden, #stall [clip-path*="abfBoden"]'); ok('Bild: die leere Abfohlbox zeichnet keinen Strohboden', !stroh && document.getElementById('boden').getAttribute('fill') === 'transparent', document.getElementById('boden').getAttribute('fill'));
+    aktBox = 2; spiel.aktBox = 2; zeigeStall(); zeigeSchirm(null); const stroh = bbTeile(box, false, false).streu; ok('Bild: die leere Abfohlbox zeichnet keinen Strohboden', stroh === '' && document.getElementById('stall').dataset.bb === bbTeile(box, false, false).key, stroh);
     // Gegenprobe: mit Einstreu im leeren Raum bleibt das Stroh sichtbar (Dome: „bleibt, bis man Box leeren drückt“)
-    box.einstreu = 'streuStroh'; delete box.ohneEinstreu; zeigeStall(); zeigeSchirm(null); ok('Gegenprobe: leere Abfohlbox MIT Einstreu zeigt Stroh', !!document.querySelector('#abfBoden') || document.getElementById('boden').getAttribute('fill') !== 'transparent');
+    box.einstreu = 'streuStroh'; delete box.ohneEinstreu; zeigeStall(); zeigeSchirm(null); ok('Gegenprobe: leere Abfohlbox MIT Einstreu zeigt Stroh', /^streu\/stroh/.test(bbTeile(box, false, false).streu) && document.getElementById('stall').dataset.bb === bbTeile(box, false, false).key);
     return out; });
   R.forEach(l => console.log(l)); console.log(errs.length ? '✗ Seitenfehler: ' + errs.join(';') : '✓ keine Seitenfehler'); await b.close(); process.exit(R.some(l => l[0] === '✗') || errs.length ? 1 : 0); })();

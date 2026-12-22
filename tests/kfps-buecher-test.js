@@ -9,7 +9,7 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   await pg.goto('file://' + datei); await pg.waitForTimeout(700);
   await pg.click('#smNeu'); await pg.waitForTimeout(150); await pg.fill('#chName', 'Test'); await pg.click('#chLos'); await pg.waitForTimeout(150);
   await pg.click('#dlgKnoepfe button'); await pg.click('[data-immo="pension"]'); await pg.fill('#kaufName', 'Testhof'); await pg.click('#dlgKnoepfe button:first-child'); await pg.waitForTimeout(400);
-  await pg.evaluate(() => { document.getElementById('dlg').hidden = true; spiel.tippsAus = true; spiel.admin = false; spiel.stufenAn = false; spiel.geld = 300000;
+  await pg.evaluate(() => { document.getElementById('dlg').hidden = true; spiel.tippsAus = true; spiel.admin = false; spiel.stufenAn = false; spiel.mitglied = Object.fromEntries(Object.keys(MITGLIED).map(k => [k, { seit: 1, j: 99999 }]));   /* ZS3a: überall Mitglied */  spiel.geld = 300000;
     window.mk = (rasse, g, n, alter, cm) => { const p = neuesPferd({ rasse, geschlecht: g, alter, name: n }); p.anteile = { [rasse]: 100 }; p.werte = p.werte || erzeugeWerte(p); p.papiere = true; if (cm) { p.stockmass = cm; p.zielStockmass = cm; } return p; };
     window.setzeAbz = a => { window.__abz0 = window.__abz0 || window.friesAbzNicht; window.friesAbzNicht = a ? () => a : window.__abz0; }; setzeAbz("");
     window.pferdeSetzen = (p, i) => { spiel.boxen[i] = spiel.boxen[i] || {}; spiel.boxen[i].pferd = p; }; });

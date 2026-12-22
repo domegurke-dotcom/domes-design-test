@@ -59,7 +59,7 @@ const [BW, BH] = (process.argv[3] || '1366x768').split('x').map(Number);
     /* Probezeit: Wissen als Wörter, danach als Zahlen */
     r = await pg.evaluate(() => { const zu = () => { document.getElementById('dlg').hidden = true; }; const m = spiel.mitarbeiter[0]; m.ab = jzJetzt(); m.probe = jzJetzt() + 2; mitarbeiterDialog('renntrainer'); const a = [...document.querySelector('.ma-karte').querySelectorAll('.ma-wissen > span > small')].map(x => x.textContent); zu();
       m.probe = jzJetzt(); mitarbeiterDialog('renntrainer'); const c = [...document.querySelector('.ma-karte').querySelectorAll('.ma-wissen > span > small')].map(x => x.textContent); zu(); return { a, c }; });
-    ok('in der Probezeit steht das Wissen in Worten, danach als Zahl', r.a.length >= 5 && r.a.every(t => !/\d/.test(t)) && r.c.every(t => /^\d+$/.test(t)), JSON.stringify(r));
+    ok('Angestellte zeigen ihr Wissen als Zahl, auch in der Probezeit (Fehlerbericht 20.12.2026, v1133)', r.a.length >= 5 && r.a.every(t => /^\d+$/.test(t)) && r.c.every(t => /^\d+$/.test(t)), JSON.stringify(r));
     /* Minijob und Teilzeit: Gehalt und Kapazität anteilig */
     await pg.evaluate(() => { spiel.mitarbeiter = []; spiel.bewerbungen = {}; spiel.stellen = []; mitarbeiterDialog('stallbursche'); }); await pg.waitForTimeout(250);
     await pg.click('#stelleNeu'); await pg.waitForTimeout(250); await pg.check('[name="stArt"][value="mini"]'); await pg.check('[name="stMed"][value="zeitungGross"]'); await bild('B7-minijob');

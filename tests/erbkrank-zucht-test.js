@@ -27,7 +27,7 @@ const { chromium } = require('playwright'); const path = require('path');
   let r = await pg.evaluate(() => { const S = neuesPferd({ rasse: 'shetty', geschlecht: 'Stute', alter: 6, name: 'S' }), Q = neuesPferd({ rasse: 'quarter', geschlecht: 'Stute', alter: 6, name: 'Q' }), N = neuesPferd({ rasse: 'noriker', geschlecht: 'Stute', alter: 6, name: 'N' });
     const z = (ra, k, n = 500) => { let c = 0; for (let i = 0; i < n; i++) { const P = neuesPferd({ rasse: ra, geschlecht: 'Stute', alter: 6, name: ra + k + i }); if ((erbVon(P)[k] || 0) >= 1) c++; } return c / n; };
     S.anteile = { shetty: 100 }; return { preis: laborPreis(S, 'krank'), sat: erbTestKrankheiten(S).includes('sat'), imm: erbTestKrankheiten(Q).includes('imm'), ddb2: erbTestKrankheiten(N).includes('ddb2'),
-      wffs: z('hannoveraner', 'wffs'), fis: z('fell', 'fis'), ca: z('araber', 'ca'), satT: z('shetty', 'sat'), immT: z('quarter', 'imm'), ddbN: z('noriker', 'ddb2'), info: /Skelett-Atavismus/.test(LABOR_TESTS.krank.info) }; });
+      wffs: z('hannoveraner', 'wffs'), fis: z('fell', 'fis'), ca: z('araber', 'ca'), satT: z('shetty', 'sat'), immT: z('quarter', 'imm'), ddbN: z('noriker', 'ddb2'), info: /Erbkrankheiten der Rassen/.test(LABOR_TESTS.krank.info) /* seit 19.12.2026 kurzer Text (Dome) */ }; });
   ok('Gentest 45 €; Skelett-Atavismus, IMM, DDB2 (Noriker) im Erbkrankheiten-Test', r.preis === 45 && r.sat && r.imm && r.ddb2 && r.info, JSON.stringify(r));
   ok('Trägeranteile: WFFS Hannoveraner ≈ 17 %, FIS Fell ≈ 34 %, CA Araber ≈ 12 % (Linien-Mischung), SAT Shetty ≈ 12 %, IMM Quarter ≈ 7 %, DDB2 Noriker ≈ 35 %',
     r.wffs > .11 && r.wffs < .23 && r.fis > .26 && r.fis < .42 && r.ca > .08 && r.ca < .16 && r.satT > .07 && r.satT < .17 && r.immT > .03 && r.immT < .11 && r.ddbN > .27 && r.ddbN < .44, JSON.stringify(r));
@@ -45,7 +45,7 @@ const { chromium } = require('playwright'); const path = require('path');
   ok('Klicks Abtasten → CK/AST → MYH1/Biopsie: IMM geklärt; Kortison hilft, Reiten schadet', r.klar && /IMM-Anlage/.test(r.f) && r.kort > .4 && r.reiten > .2, JSON.stringify(r));
 
   // 3) Körung: Pflicht-Gentest, Gesundheitsprüfung, Gentest im Pass
-  r = await pg.evaluate(() => { const H = neu(1, 'hannoveraner', { g: 'Hengst', alter: 3, name: 'Koerling' }); H.pflege.impf = spiel.tag; H.gi = 3; H.pflege.gi = 3; turnierKalender();
+  r = await pg.evaluate(() => { spiel.mitglied = Object.fromEntries(Object.keys(MITGLIED).map(k => [k, { seit: 1, j: 99999 }])); /* ZS3a: überall Mitglied */ const H = neu(1, 'hannoveraner', { g: 'Hengst', alter: 3, name: 'Koerling' }); H.pflege.impf = spiel.tag; H.gi = 3; H.pflege.gi = 3; turnierKalender();
     const t = (spiel.turniere || []).find(x => x.art === 'koerung' && x.tag > spiel.tag + 2) || null; const P = t ? t.pruef[0] : { zb: 'koer' };
     const ohne = hengstSperre(H, null, P); H.tests = { krank: true }; const mit = hengstSperre(H, null, P); return { ohne, mit }; });
   ok('Körung: ohne Pflicht-Gentest (WFFS) gesperrt, mit Gentest nicht mehr wegen des Tests', /Pflicht-Gentest fehlt \(WFFS\)/.test(r.ohne) && !/Gentest/.test(r.mit), JSON.stringify(r));

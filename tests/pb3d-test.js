@@ -26,7 +26,7 @@ const { chromium } = require('playwright'); const path = require('path');
     /* Dialog + Klick */
     externerBereiterDialog([q1, q2], () => { }); await new Promise(r => setTimeout(r, 200));
     const knoepfe = document.querySelectorAll('[data-xbs]'); R.knoepfe = knoepfe.length; knoepfe[2].click(); await new Promise(r => setTimeout(r, 200)); R.gewaehlt = extStufeNr() === 3 && !!document.querySelector('[data-xbs="3"].an');
-    R.dlgText = /Anfahrt/.test(document.getElementById('dlg').innerText);
+    R.dlgText = /Anfahrt/.test(document.getElementById('dlg').textContent) /* steht hinter dem Info-Knopf */;
     document.getElementById('dlg').hidden = true;
     /* Optionen im Reiterwahl */
     const P = { disz: 'dressur', stufe: 1 }; R.nacht = true; try { naechsteNacht(); } catch (e) { R.nacht = e.message; }

@@ -10,7 +10,7 @@ const { chromium } = require('playwright'); const path = require('path');
   const out = [], ok = (n, c, x) => out.push((c ? '✓ ' : '✗ ') + n + (c ? '' : ' – ' + x));
   await pg.evaluate(() => {
     window.zu = () => { document.getElementById('dlg').hidden = true; };
-    zu(); spiel.stufenAn = false; spiel.tippsAus = true; VET.verbotAb = 99; spiel.geld = 80000; spiel.kal = null; spiel.tag = 1 + 2 * tpj(); zbBestand(); turnierKalender();
+    zu(); spiel.stufenAn = false; spiel.mitglied = Object.fromEntries(Object.keys(MITGLIED).map(k => [k, { seit: 1, j: 99999 }]));   /* ZS3a: überall Mitglied */  spiel.tippsAus = true; VET.verbotAb = 99; spiel.geld = 80000; spiel.kal = null; spiel.tag = 1 + 2 * tpj(); zbBestand(); turnierKalender();
     window.mkH = (n, rasse, jz, cm, tests) => { const P = neuesPferd({ rasse, geschlecht: 'Hengst', alter: Math.floor(jz / 4), name: n }); P.anteile = { [rasse]: 100 }; P.pflege = erzeugePflege(P); P.werte = P.werte || erzeugeWerte(P); P.pflege.gesundheit = 100; P.pflege.impf = spiel.tag; P.gi = 2; ahnenFuellen(P); nrVon(P); if (cm) P.stockmass = P.zielStockmass = cm; P.tests = tests || {}; spiel.boxen[0].pferd = P; window.__p = P; return P; };
     window.K = spiel.turniere.filter(t => t.art === 'koerung' && t.tag >= spiel.tag + 2).sort((a, b) => a.tag - b.tag)[0];
   });

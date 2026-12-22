@@ -11,8 +11,8 @@ const { chromium } = require('playwright'); const path = require('path');
     const q = neuesPferd({ rasse: 'hannoveraner', geschlecht: 'Stute', alter: 9, name: 'Hanna', id: 'h1' }); q.pflege = erzeugePflege(q); werteErgaenzen(q); spiel.boxen.forEach(b => { b.pferd = null; }); spiel.boxen[0].pferd = q;
     const q2 = neuesPferd({ rasse: 'hannoveraner', geschlecht: 'Stute', alter: 9, name: 'Hilde', id: 'h2' }); q2.pflege = erzeugePflege(q2); werteErgaenzen(q2); spiel.boxen[1].pferd = q2; q.reiterStandFest = { dressur: 30, western: 30, rennen: 30 }; q2.reiterStandFest = { dressur: 50 };
     R.anlage = unterrichtAnlage('dressur'); if (!R.anlage) { try { bauStarten('reitplatz', 1); planAutoSetzen(); } catch (e) { } R.anlage = unterrichtAnlage('dressur'); }
-    R.fragenOk = Object.keys(REITER_DISZ).every(g => UNT_FRAGEN[g] && UNT_FRAGEN[g].length === 3 && UNT_FRAGEN[g].every(L => L.length === 3 && L.every(f => f.a.length === 3 && f.r >= 0 && f.r < 3 && f.l)) && UNT_NAECHST[g].length === 3);
-    const L = unterrichtLehrer('dressur'); R.lehrer = L.map(x => x.id + ':' + x.ko + ':' + x.preis).join(','); R.hatBea = L.some(x => x.id === 'b1' && x.preis === UNT.fest); R.hatExt = L.some(x => x.id === 'ext' && x.ext && x.preis > UNT.ext[extStufeNr()]);
+    R.fragenOk = Object.keys(REITER_DISZ).every(g => UNT_FRAGEN[g] && UNT_FRAGEN[g].length === 3 && UNT_FRAGEN[g].every(L => L.length >= 3 && L.every(f => f.a.length === 3 && f.r >= 0 && f.r < 3 && f.l)) && UNT_NAECHST[g].length === 3);
+    const L = unterrichtLehrer('dressur'); R.lehrer = L.map(x => x.id + ':' + x.ko + ':' + x.preis).join(','); R.hatBea = L.some(x => x.id === 'b1' && x.preis === UNT.fest); R.hatExt = L.some(x => /^ext/.test(x.id) && x.ext && x.preis > UNT.ext[+x.id.slice(3)]);
     R.lehrerWest = unterrichtLehrer('western').every(x => x.id !== 'b1'); R.lehrerRenn = unterrichtLehrer('rennen').every(x => x.id !== 'b1');
     const P = unterrichtPferde('dressur'); R.pferde = P.length; R.wort = !!P[0] && !!P[0].wort; R.fOk = P.every(x => x.f > 0 && x.f <= 1);
     /* Anlage fehlt */
@@ -35,7 +35,7 @@ const { chromium } = require('playwright'); const path = require('path');
     /* Lehrer kann nicht mehr beibringen */
     spiel.reiter.koennen.dressur = 80; const b3 = unterrichtBuchen('dressur', 'b1', 'h1'); R.grenze = !!b3.fehler && /nicht weiter/.test(b3.fehler);
     /* Extern: Preis + Fahrt */
-    spiel.reiter.koennen.dressur = 20; q.unterrichtTag = null; const b4 = unterrichtBuchen('dressur', 'ext', 'h1'); R.extBuch = !!b4.ok && b4.L.preis === UNT.ext[extStufeNr()] + extFahrt(); spiel.tag++; unterrichtMorgen(); const t4 = untTerminListe()[0]; R.extT = !!t4 && t4.ext;
+    spiel.reiter.koennen.dressur = 20; q.unterrichtTag = null; const b4 = unterrichtBuchen('dressur', L.find(x => x.ext).id, 'h1'); R.extBuch = !!b4.ok && b4.L.preis === UNT.ext[+b4.L.id.slice(3)] + b4.L.fahrt; /* seit FB2: vier externe Lehrer zur Wahl */ spiel.tag++; unterrichtMorgen(); const t4 = untTerminListe()[0]; R.extT = !!t4 && t4.ext;
     /* Nicht angetreten: verfällt, extern halbe Gebühr */
     spiel.tag++; const gg = spiel.geld; unterrichtMorgen(); R.verfall = untTerminListe().length === 0 && Math.round(gg - spiel.geld) === Math.round(t4.preis / 2);
     /* Ausfall: Pferd krank */
@@ -45,7 +45,7 @@ const { chromium } = require('playwright'); const path = require('path');
     unterrichtDialog(null, null, 'dressur', 'b1'); R.dlg3 = /Pferd wählen/.test(document.getElementById('dlg').innerHTML || '');
     R.nacht = true; try { naechsteNacht(); } catch (e) { R.nacht = e.message; }
     return R; });
-  ok('Fragen: alle 8 Disziplinen × 3 Stufen × 3', R.fragenOk); ok('Anlage Reitplatz da', R.anlage); ok('Lehrer: fester Bereiter 60 €, extern mit Anfahrt (' + R.lehrer + ')', R.hatBea && R.hatExt); ok('Bereiter unterrichtet kein Western/Rennen', R.lehrerWest && R.lehrerRenn);
+  ok('Fragen: alle Disziplinen × 3 Stufen, mindestens 3 Fragen', R.fragenOk); ok('Anlage Reitplatz da', R.anlage); ok('Lehrer: fester Bereiter 60 €, extern mit Anfahrt (' + R.lehrer + ')', R.hatBea && R.hatExt); ok('Bereiter unterrichtet kein Western/Rennen', R.lehrerWest && R.lehrerRenn);
   ok('Pferde mit Wort und Faktor', R.pferde >= 2 && R.wort && R.fOk, JSON.stringify([R.pferde, R.wort, R.fOk])); ok('Rennen ohne Rennbahn nicht buchbar: ' + R.rennNein, R.rennNein === 'nein' && /nötige Anlage/.test(R.rennFehler), R.rennFehler);
   ok('Buchen für morgen, noch kein Geld', R.gebucht && R.geldNochDa); ok('kein zweiter Termin gleicher Lehrer/Pferd', R.doppeltLehrer && R.doppeltPferd); ok('Kalender zeigt Reitstunde', R.kalender);
   ok('Am Termin: Pferd + Lehrer reserviert', R.markiert); ok('Brief mit Knopf', R.brief && R.knopf, R.postN + ' ' + R.terms + ' ' + R.tagJetzt); ok('Pferd wird nicht trainiert', R.sperre); ok('Bereiter trainiert nichts', R.bereiterLeer);

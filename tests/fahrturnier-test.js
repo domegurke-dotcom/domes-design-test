@@ -57,10 +57,10 @@ const { chromium } = require('playwright'); const path = require('path');
   ok('Klasse E ohne Fahrabzeichen möglich, Klasse A verlangt FA 5 (für dich selbst)', s.faE === '' && /FA 5/.test(s.faA), JSON.stringify(s));
 
   // ===== 4. Lehrgang an der Landesreitschule: FA 5 und FA 4 =====
-  const l = await ev(() => { const sc = LANDESSCHULEN[0].n, r1 = landesschuleNehmen('fahren', sc); const x = { abz1: r1.abz, fa5: !!(spiel.fahrAbz || {}).fa5, fa4: !!(spiel.fahrAbz || {}).fa4 };
+  const l = await ev(() => { const lehrgangJetzt = (g, sc) => { const r = landesschuleNehmen(g, sc); if (r.fehler) return r; const n0 = (spiel.post || []).length; spiel.lehrgangTermine.forEach(t => { t.tag = spiel.tag; }); reitLehrgangTag(); r.abz = (spiel.post || []).map(b => b.text || '').join(' '); return r; }; /* seit FB2 ist der Lehrgang ein Termin */ const sc = LANDESSCHULEN[0].n, r1 = lehrgangJetzt('fahren', sc); const x = { abz1: r1.abz, fa5: !!(spiel.fahrAbz || {}).fa5, fa4: !!(spiel.fahrAbz || {}).fa4 };
     x.nochmal = landesschuleNehmen('fahren', sc).fehler;
-    spiel.reiter.lehrgang = -5; spiel.tag += 1; const r2 = landesschuleNehmen('fahren', sc); x.abz2 = r2.abz; x.fa4frueh = !!(spiel.fahrAbz || {}).fa4;
-    spiel.reiter.lehrgang = -5; spiel.tag += 4 * tpj(); spiel.reiter.koennen.fahren = 35; const r3 = landesschuleNehmen('fahren', sc); x.abz3 = r3.abz; x.fa4 = !!(spiel.fahrAbz || {}).fa4; x.fehler3 = r3.fehler;
+    spiel.reiter.lehrgang = -5; spiel.tag += 1; const r2 = lehrgangJetzt('fahren', sc); x.abz2 = r2.abz; x.fa4frueh = !!(spiel.fahrAbz || {}).fa4;
+    spiel.reiter.lehrgang = -5; spiel.tag += 4 * tpj(); spiel.reiter.koennen.fahren = 35; const r3 = lehrgangJetzt('fahren', sc); x.abz3 = r3.abz; x.fa4 = !!(spiel.fahrAbz || {}).fa4; x.fehler3 = r3.fehler;
     const T = spiel.turniere.find(t => t.typ === 'fahren'); return x; });
   ok('Lehrgang gibt FA 5, in derselben Jahreszeit kein zweiter Lehrgang', /FA 5 bestanden/.test(l.abz1 || '') && l.fa5 && /Lehrgang/.test(l.nochmal || ''), JSON.stringify(l));
   ok('FA 4 nicht sofort (Abstand eine Jahreszeit), später mit Können 30+ ja', !l.fa4frueh && /frühestens/.test(l.abz2 || '') && l.fa4 && /FA 4 bestanden/.test(l.abz3 || ''), JSON.stringify(l));
@@ -100,7 +100,7 @@ const { chromium } = require('playwright'); const path = require('path');
 
   // ===== 5b. Zweispänner und Vierspänner =====
   await ev(() => { spiel.reiter.lehrgang = -5; spiel.tag += 4 * tpj(); spiel.reiter.koennen.fahren = 55; });
-  const f3 = await ev(() => { const r = landesschuleNehmen('fahren', LANDESSCHULEN[0].n); return { abz: r.abz, fa3: !!(spiel.fahrAbz || {}).fa3 }; });
+  const f3 = await ev(() => { const r = landesschuleNehmen('fahren', LANDESSCHULEN[0].n); if (!r.fehler) { spiel.lehrgangTermine.forEach(t => { t.tag = spiel.tag; }); reitLehrgangTag(); r.abz = (spiel.post || []).map(b => b.text || '').join(' '); } return { abz: r.abz, fa3: !!(spiel.fahrAbz || {}).fa3 }; });
   ok('FA 3 (Vierspänner) eine Jahreszeit nach FA 4 mit Können 50+', f3.fa3 && /FA 3 bestanden/.test(f3.abz || ''), JSON.stringify(f3));
   const g0 = await ev(() => { const n = spiel.boxen[0].pferd; const P2 = { disz: 'fahren', anspann: 2, stufe: 3, pony: false }, P4 = { disz: 'fahren', anspann: 4, stufe: 3, pony: false }; const keep = spiel.fahrAbz; spiel.fahrAbz = { fa5: 1, fa4: 1 }; const ohneFA3 = fahrAbzFehlt(P4), mitFA4 = fahrAbzFehlt(P2); spiel.fahrAbz = keep;
     return { ohneFA3, mitFA4, zweiOhne: fahrAusrFehlt(n, 2), vierOhne: fahrAusrFehlt(n, 4, true) }; });

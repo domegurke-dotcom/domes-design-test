@@ -11,11 +11,11 @@ const BILD = process.argv[2];
     await pg.evaluate(() => { document.getElementById('dlg').hidden = true; speicherSperre = true; spiel.stufenAn = false; spiel.tippsAus = true; zeigeFutterkammerFenster(() => { }, ''); });
     await pg.waitForTimeout(300);
     const ok = (n, c, x) => { if (!c) alle = false; console.log((c ? '✓ ' : '✗ ') + `${w}x${h} ` + n + (x ? ' – ' + x : '')); };
-    const knoepfe = await pg.$$eval('[data-fkinfo]', a => a.map(x => x.dataset.fkinfo));
+    const EIN = ['leinstroh', 'pellets', 'spaene', 'streuStroh'], knoepfe = (await pg.$$eval('[data-fkinfo]', a => a.map(x => x.dataset.fkinfo))).filter(k => EIN.includes(k));   /* seit 12/2026 hat jedes Futter einen Info-Knopf */
     ok('vier i-Knöpfe bei den Einstreuarten', knoepfe.sort().join() === ['leinstroh', 'pellets', 'spaene', 'streuStroh'].join(), knoepfe.join(','));
-    ok('Futter ohne i-Knopf (nur Einstreu)', (await pg.$$eval('.fk-zeile .gl-info-k', a => a.length)) === 4);
+    ok('jede Zeile (Futter und Einstreu) hat einen i-Knopf', await pg.$$eval('.fk-zeile', a => a.length > 10 && a.every(x => x.querySelector('.gl-info-k'))));
     ok('alle Infos zu Beginn zu', (await pg.$$eval('.fk-einfo', a => a.every(x => x.hidden))));
-    const kurz = await pg.$$eval('.fk-zeile:has([data-fkinfo]) .fk-info > small', a => a.map(x => x.innerText));
+    const kurz = await pg.$$eval('.fk-zeile:has([data-fkinfo]) .fk-info > small', a => a.filter(x => ['leinstroh', 'pellets', 'spaene', 'streuStroh'].includes(x.closest('.fk-zeile').querySelector('[data-fkinfo]').dataset.fkinfo)).map(x => x.innerText));
     ok('Kurztext nur noch „x kg je Box und Tag“ (alte Erklärung entfernt)', kurz.length === 4 && kurz.every(x => /^\d+ kg je Box und Tag/.test(x) && !/saugfähig|staubt|weich|staubarm/.test(x)), kurz.join(' | '));
     await pg.click('[data-fkinfo="pellets"]');
     const t =await pg.$eval('#fke-pellets', e => ({ h: e.hidden, txt: e.innerText }));

@@ -19,7 +19,7 @@ const { chromium } = require('playwright'); const path = require('path');
   ok('Welsh Cob Roan .01, Farbliste mit Roan; Welsh Pony/A Roan unverändert .02', d.rnCob === .01 && d.rnPony === .02 && d.rnA === .02 && ['bayroan', 'blueroan', 'rotschimmel'].every(f => d.cobFarben.includes(f)), d.rnCob);
   ok('Clydesdale PSSM1 .02 (Shire .03)', d.pssmC === .02 && d.pssmS === .03, d.pssmC);
   ok('Anglo-Araber + Shagya Hengst-Gentest SCID + CA', [d.ang, d.sha].every(g => g.pflicht.includes('scid') && g.pflicht.includes('ca')), JSON.stringify(d.ang.pflicht));
-  ok('Shagya Stockmaß 150–162, Stutbuch ab 150 cm; Noriker 152–169', d.shH[1] === 162 && d.shCm === 150 && d.noH[0] === 152 && d.noH[1] === 169, d.shH.join('–') + ' / ' + d.noH.join('–'));
+  ok('Shagya Stockmaß 150–162, Stutbuch ab 150 cm; Noriker 154–167 (Etappe RW)', d.shH[1] === 162 && d.shCm === 150 && d.noH[0] === 154 && d.noH[1] === 167, d.shH.join('–') + ' / ' + d.noH.join('–'));
   ok('Info-Texte Anglo (12,5 %), Shagya, Dales (Section A, 25 %), Noriker', d.text.every(Boolean) && d.anglo12 && d.dalesA);
   ok('Knabstrupper: Lp-freie Elternpaare werden schon gesperrt (Regel besteht)', d.knab);
   await pg.click('#smNeu'); await pg.fill('#chName', 'T'); await pg.click('#chLos'); await pg.waitForTimeout(250); await pg.click('#dlgKnoepfe button');

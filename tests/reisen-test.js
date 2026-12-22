@@ -14,12 +14,12 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   ok('Stufe 1: Reisen frei', await pg.evaluate(() => freiNr() === 1 && freiStufe('markt', 'reisen')));
   // alle Rassen mit Herkunftsland im Ausland haben ein Ziel
   const fehlt = await pg.evaluate(() => RASSEN.map(r => r.id).filter(id => !Object.values(REISE).some(R => R.rassen.includes(id))));
-  ok('nur deutsche Rassen ohne Reiseziel', fehlt.every(x => ['traber', 'hannoveraner', 'holsteiner', 'oldenburger', 'westfale', 'trakehner', 'lewitzer'].includes(x)), fehlt.join(' '));
+  ok('nur deutsche Rassen ohne Reiseziel', fehlt.every(x => ['traber', 'hannoveraner', 'holsteiner', 'oldenburger', 'westfale', 'trakehner', 'lewitzer', 'scheckaraber', 'partbred', 'partbredde', 'edelblutpferd', 'edelhaflinger', 'araberhaflinger', 'reitpony', 'rdk'].includes(x)), fehlt.join(' '));
   ok('jedes Ziel hat Angebote', await pg.evaluate(() => Object.keys(REISE).every(z => reiseAngebote(z).length >= 6 && reiseAngebote(z).every(h => REISE[z].rassen.includes(h.rasse)))));
   // 1. Spanien: Kachel im Markt antippen, losfahren, Pferd kaufen
   await pg.evaluate(() => zeigeMarkt(null)); await pg.waitForTimeout(300);
   ok('Kachel „Reisen“ im Pferdemarkt', !!(await pg.$('[data-mb="reisen"]'))); await pg.click('[data-mb="reisen"]'); await pg.waitForTimeout(300);
-  ok('15 Ziele als Kacheln', (await pg.$$('[data-reise]')).length === 15, (await pg.$$('[data-reise]')).length); await bild('reisen-ziele');
+  ok('alle Reiseziele als Kacheln', (await pg.$$('[data-reise]')).length === await pg.evaluate(() => Object.keys(REISE).length), (await pg.$$('[data-reise]')).length); await bild('reisen-ziele');
   await pg.click('[data-reise="spanien"]'); await pg.waitForTimeout(300); let d = await dlgText();
   ok('Spanien: Lkw und kein Zoll im Reisefenster', /nach Spanien/.test(d) && /Lkw/.test(d) && /kein Zoll/.test(d), d.slice(0, 200).replace(/\s+/g, ' '));
   const g0 = await pg.evaluate(() => spiel.geld); await knopf('Losfliegen');

@@ -67,7 +67,7 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   await deckKlick(1); await pg.waitForTimeout(350); d = await dlgText();
   ok('Decken: Stute wählen', /welche Stute/.test(d) && /Hanna/.test(d));
   await pg.click('[data-gst="st1"]'); await pg.waitForTimeout(350); d = await dlgText();
-  ok('Deckarten von Ebbs: Natursprung (Gastbox) und Versandsamen', /Natursprung \(Gastbox\)/.test(d) && /Versandsamen/.test(d) && /Gastbox 15/.test(d), d.slice(0, 160).replace(/\s+/g, ' '));
+  ok('Deckarten von Ebbs: nur Natursprung (Gastbox) – belegt durch die Recherche 12/2026', /Natursprung \(Gastbox\)/.test(d) && !/Versandsamen/.test(d) && /Gastbox 15/.test(d), d.slice(0, 160).replace(/\s+/g, ' '));
   await bild('m4b-deckarten');
   await knopf('Natursprung (Gastbox)'); await pg.waitForTimeout(300); d = await dlgText();
   const gb = await pg.evaluate(() => { const e = (spiel.extern || []).find(x => x.ort === 'gastbox'); return { e: !!e, res: spiel.boxen.some(x => x.reserviert === 'st1'), weg: !spiel.boxen.some(x => x.pferd && x.pferd.id === 'st1') }; });

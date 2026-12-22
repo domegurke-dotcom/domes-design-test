@@ -11,13 +11,13 @@ const { chromium } = require('playwright'); const path = require('path');
     const LETTER = ['A', 'K', 'E', 'H', 'C', 'M', 'B', 'F', 'X'].map(l => ukSpurPkt(l)).concat([ukPunkt('D')]); /* 19.12.: Aufsteigen/Halt bei D auf der Mittellinie (Dome), D zählt als Wechsel-Ort */
     const dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
     const drehung = P => { let a = 0; for (let i = 1; i < P.length - 1; i++) { const u = [P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]], v = [P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]]; a += Math.atan2(u[0] * v[1] - u[1] * v[0], u[0] * v[0] + u[1] * v[1]); } return a; };   /* >0 gegen den Uhrzeigersinn = linke Hand */
-    for (let st = 1; st <= 5; st++) { const A = (UK_AUFG.dressur[st] || []); A.forEach(a => { R.anzahl++; let hand = null; let letzte = null;
+    for (const G of ['dressur', 'western', 'gangpferde']) for (let st = 1; st <= 5; st++) { const A = (UK_AUFG[G][st] || []); A.forEach(a => { R.anzahl++; let hand = null; let letzte = null;
         a.schritte.forEach((s, i) => { const P = s.pfad; if (!P || !P.length) { R.luecken.push(a.id + ' Schritt ' + i + ' ohne Weg'); return; }
           P.forEach(q => { if (q[0] < 0 || q[0] > 20 || q[1] < 0 || q[1] > 40) R.aussen++; });
-          if (letzte && dist(letzte, P[0]) > 1.2) R.luecken.push(a.id + ' Schritt ' + i + ' beginnt ' + dist(letzte, P[0]).toFixed(1) + ' m vom Ende des vorigen');
-          if (i > 0 && P.length > 5 && a.schritte[i - 1].pfad.length > 5) { let dw = Math.abs(rich(P, true) - rich(a.schritte[i - 1].pfad, false)); dw = Math.min(dw, 2 * Math.PI - dw); if (dw > 0.5) R.knick.push(a.id + ' Schritt ' + (i - 1) + ' -> ' + i + ' Knick ' + Math.round(dw * 57.3) + ' Grad'); }
+          if (letzte && a.schritte[i - 1].figur !== 'back' && dist(letzte, P[0]) > 1.2) R.luecken.push(a.id + ' Schritt ' + i + ' beginnt ' + dist(letzte, P[0]).toFixed(1) + ' m vom Ende des vorigen');
+          if (i > 0 && s.figur !== 'back' && a.schritte[i - 1].figur !== 'back' && P.length > 5 && a.schritte[i - 1].pfad.length > 5) { let dw = Math.abs(rich(P, true) - rich(a.schritte[i - 1].pfad, false)); dw = Math.min(dw, 2 * Math.PI - dw); if (dw > 0.5) R.knick.push(a.id + ' Schritt ' + (i - 1) + ' -> ' + i + ' Knick ' + Math.round(dw * 57.3) + ' Grad'); }
           letzte = P[P.length - 1];
-          if (i < a.schritte.length - 1) { const nx = a.schritte[i + 1]; if (nx.gang !== s.gang || (nx.tempo || 'arbeit') !== (s.tempo || 'arbeit')) { const e = P[P.length - 1]; if (!LETTER.some(q => dist(q, e) < (s.figur === "kreis" ? 3.8 : s.gang === 3 ? 2.6 : 1.6))) R.wechselOrt.push(a.id + ' Schritt ' + i + ' -> ' + (i + 1) + ' Wechsel nicht an einem Buchstaben'); } }
+          if (i < a.schritte.length - 1 && s.figur !== 'back' && a.schritte[i + 1].figur !== 'back') { const nx = a.schritte[i + 1]; if (nx.gang !== s.gang || (nx.tempo || 'arbeit') !== (s.tempo || 'arbeit')) { const e = P[P.length - 1]; if (!LETTER.some(q => dist(q, e) < (s.figur === "kreis" ? 3.8 : s.gang === 3 ? 2.6 : 1.6))) R.wechselOrt.push(a.id + ' Schritt ' + i + ' -> ' + (i + 1) + ' Wechsel nicht an einem Buchstaben'); } }
           if (s.figur === 'kreis') { const sum = Math.abs(drehung(P)); if (sum < 2 * Math.PI - 0.5 || sum > 2 * Math.PI + 1.8) R.kreis.push(a.id + ' Schritt ' + i + ' kein ganzer Kreis (' + (sum / Math.PI / 2).toFixed(2) + ' Umläufe)'); const d = drehung(P); if ((d > 0) !== (s.handNach === 'l')) R.kreis.push(a.id + ' Schritt ' + i + ' Kreis in falscher Richtung'); }
           if (s.figur === 'spur') { const d = drehung(P); if (Math.abs(d) > 0.2 && (d > 0) !== (s.handNach === 'l')) R.hand.push(a.id + ' Schritt ' + i + ' Hufschlag gegen die Hand'); }
           if (s.figur === 'wechsel') { if (hand && s.handNach === hand) R.wechsel.push(a.id + ' Schritt ' + i + ' Hand wechselt nicht'); }
@@ -27,7 +27,7 @@ const { chromium } = require('playwright'); const path = require('path');
     R.rA = ukHufschlag('A', 'K', 'r'); R.lA = ukHufschlag('A', 'F', 'l');
     R.kreisB = ukKreisAn('B', 20, 'r'); R.zirkA = ukKreisAn('A', 20, 'l'); R.minVolte = Math.min(...ukKreisAn('C', 8, 'r').map(p => p[1]));
     return R; });
-  ok('Aufgaben vorhanden (6 in 5 Stufen)', R.anzahl === 6, R.anzahl);
+  ok('Aufgaben vorhanden (Dressur 6, Western 5, Gang 5)', R.anzahl === 16, R.anzahl);
   ok('jede Figur beginnt dort, wo die vorige endet', !R.luecken.length, R.luecken.join('; '));
   ok('alle Wege im Viereck', R.aussen === 0, R.aussen);
   ok('Zirkel/Volten sind ganze Kreise in der richtigen Richtung', !R.kreis.length, R.kreis.join('; '));

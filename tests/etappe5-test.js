@@ -10,7 +10,7 @@ const ORD = process.env.BILDER_ORDNER;
   const bild = async n => { if (ORD) await pg.screenshot({ path: path.join(ORD, n + '.png') }); };
   const klick = async sel => { const r = await pg.evaluate(s => { const e = document.querySelector(s); if (!e) return false; e.click(); return true; }, sel); await pg.waitForTimeout(200); if (!r) out.push('✗ Klick fehlt: ' + sel); return r; };
   const knopf = async txt => { const r = await pg.evaluate(t => { const e = [...document.querySelectorAll('#dlg button, .knopf, button')].find(x => x.offsetParent && x.textContent.includes(t)); if (!e) return false; e.click(); return true; }, txt); await pg.waitForTimeout(250); if (!r) out.push('✗ Knopf fehlt: ' + txt); return r; };
-  await pg.evaluate(() => { document.getElementById('dlg').hidden = true; spiel.stufenAn = false; spiel.tippsAus = true; VET.verbotAb = 99; spiel.geld = 80000; spiel.kal = null; spiel.tag = 1; spiel.turniere = spiel.turniere || []; zbBestand();
+  await pg.evaluate(() => { document.getElementById('dlg').hidden = true; spiel.stufenAn = false; spiel.tippsAus = true; VET.verbotAb = 99; spiel.mitglied = Object.fromEntries(Object.keys(MITGLIED).map(k => [k, { seit: 1, j: 99999 }])); /* ZS3a: überall Mitglied */ spiel.geld = 80000; spiel.kal = null; spiel.tag = 1; spiel.turniere = spiel.turniere || []; zbBestand();
     window.mk = (n, g, i, rasse = 'hannoveraner', alter = 6) => { const P = neuesPferd({ rasse, geschlecht: g, alter, name: n }); P.anteile = { [rasse]: 100 }; P.pflege = erzeugePflege(P); P.werte = P.werte || erzeugeWerte(P); P.pflege.gesundheit = 100; P.pflege.impf = spiel.tag; ahnenFuellen(P); nrVon(P); spiel.boxen[i].pferd = P; return P; }; });
 
   // ---- Teil 1: eigener Tiefgefriersamen eines verstorbenen Hengstes ----

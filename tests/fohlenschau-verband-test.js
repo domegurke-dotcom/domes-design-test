@@ -11,12 +11,12 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   const out = [];
   const R1 = await pg.evaluate(() => {
     const out = [], ok = (n, c, x) => out.push((c ? '✓ ' : '✗ ') + n + (x ? ' – ' + x : '')); document.getElementById('dlg').hidden = true;
-    spiel.tippsAus = true; spiel.stufenAn = false; spiel.geld = 1e6;
+    spiel.tippsAus = true; spiel.stufenAn = false; spiel.mitglied = Object.fromEntries(Object.keys(MITGLIED).map(k => [k, { seit: 1, j: 99999 }]));   /* ZS3a: überall Mitglied */  spiel.geld = 1e6;
     const neu = o => { const p = neuesPferd(o); p.pflege = erzeugePflege(p); p.werte = p.werte || erzeugeWerte(p); werteErgaenzen(p); return p; };
     const setz = (i, rasse, mitFohlen) => { const M = neu({ rasse, geschlecht: 'Stute', alter: 9, name: 'Mutter-' + rasse }); const B = spiel.boxen[i]; B.pferd = M; B.tot = false;
       if (mitFohlen) { const F = neu({ rasse, geschlecht: 'Stute', alter: 0.2, name: 'Fohlen-' + rasse }); F.anteile = { [rasse]: 100 }; F.geb = datum().s > 0 ? { j: datum().j, s: datum().s - 1 } : { j: datum().j - 1, s: 3 }; /* 10.12.: fest eine Jahreszeit alt – sonst gilt es zufällig als abgesetzt oder zu jung (fohlenschauSperre) */ B.fohlen = F; } return M; };
     while (spiel.boxen.length < 6) spiel.boxen.push({ ...spiel.boxen[0], pferd: null, fohlen: null });
-    setz(0, 'hannoveraner', true); setz(1, 'westfale', true); setz(2, 'vollblut', true); setz(3, 'isi', true); setz(4, 'oldenburger', false).traechtig = { vater: 'x', tag: spiel.tag };
+    setz(0, 'hannoveraner', true); setz(1, 'westfale', true); setz(2, 'vollblut', true); setz(3, 'isi', true); setz(4, 'oldenburger', false).traechtig = { vater: neuesPferd({ rasse: 'oldenburger', geschlecht: 'Hengst', alter: 8, name: 'Vater' }), tag: spiel.tag, geburt: jzJetzt() + 3 };
     window.__M = spiel.boxen.slice(0, 5).map(b => b.pferd);
     spiel.turniere = []; turniereErzeugen(spiel.tag + 1, { ...datum(), s: 1 }, 'fsv');
     const FS = spiel.turniere.filter(t => t.art === 'fohlenschau'), V = k => FS.filter(t => t.fsv === k);
@@ -55,7 +55,7 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   const R2 = await pg.evaluate(() => { const out = [], ok = (n, c, x) => out.push((c ? '✓ ' : '✗ ') + n + (x ? ' – ' + x : '')); document.getElementById('dlg').hidden = true;
     window.zeigeStall = () => {}; window.zeigeTag = () => {}; window.zeigeAkte = () => {}; window.reaktionZeigen = () => {};
     const t = spiel.turniere.find(x => x.id === window.__hs), f = spiel.boxen[0].fohlen; const g0 = spiel.geld;
-    for (let i = 0; i < 30 && !f.fohlenschau; i++) { spiel.boxen.forEach(b => { [b.pferd, b.fohlen].forEach(q => { if (q && q.pflege) { q.pflege.gesundheit = 100; q.pflege.impf = spiel.tag; } }); b.krippeVoll = true; b.mistig = false; b.wasserTag = spiel.tag; }); /* 14.12.2026: ohne Futter im Testhof sinkt die Gesundheit unter 50 % und die Stute startet nicht */ try { naechsteNacht(); } catch (e) { out.push('✗ Nacht: ' + e.message); break; } document.getElementById('dlg').hidden = true; }
+    for (let i = 0; i < 30 && !f.fohlenschau; i++) { spiel.boxen.forEach(b => { [b.pferd, b.fohlen].forEach(q => { if (q && q.pflege) { q.pflege.gesundheit = 100; q.pflege.impf = spiel.tag; q.befunde = []; } }); b.krippeVoll = true; b.mistig = false; b.wasserTag = spiel.tag; }); /* 14.12.2026: ohne Futter im Testhof sinkt die Gesundheit unter 50 % und die Stute startet nicht */ try { naechsteNacht(); } catch (e) { out.push('✗ Nacht: ' + e.message); break; } document.getElementById('dlg').hidden = true; }
     ok('Fohlen gerichtet', !!f.fohlenschau, f.fohlenschau && (f.fohlenschau.gesamt + ' ' + (f.fohlenschau.stufe || 'keine Prämie')));
     const s = JSON.stringify(spiel); ok('Fahrt gebucht', /Fahrt zur Fohlenschau/.test(s));
     const br = (spiel.post || spiel.briefe || []).map(x => x.text || x.t || '').find(x => /🚚/.test(x) && /Fohlen-hannoveraner/.test(x)); ok('Brief nennt Fahrt', !!br);

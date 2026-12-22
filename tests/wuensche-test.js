@@ -71,7 +71,7 @@ const [W, H] = (process.argv[2] || '1366x768').split('x').map(Number);
     ok('leere Box hat Antipp-Ziel zur Box', !!nb2.querySelector('.wb-box.leer[data-wbgo]'));
     ok('oben links: „‹ Whiteboard“ statt Hauptmenü', document.getElementById('nbZurueck').textContent.includes('Whiteboard'));
     spiel.boxen.forEach(b => { if (b.pferd) { b.krippeVoll = true; b.kraftVoll = true; b.mistig = false; b.wasserTag = spiel.tag; } });   // v838: Übersicht meldet sonst „nicht versorgt“
-    document.getElementById('nbZurueck').click(); ok('Zurück führt in die Übersicht', wbSicht === 'uebersicht' && document.getElementById('nbZurueck').textContent.includes('Hauptmenü'));
+    document.getElementById('nbZurueck').click(); ok('Zurück führt in die Übersicht', wbSicht === 'uebersicht' && !document.getElementById('nbZurueck').textContent.includes('Whiteboard') /* seit 22.12.2026 steht dort der Ort, von dem man kam */);
     ok('Übersicht: beide Vorschauen als Bild (wb-vin)', document.querySelectorAll('.wb-vorschau .wb-vin').length === 2);
     spiel.maVergessen = null; wbSicht = 'uebersicht'; zeigeWhiteboard(); const v0 = document.querySelector('.wb-vorschau[data-wbsicht="boxen"]');
     spiel.maVergessen = { tag: spiel.tag, liste: [{ i: 0, name: 'Test' }] }; spiel.boxen[0].krippeVoll = false; zeigeWhiteboard();   /* v840: „vergessen“ zählt nur, solange die Box noch nicht versorgt ist */ const v1 = document.querySelector('.wb-vorschau[data-wbsicht="boxen"]');

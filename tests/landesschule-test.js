@@ -11,7 +11,7 @@ const { chromium } = require('playwright'); const path = require('path');
   const r = await pg.evaluate(() => { try { return (() => {
     document.getElementById('dlg').hidden = true; spiel.tippsAus = true; spiel.stufenAn = false; spiel.geld = 900000; spiel.admin = false; const o = {};
     const g = Object.keys(REITER_DISZ)[0], R = reiterErgaenzen(); R.koennen[g] = 10; const k0 = R.koennen[g], geld0 = spiel.geld;
-    const a = landesschuleNehmen(g, LANDESSCHULEN[1].n); o.lehrgang = { fehler: a.fehler || null, mehr: reiterErgaenzen().koennen[g] - k0, preis: geld0 - spiel.geld, p: a.preis };
+    const lehrgangJetzt = (g, sc) => { const r = landesschuleNehmen(g, sc); if (r.fehler) return r; const n0 = (spiel.post || []).length; spiel.lehrgangTermine.forEach(t => { t.tag = spiel.tag; }); reitLehrgangTag(); r.abz = (spiel.post || []).map(b => b.text || '').join(' '); return r; }; /* seit FB2 ist der Lehrgang ein Termin */ const a = lehrgangJetzt(g, LANDESSCHULEN[1].n); o.lehrgang = { fehler: a.fehler || null, mehr: reiterErgaenzen().koennen[g] - k0, preis: geld0 - spiel.geld, p: a.preis };
     o.nochmal = landesschuleNehmen(g, LANDESSCHULEN[1].n).fehler || null;
     reiterErgaenzen().lehrgang = -1; reiterErgaenzen().koennen[g] = 61; o.zuHoch = landesschuleNehmen(g, LANDESSCHULEN[1].n).fehler || null;
     const mk = (rasse, jz, name) => { const p = neuesPferd({ rasse, geschlecht: 'Wallach', alter: 5, name }); p.pflege = erzeugePflege(p); werteErgaenzen(p); const d = datum(), t = d.j * 4 + d.s - jz; p.geb = { j: Math.floor(t / 4), s: t % 4 }; p.gi = 2; p.pflege.impf = spiel.tag; return p; };

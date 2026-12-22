@@ -59,9 +59,7 @@ const [W, H] = (process.argv[2] || '1366x768').split('x').map(Number), ORD = pro
   await pg.keyboard.press('Escape'); await pg.waitForTimeout(300);
   // Steckbrief
   await pg.click('#boxUI [data-bx="steckbrief"]'); await pg.waitForTimeout(300);
-  z = await pg.evaluate(() => [...document.querySelectorAll('#boxUI [data-bxring]')].map(x => x.dataset.bxring)); ok('Steckbrief-Kreis: Daten, Genetik, Merkmale, Ausbildung', z.join() === 'steckbrief,genetik,merkmale,ausbildung', z);
-  await pg.click('#boxUI [data-bxring="genetik"]'); await pg.waitForTimeout(400); z = await zust();
-  ok('Genetik antippen → Steckbrief-Fenster auf Genetik', z.f === 'steckbrief' && await pg.evaluate(() => aktenReiter === 'genetik'), z);
+  z = await pg.evaluate(() => !!document.getElementById('appSeiteV')); ok('Steckbrief öffnet das Pferdebuch', z, z); await pg.click('#appSeiteX'); await pg.waitForTimeout(200);   /* PB1: Pferdebuch statt Steckbrief-Kreis */
   await pg.keyboard.press('Escape'); await pg.waitForTimeout(300);
   // Putzen: Werkzeuge im Kreis, kein Fenster
   await pg.click('#boxUI [data-bx="ausruestung"]'); await pg.waitForTimeout(300);

@@ -40,7 +40,7 @@ const [W, H] = (process.argv[2] || '1366x768').split('x').map(Number), ORD = pro
   await pg.click('#boxUI [data-bx="orte"]'); await pg.waitForTimeout(500);
   let z = await pg.evaluate(() => ({ m: aktenModus, r: aktenReiter, y: scrollY })); ok('Orte öffnet Pferdepflege → Orte (und scrollt hin)', z.m === 'pflege' && z.r === 'platz' && z.y > 100, z);
   await pg.evaluate(() => window.scrollTo(0, 0)); await pg.click('#boxUI [data-bx="steckbrief"]'); await pg.waitForTimeout(500);
-  z = await pg.evaluate(() => ({ m: aktenModus, r: aktenReiter })); ok('Steckbrief öffnet den Steckbrief', z.m === 'steckbrief' && z.r === 'steckbrief', z);
+  z = await pg.evaluate(() => !!document.getElementById('appSeiteV')); ok('Steckbrief öffnet das Pferdebuch', z, z); await pg.click('#appSeiteX'); await pg.waitForTimeout(200);
   await pg.evaluate(() => window.scrollTo(0, 0)); await pg.click('#boxUI [data-bx="putzen"]'); await pg.waitForTimeout(500);
   z = await pg.evaluate(() => ({ m: aktenModus, r: aktenReiter, putz: putzModus })); ok('Putzen öffnet die Putzkiste', z.m === 'pflege' && z.r === 'ausruestung' && z.putz, z);
   await pg.evaluate(() => window.scrollTo(0, 0)); await pg.click('#boxUI [data-bx="fuettern"]'); await pg.waitForTimeout(400);

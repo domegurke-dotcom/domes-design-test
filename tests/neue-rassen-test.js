@@ -22,7 +22,7 @@ const { chromium } = require('playwright'); const path = require('path');
     while (spiel.boxen.length < 2) spiel.boxen.push({ pferd: null }); spiel.boxen[0].pferd = C; spiel.boxen[0].tot = false;
     const m0 = Math.random; Math.random = () => 0.01; try { erbJahreszeit(); } finally { Math.random = m0; }
     const bf = befundListe(C).find(x => x.art === 'hornspalt'); o.hornspalt = !!bf; o.ursache = bf ? bf.ursache : ''; o.erbKrank = erbKrank(C, 'hwsd');
-    o.laborInfo = LABOR_TESTS.krank.info.includes('HWSD'); o.gentest = (HENGST.connemara.gentest || {}).pflicht; o.erbInfo = !!ERB_INFO.hwsd;
+    o.laborInfo = erbTestKrankheiten(C).includes('hwsd'); /* der Infotext ist seit 19.12.2026 kurz (Dome) */ o.gentest = (HENGST.connemara.gentest || {}).pflicht; o.erbInfo = !!ERB_INFO.hwsd;
     // WFFS bei Westfale, HWSD nur Connemara
     o.wffs = ERBKRANK.wffs.rassen.westfale; o.hwsdRassen = Object.keys(ERBKRANK.hwsd.rassen);
     o.a18 = a18Pflicht(neuesPferd({ rasse: 'westfale', geschlecht: 'Hengst', alter: 8, name: 'W' })); o.a18c = a18Pflicht(neuesPferd({ rasse: 'connemara', geschlecht: 'Hengst', alter: 8, name: 'C' }));

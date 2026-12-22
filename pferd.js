@@ -104,9 +104,9 @@ const RASSEN = [
     k: { nk: 0.3, len: 1.0, depth: .41, legT: .075, neck: .56, nAng: 58, crest: .04, head: .42, hAng: 55, profile: .3, hw: .95, jw: 1, muz: .9, ear: .115, curl: true, mane: "lang", maneLen: .12, vol: .6, fore: .4, tail: .7, tvol: .8, tset: .5, feather: 0, croup: .3, hq: 1, eye: 1.1 } },
   { id: "fjord", name: "Fjordpferd (Norweger)", herkunft: "Norwegen", h: [135, 150],
     text: "Kompaktes Falbpferd aus Norwegen. Fünf Farbschläge: Braunfalbe (norweg. brunblakk, rund 90 %), Rotfalbe (rødblakk), Mausfalbe (grå), Weißfalbe (ulsblakk) und Gelbfalbe (gulblakk, sehr selten). Typisch sind die Urzeichnung – Aalstrich vom Schweif über den Rücken bis in die Mähne, oft Zebrastreifen an den Beinen und dunkle Streifen am Widerrist bzw. an der Schulter – und die kurz und aufrecht geschnittene Stehmähne mit dunklem Mittelstreifen. Weiße Abzeichen sind im Zuchtstandard unerwünscht: höchstens ein kleiner Stern bei Stuten und Wallachen, bei Hengsten gar keines",
-    farben: ["braunfalbe", "rotfalbe", "mausfalbe", "weissfalbe", "gelbfalbe"], farbAnteil: { braunfalbe: .885, rotfalbe: .05, mausfalbe: .04, weissfalbe: .02, gelbfalbe: .005 },
+    farben: ["braunfalbe", "rotfalbe", "mausfalbe", "weissfalbe", "gelbfalbe", "smokygrulla"], farbAnteil: { braunfalbe: .884, rotfalbe: .05, mausfalbe: .04, weissfalbe: .02, gelbfalbe: .005, smokygrulla: .001 },
     k: { nk: 1, len: .98, depth: .52, legT: .1, neck: .45, nAng: 48, crest: .08, head: .44, hAng: 50, profile: 0, hw: 1.1, jw: 1.1, muz: 1, ear: .085, mane: "fjord", maneLen: 0, vol: 1, fore: .5, tail: .75, tvol: 1, tset: .2, feather: .15, croup: .5, hq: 1.05, eye: 1 } },
-  { id: "haflinger", name: "Haflinger", herkunft: "Südtirol / Österreich", h: [144, 152],   /* Batch 2 2.12.2026: Zuchtziel Rheinland 144–152 */
+  { id: "haflinger", name: "Haflinger", herkunft: "Südtirol / Österreich", h: [145, 154],   /* Batch 2 2.12.2026: Zuchtziel Rheinland 144–152 */
     text: "Kräftiges Gebirgspferd, immer fuchsfarben mit heller Flachsmähne.",
     farben: ["hellfuchs", "dunkelfuchs"],
     k: { nk: 0.8, len: 1.0, depth: .5, legT: .095, neck: .48, nAng: 50, crest: .06, head: .42, hAng: 52, profile: 0, hw: 1.05, jw: 1.05, muz: 1, ear: .09, mane: "lang", maneLen: .2, vol: .9, fore: .8, tail: .8, tvol: 1, tset: .3, feather: .1, croup: .6, hq: 1.05, eye: 1 } },
@@ -142,7 +142,7 @@ const RASSEN = [
     k: { nk: 0.75, len: 1.0, depth: .47, legT: .085, neck: .52, nAng: 54, crest: .045, head: .39, hAng: 52, profile: -.25, hw: .98, jw: 1.1, muz: .9, ear: .09, mane: "lang", maneLen: .17, vol: .75, fore: .6, tail: .7, tvol: .85, tset: .4, feather: .04, croup: .45, hq: 1.02, eye: 1.1 } },
   { id: "shetty", name: "Shetlandpony", herkunft: "Shetlandinseln (Schottland)", h: [80, 107],
     text: "Kleines, robustes Pony mit kurzen Beinen, dichtem Fell, üppiger Mähne und großem Kopf im Verhältnis.",
-    farben: ["rappe", "brauner", "fuchs", "dfuchs", "schimmel", "rappschecke", "braunschecke"],
+    farben: ["rappe", "brauner", "fuchs", "dfuchs", "schimmel", "rappschecke", "braunschecke", "fuchsschecke", "windfarben", "silverbay", "palomino", "buckskin"], farbAnteil: { rappe: .22, brauner: .16, fuchs: .19, dfuchs: .06, schimmel: .04, rappschecke: .1, braunschecke: .07, fuchsschecke: .08, windfarben: .02, silverbay: .01, palomino: .03, buckskin: .02 },   /* FG10 22.12.2026: Farben aus den Genhäufigkeiten abgeleitet; alle Farben außer Tigerscheckung zugelassen (SPSBS, NSPS, Rheinland) */
     k: { nk: 1, kb: 0.04, kw: 6, ts: 0.56, len: .98, depth: .56, legT: .12, neck: .38, nAng: 45, crest: .06, head: .47, hAng: 52, profile: 0, hw: 1.1, jw: 1.1, muz: 1, ear: .08, mane: "lang", maneLen: .28, vol: 1.3, fore: 1.2, tail: .9, tvol: 1.3, tset: .2, feather: .2, croup: .5, hq: 1, eye: 1.05 } },
   { id: "shire", name: "Shire Horse", herkunft: "England", h: [163, 190],
     text: "Eines der größten Pferde der Welt: massiger Kaltblüter mit Ramsnase und langem Fesselbehang.",
@@ -206,7 +206,7 @@ const RASSEN = [
     farben: ["schimmel", "brauner", "dunkelbrauner", "rappe", "fuchs"],
     k: { len: 1.05, depth: .43, legT: .08, neck: .6, nAng: 52, crest: .05, head: .43, hAng: 50, profile: .1, hw: .95, jw: 1, muz: .95, ear: .11, mane: "kurz", maneLen: .1, vol: .7, fore: .35, tail: .65, tvol: .7, tset: .38, feather: 0, croup: .34, hq: 1.04, eye: 1.05 } },
   // KWPN (Etappe H, 28.11.2026) – Spielkopf wie die anderen Warmblüter, bis Dome eigene Köpfe zeichnet
-  { id: "kwpn", name: "KWPN (Holländisches Warmblut)", herkunft: "Niederlande", h: [161, 176],
+  { id: "kwpn", name: "KWPN (Holländisches Warmblut)", herkunft: "Niederlande", h: [158, 176],
     text: "Sportpferd aus den Niederlanden (Koninklijk Warmbloed Paardenstamboek, 1970 aus zwei Stammbüchern entstanden) – für Dressur und Springen gezüchtet, langbeinig und im Gang sehr ausdrucksstark. Strenge Auswahl der Hengste mit Röntgen, Atemwegs- und Leistungsprüfung; erkennbar am früheren Brand mit dem steigenden Löwen. Gelderländer und Wagenpferde (Tuigpaard) gehören im Verband zu eigenen Zuchtrichtungen.",
     farben: ["brauner", "dunkelbrauner", "fuchs", "dfuchs", "rappe", "schimmel", "palomino", "buckskin"],
     k: { nk: 0.38, len: 1.03, depth: .45, legT: .088, neck: .6, nAng: 53, crest: .05, head: .44, hAng: 55, profile: 0, hw: .99, jw: 1, muz: 1, ear: .1, mane: "kurz", maneLen: .05, vol: .7, fore: .3, tail: .65, tvol: .8, tset: .32, feather: 0, croup: .4, hq: 1.03, eye: 1 } },
@@ -220,7 +220,7 @@ const RASSEN = [
     text: "Das portugiesische Reitpferd mit leicht gewölbtem Profil, rundlicher Kruppe und beweglichem, bequemem Gang – seit Jahrhunderten Stierkampf-, Kriegs- und Hofreitpferd, heute in Dressur und Working Equitation zu Hause.",
     farben: ["schimmel", "apfelschimmel", "fliegenschimmel", "brauner", "dunkelbrauner", "rappe", "fuchs", "buckskin", "palomino", "isabell", "perlino"], farbAnteil: { schimmel: .38, apfelschimmel: .08, fliegenschimmel: .06, brauner: .17, dunkelbrauner: .074, rappe: .06, fuchs: .036, buckskin: .081, isabell: .036, palomino: .019 },   /* 2.12.2026 Batch 5: APSL-Zuchttiere 1990–2021 (Vicente et al. 2024, n = 24.693): Schimmel 51,9, Braun 24,4, baio 8,1, Rappe 6,0, Fuchs 3,6, Isabell 3,6, Palomino 1,9 % */
     k: { nk: .85, len: .97, depth: .46, legT: .085, neck: .55, nAng: 60, crest: .08, head: .42, hAng: 60, profile: .35, hw: 1, jw: 1, muz: 1, ear: .1, mane: "lang", maneLen: .3, vol: 1.05, fore: .9, tail: .85, tvol: 1.1, tset: .2, feather: .05, croup: .65, hq: 1, eye: 1 } },
-  { id: "isi", name: "Islandpferd", herkunft: "Island", h: [132, 154],
+  { id: "isi", name: "Islandpferd", herkunft: "Island", h: [130, 146],
     text: "Robustes Gangpferd (Tölt!) mit dichter Doppelmähne und fast allen Farben der Pferdewelt.",
     farben: ["fuchs", "dfuchs", "brauner", "rappe", "schimmel", "braunfalbe", "mausfalbe", "palomino", "windfarben", "silverbay", "isabell", "perlino", "fuchsschecke", "braunschecke", "rappschecke"],   /* 2.12.2026 Batch 5: FEIF G3.1 – Tobiano recht häufig auf allen Grundfarben */
     k: { nk: 0.7, len: 1.0, depth: .53, legT: .1, neck: .45, nAng: 50, crest: .06, head: .44, hAng: 52, profile: 0, hw: 1.05, jw: 1.05, muz: 1, ear: .08, mane: "lang", maneLen: .25, vol: 1.3, fore: 1.1, tail: .9, tvol: 1.3, tset: .2, feather: .15, croup: .6, hq: 1, eye: 1 } },
@@ -296,7 +296,7 @@ const RASSEN = [
     warnung: "Im Paint Horse kommt das Overo-Gen (Frame Overo) vor. Werden zwei Overo-Träger verpaart, ist jedes vierte Fohlen ein Lethal-White-Fohlen (O/O): Ihm fehlen Nervenzellen im Darm, es stirbt in den ersten Lebenstagen. Vor der Zucht mit einem Overo den Partner per Gentest prüfen!",
     k: { nk: 0.7, len: .96, depth: .47, legT: .09, neck: .5, nAng: 54, crest: .05, head: .42, hAng: 56, profile: 0, hw: 1.08, jw: 1.06, muz: .95, ear: .085, mane: "kurz", maneLen: .06, vol: .8, fore: .3, tail: .65, tvol: .8, tset: .1, feather: 0, croup: .5, hq: 1.2, eye: 1 } },
   // v445 (Dome): Noriker, Lewitzer, Barock Pinto
-  { id: "noriker", name: "Noriker", herkunft: "Österreich (Pinzgau)", h: [152, 169],
+  { id: "noriker", name: "Noriker", herkunft: "Österreich (Pinzgau)", h: [154, 167],
     text: "Trittsicheres Kaltblut aus den Alpen – kräftig, aber beweglich, oft braun, als Tiger, Schecke oder „Mohrenkopf“ (Roan mit dunklem Kopf).",
     farben: ["brauner", "rappe", "fuchs", "dunkelfuchs", "hellfuchs", "blueroan", "bayroan", "rotschimmel", "sb_brauner", "tg_brauner", "braunschecke"],
     warnung: "Im Noriker kommt das Leopard-Gen (Tiger) vor. Werden zwei Tiger verpaart, ist jedes vierte Fohlen Lp/Lp und damit nachtblind (CSNB).",

@@ -17,13 +17,13 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   ok('Startstall ist der kaputte Altbau', st.wand === 'altk', JSON.stringify(st));
   // 20 Spiele
   const L = [], arten = new Set(); let gleich = true, gesamt = true;
-  for (let i = 0; i < 20; i++) {
+  for (let i = 0; i < 80; i++) {
     const id = 'spiel-test-' + i, r = await pg.evaluate(id => { spiel.spielId = id; const g = gebaeude().find(x => AUSST_TYPEN.includes(x.typ)); delete g.altVar; const a = altVar(g), a2 = altVar(g); return { a, a2, gid: g.gid, gesp: g.altVar }; }, id);
     const e = ref(id + '|' + r.gid); arten.add(r.a.wand);
     if (r.a.wand !== e.wand || r.a.verfall !== e.verfall || r.a.rueck !== e.rueck) gesamt = false;
     if (r.a2.wand !== r.a.wand || r.a2.verfall !== r.a.verfall || !r.gesp) gleich = false; L.push(r.a.wand + r.a.verfall + r.a.rueck);
   }
-  ok('20 spielIds ergeben alle 5 Wandarten D–H', arten.size === 5, [...arten].join(',') + ' | ' + L.join(' '));
+  ok('80 spielIds ergeben alle 5 Wandarten D–H', arten.size === 5, [...arten].join(',') + ' | ' + L.join(' '));
   ok('Wert = unabhängig gerechneter App-Hash (Wand, Verfall 1–3, Rückwand 1–3)', gesamt);
   ok('gleiche spielId → gleiche Art, Ergebnis steht in g.altVar', gleich);
   // alter Spielstand: kein g.altVar → wird aus dem Seed gerechnet, Speichern/Laden bleibt gleich
@@ -37,7 +37,7 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   ok('altr (repariert) behält die Art D–H', kauf.v1 && kauf.v1.wand === kauf.v0.wand && kauf.v1.repariert === true, JSON.stringify(kauf));
   ok('Kauf einer anderen Wand räumt den Altbau-Look weg (g.altVar bleibt im Save)', kauf.v2 === null && !!kauf.gesp);
   // Boxenbild-Schlüssel je Art verschieden
-  const keys = await pg.evaluate(() => { const g = gebaeude().find(x => AUSST_TYPEN.includes(x.typ)); g.ausstattung.wand = 'altk'; const b = spiel.boxen.find(x => x.geb === g.gid); return ['altD', 'altE', 'altF', 'altG', 'altH'].map(w => { g.altVar = { wand: w, verfall: 2, rueck: 1 }; return altKey(b, 1); }); });
+  const keys = await pg.evaluate(() => { const g = gebaeude().find(x => AUSST_TYPEN.includes(x.typ)); g.ausstattung.wand = 'altk'; const b = spiel.boxen.find(x => x.geb === g.gid); return ['altD', 'altE', 'altF', 'altG', 'altH'].map(w => { g.altVar = { wand: w, verfall: 2, rueck: 1 }; return bbTeile(b, false, false).key; }); });
   ok('Boxenbild-Schlüssel unterscheidet die 5 Arten (nur Stufe 1)', new Set(keys).size === 5 && keys.every(k => k), keys.join(' '));
   ok('Gerüst ALT_WAND in boxstufen.js (5 Arten, Verfall, Rückwand)', await pg.evaluate(() => !!window.ALT_WAND && ['altD', 'altE', 'altF', 'altG', 'altH'].every(k => ALT_WAND[k] && ALT_WAND[k].n) && !!ALT_WAND.verfall));
   // Ausstattungs-Dialog (nur 2D): Karte nennt die Art

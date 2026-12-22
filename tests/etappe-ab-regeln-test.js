@@ -9,7 +9,7 @@ const { chromium } = require('playwright'); const path = require('path');
   await pg.click('#smNeu'); await pg.waitForTimeout(150); await pg.fill('#chName', 'Test'); await pg.click('#chLos'); await pg.waitForTimeout(150);
   await pg.click('#dlgKnoepfe button'); await pg.click('[data-immo="pension"]'); await pg.fill('#kaufName', 'Testhof'); await pg.click('#dlgKnoepfe button:first-child'); await pg.waitForTimeout(400);
   const r = await pg.evaluate(() => {
-    document.getElementById('dlg').hidden = true; spiel.tippsAus = true; spiel.admin = false; spiel.stufenAn = false; spiel.geld = 300000;
+    document.getElementById('dlg').hidden = true; spiel.tippsAus = true; spiel.admin = false; spiel.stufenAn = false; spiel.mitglied = Object.fromEntries(Object.keys(MITGLIED).map(k => [k, { seit: 1, j: 99999 }])); /* ZS3a: überall Mitglied */ spiel.geld = 300000;
     const o = {}, mk = (rasse, g, jz, n, cm) => { const p = neuesPferd({ rasse, geschlecht: g, alter: Math.floor(jz / 4), name: n }); p.anteile = { [rasse]: 100 }; p.werte = p.werte || erzeugeWerte(p); p.papiere = true; p.pflege = p.pflege || {}; p.pflege.impf = spiel.tag; p.gi = 2; if (cm) p.stockmass = p.zielStockmass = cm; return p; };
     const sperre = p => { try { return String(hengstSperre(p, null, { zb: 'koer' })); } catch (e) { return 'FEHLER ' + e.message; } };
     const fr = mk('friese', 'Hengst', 12, 'Fritz', 157); o.cmFr = [cmMinH(HENGST.friese, fr, 12), cmMinH(HENGST.friese, fr, 16), cmMinH(HENGST.barockpinto, fr, 16)];
@@ -40,7 +40,7 @@ const { chromium } = require('playwright'); const path = require('path');
   ok('Friese 3 J.: 157 cm abgelehnt, 158 ok', /Stockmaß mindestens 158/.test(r.s1) && !/Stockmaß/.test(r.s2), r.s1 + ' | ' + r.s2);
   ok('Friese 4 J.: 159 cm abgelehnt, 160 ok', /Stockmaß mindestens 160/.test(r.s3) && !/Stockmaß/.test(r.s4), r.s3 + ' | ' + r.s4);
   ok('Barockpinto: 159 abgelehnt, 160 ok', /Stockmaß mindestens 160/.test(r.s5) && !/Stockmaß/.test(r.s6), r.s5 + ' | ' + r.s6);
-  ok('Isländer-Stockmaß 132–154', JSON.stringify(r.isiH) === '[132,154]', JSON.stringify(r.isiH));
+  ok('Isländer-Stockmaß 130–146 (Etappe RW)', JSON.stringify(r.isiH) === '[130,146]', JSON.stringify(r.isiH));
   ok('Friese ohne Abzeichen eintragbar, Stern ok', r.fr0 && r.frStern);
   ok('Friese: Blesse und Beinabzeichen = Veulenboek statt Stamboek (KFPS Art. 12, seit 14.12.2026)', r.frBlesse && r.frBein);
   ok('Friese: Merkmal Zuchtbuch-Abzeichen in den Rassemerkmalen', r.frRM);

@@ -72,10 +72,8 @@ const [W, H] = (process.argv[2] || '390x844').split('x').map(Number), ORD = proc
   ok('Wischen mit dem Finger putzt das Fell', await pg.evaluate(v => B().pferd.dreck.fell < v, vorher), { vorher, nachher: await pg.evaluate(() => B().pferd.dreck.fell) });
   await klick(ZU); z = await zust(); ok('✕ schließt die Putzkiste', !z.putz && !z.tools.length, z);
   // Steckbrief-Kreis
-  await klick(`${HOCH ? '#bxUnten' : '#boxUI'} [data-bx="steckbrief"]`); z = await zust();
-  ok('Steckbrief-Kreis: Daten, Genetik, Merkmale, Ausbildung', ['steckbrief', 'genetik', 'merkmale', 'ausbildung'].every(t => z.tools.includes(t)), z);
-  await klick(WZ + ' [data-bxring="merkmale"]'); z = await zust(); ok('Merkmale öffnet das Steckbrief-Fenster', z.f === 'steckbrief' && await pg.evaluate(() => aktenReiter === 'merkmale'), z);
-  await klick('#info .info-zu');
+  await klick(`${HOCH ? '#bxUnten' : '#boxUI'} [data-bx="steckbrief"]`); await pg.waitForTimeout(200);
+  z = await pg.evaluate(() => !!document.getElementById('appSeiteV')); ok('Steckbrief öffnet das Pferdebuch', z, z); await pg.click('#appSeiteX'); await pg.waitForTimeout(200);   /* PB1: Pferdebuch statt Steckbrief-Kreis */
   // Orte
   await klick(`${HOCH ? '#bxUnten' : '#boxUI'} [data-bx="orte"]`); z = await zust(); ok('Orte öffnet ein Fenster', z.f === 'orte' && z.offen, z);
   if (HOCH) { const k = await pg.evaluate(() => ({ n: document.querySelectorAll('#info .bx-ortk .ok').length, plan: !!document.querySelector('#info .plan-scroll.ort').offsetParent, namen: [...document.querySelectorAll('#info .bx-ortk .ok b')].map(x => x.textContent) }));

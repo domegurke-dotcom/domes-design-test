@@ -190,7 +190,7 @@ const NEU_VL = ['sarkoid', 'hautkrebs', 'ems', 'aorta', 'megaoes', 'shiver', 'kr
     // ---- 8. Kopfform-Neigung ----
     { const anteil = (rasse, f) => { let n = 0; const N = 3000; for (let i = 0; i < N; i++) { const k = kopfZufall(rasse, Math.random); if (k.f === f) n++; } return n / N; };
       const normal = id => { let n = 0; const N = 3000; for (let i = 0; i < N; i++) { const k = kopfZufall(id, Math.random); if (k.f !== 'gerade' && k.f !== 'schaf' && k.f !== 'schwein') n++; } return n / N; };
-      check('Marwari ≈ 50 % Ramsnase', Math.abs(anteil('marwari', 'ramsnase') - 0.47) < 0.08); check('Haflinger Hecht ≈ 34 %', Math.abs(anteil('haflinger', 'hecht') - 0.34) < 0.08); check('Noriker Ramsnase ≈ 34 %', Math.abs(anteil('noriker', 'ramsnase') - 0.34) < 0.08);
+      check('Marwari ≈ 35 % Ramsnase (Dome-Fehlerbericht 19.12.2026)', Math.abs(anteil('marwari', 'ramsnase') - 0.34) < 0.08); check('Haflinger Hecht ≈ 34 %', Math.abs(anteil('haflinger', 'hecht') - 0.34) < 0.08); check('Noriker Ramsnase ≈ 34 %', Math.abs(anteil('noriker', 'ramsnase') - 0.34) < 0.08);
       ['quarter', 'paint', 'appaloosa', 'isi', 'fell', 'dales', 'shetty', 'lewitzer'].forEach(id => check('Kopf immer gerade: ' + id, normal(id) === 0)); check('Araber bleibt Hechtkopf', anteil('araber', 'hecht') > 0.8); }
     A.fehler = fehler; return A;
   }, [NEU, NEU_ERB, NEU_VL]).catch(e => ({ crash: e.message }));

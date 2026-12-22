@@ -7,10 +7,10 @@ const { chromium } = require('playwright'); const path = require('path');
   await pg.click('[data-immo="pension"]'); await pg.fill('#kaufName', 'W'); await pg.click('#dlgKnoepfe button:first-child'); await pg.waitForTimeout(300);
   const out = []; const ok = (n, c, x) => out.push((c ? '✓ ' : '✗ ') + n + (c ? '' : ' – ' + (x || '')));
   const R = await pg.evaluate(() => { const R = {}; document.getElementById('dlg').hidden = true; spiel.stufenAn = false; spiel.tippsAus = true; spiel.geld = 1e6;
-    const mk = (name, g, alter, id, rasse) => { const P = neuesPferd({ rasse: rasse || 'hannoeraner', geschlecht: g, alter, name, id }); P.pflege = erzeugePflege(P); P.werte = P.werte || erzeugeWerte(P); werteErgaenzen(P); return P; };
+    const mk = (name, g, alter, id, rasse) => { const P = neuesPferd({ rasse: rasse || 'hannoveraner', geschlecht: g, alter, name, id }); P.pflege = erzeugePflege(P); P.werte = P.werte || erzeugeWerte(P); werteErgaenzen(P); return P; };
     const x0 = bewerber('pferdewirt')[0], ma = (id, typ, w, n) => ({ id, typ, name: n, w: true, wissen: { ...x0.wissen, zucht: w }, eig: [], gehalt: x0.gehalt, ab: jzJetzt() - 2, bis: null });
-    const rasse = Object.keys(VERBAND).includes('hannoeraner') ? 'hannoeraner' : Object.keys(VERBAND)[0]; R.rasse = rasse;
-    R.preise = [papKlasse('hannoeraner'), papKlasse('friese'), papKlasse('orlow'), papKlasse('islandpferd')]; R.frist = [papFristTage('hannoeraner'), papFristTage('oldenburger'), papFristTage('friese')];
+    const rasse = Object.keys(VERBAND).includes('hannoveraner') ? 'hannoveraner' : Object.keys(VERBAND)[0]; R.rasse = rasse;
+    R.preise = [papKlasse('hannoveraner'), papKlasse('friese'), papKlasse('orlow'), papKlasse('islandpferd')]; R.frist = [papFristTage('hannoveraner'), papFristTage('oldenburger'), papFristTage('friese')];
     const fmk = (id) => { const f = mk('Fohli' + id, 'Hengst', 0, id, rasse); f.gebTag = spiel.tag; f.papiere = true; f.verbandX = 1; return f; };
     /* Fohlen mit Frist */
     const F1 = fmk('f1'); const M1 = mk('Mama1', 'Stute', 8, 'm1', rasse); papAnlegen(F1, M1); R.meld = !!F1.meld && F1.meld.st === 'offen'; R.dna = F1.meld && F1.meld.dna;

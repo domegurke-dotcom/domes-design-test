@@ -34,7 +34,7 @@ const { chromium } = require('playwright'); const path = require('path'); const 
     return { stern: !!hs.hb.titel.stern, E, gew: kfpsGew(mare), vg: kfpsVg(hs) }; });
   ok('Ster-Hengst automatisch bei der Körung, Preferent-Hengst braucht Verhältniszahl', h.stern && h.E[0][1] && h.E[1][1] === false && h.E[1][2] === true && h.vg.ok === false, JSON.stringify(h));
   ok('Gewichte: Ster 1 + Kroon 5 + Sport 5 = 11', h.gew === 11, String(h.gew));
-  await pg.evaluate(() => { const wl = mk('friese', 'Wallach', 'Wally', 8); wl.stockmass = 162; wl.zielStockmass = 162; spiel.boxen[6] = spiel.boxen[6] || {}; spiel.boxen[6].pferd = wl; window.WL = wl; wl.pflege = Object.assign(wl.pflege || {}, { impf: spiel.tag }); document.getElementById('dlg').hidden = true; window.SPERRE = kfpsRuinSperre(wl); zuchtverbandDialog(wl, () => { }); });
+  await pg.evaluate(() => { spiel.mitglied = Object.fromEntries(Object.keys(MITGLIED).map(k => [k, { seit: 1, j: 99999 }])); /* ZS3a: überall Mitglied */ const wl = mk('friese', 'Wallach', 'Wally', 8); wl.stockmass = 162; wl.zielStockmass = 162; spiel.boxen[6] = spiel.boxen[6] || {}; spiel.boxen[6].pferd = wl; window.WL = wl; wl.pflege = Object.assign(wl.pflege || {}, { impf: spiel.tag }); document.getElementById('dlg').hidden = true; window.SPERRE = kfpsRuinSperre(wl); zuchtverbandDialog(wl, () => { }); });
   await pg.waitForTimeout(250);
   ok('Wallach: Ruinen-Keuring buchbar', (await pg.evaluate(() => window.SPERRE)) === '', await pg.evaluate(() => window.SPERRE));
   ok('Wallach-Fenster: Ster-Erklärung und „Termin wählen“', /Ster/.test(await pg.evaluate(() => document.getElementById('dlg').textContent)) && /Termin wählen/.test(await pg.evaluate(() => document.getElementById('dlgKnoepfe').textContent)));

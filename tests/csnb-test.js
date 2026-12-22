@@ -20,7 +20,7 @@ const { chromium } = require('playwright'); const path = require('path');
   ok('Standardbred-Traber: kein CSNB2', r.trab > 200 && r.trabTr === 0, JSON.stringify(r));
   r = await pg.evaluate(() => { const H = neuesPferd({ rasse: 'hannoveraner', geschlecht: 'Stute', alter: 6, name: 'H' }); const e = erbVon(H);
     const alt = neuesPferd({ rasse: 'standardbred', geschlecht: 'Stute', alter: 6, name: 'Alt' }); alt.werte = alt.werte || erzeugeWerte(alt); alt.erb = { wffs: 0 }; const ea = erbVon(alt);
-    return { h: e.csnb, alt: ea.csnb != null && ea.wffs === 0, cr: RASSE_GENE.standardbred.Cr, sw: RASSE_GENE.oldenburger.Sw, test: erbTestKrankheiten(alt).includes('csnb'), info: /CSNB2/.test(LABOR_TESTS.krank.info) }; });
+    return { h: e.csnb, alt: ea.csnb != null && ea.wffs === 0, cr: RASSE_GENE.standardbred.Cr, sw: RASSE_GENE.oldenburger.Sw, test: erbTestKrankheiten(alt).includes('csnb'), info: /Erbkrankheiten der Rassen/.test(LABOR_TESTS.krank.info) /* seit 19.12.2026 kurzer Text (Dome) */ }; });
   ok('Hannoveraner frei, alte Spielstände bekommen CSNB2 nachgetragen', r.h === 0 && r.alt, JSON.stringify(r));
   ok('Werte: Standardbred Cr 0,013, Oldenburger Sw 0,016', r.cr === 0.013 && r.sw === 0.016, JSON.stringify(r));
   ok('Erbkrankheiten-Test prüft CSNB2 beim Standardbred', r.test && r.info, JSON.stringify(r));

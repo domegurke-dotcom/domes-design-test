@@ -47,7 +47,7 @@ const [W, H] = (process.argv[2] || '390x844').split('x').map(Number); const O = 
   ok('Fertig: Eintrag FEHLER mit Text, Ansicht und Bildgröße, Fenster zu', r.zu && r.F.length === 1 && r.F[0].x === 'Der Stall zeigt zu wenig Heu.' && r.F[0].px === W + 'x' + H && r.F[0].t >= 1, JSON.stringify(r));
 
   // 4. Infoblase mit Kästchen (außerhalb des Tutorials)
-  await ev(() => { spiel.tipps = { start: 1, geldKnapp: 1 }; spiel.tippStart = spiel.tag; spiel.tippsAus = false; document.getElementById('dlg').hidden = true; blaseZeigen('lf_pferd', { leit: true, frei: true }); }); await pg.waitForTimeout(300);
+  await ev(() => { spiel.tipps = Object.fromEntries(Object.keys(HINWEISE).filter(k => k !== 'lf_pferd').map(k => [k, 1])); spiel.tipps.start = 1; spiel.tipps.geldKnapp = 1; spiel.tippStart = spiel.tag; spiel.tippsAus = false; document.getElementById('dlg').hidden = true; blaseZeigen('lf_pferd', { frei: true }); }); await pg.waitForTimeout(300);
   r = await ev(() => { const k = document.querySelector('#hinweisBlase .hb-fehler'); return { da: !!k, rot: k && getComputedStyle(k).color, sicht: !!k && k.getBoundingClientRect().height > 0 }; });
   ok('Infoblase: rotes Kästchen „Fehler melden“', r.da && r.sicht, JSON.stringify(r));
   await foto('5-blase');

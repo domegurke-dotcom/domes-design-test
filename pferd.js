@@ -521,6 +521,8 @@ function zeichnePferd(rasseId, farbId, opt = {}) {
   const w = k.legT * H * 0.8, hh = Math.max(3.5, w * 0.72);
   const croupY = -H + 2 + k.croup * 2.5;
   const hq = k.hq || 1;
+  /* Hinterhand-Muskeln in 3 Stufen (opt.hhS 0 noch schwach, 1 gut im Aufbau, 2 kräftig; Dome 22.12.2026). Umriss und Relief nach Fotos und der MASS-Skala (Herbst 2022: unter dem Hüfthöcker eingefallen – flach – gewölbt) */
+  const HHZ = opt.hhS == null || typ === "duenn" || typ === "dick" || stufe === "fohlen" || stufe === "jaehrling" ? null : [-1, 0, 1][opt.hhS], hhU = HHZ || 0, hhP = (v, st) => hhU > 0 ? st : hhU < 0 ? -v : 0;   /* v = Abzug bei schwach, st = Zuschlag bei kräftig */
   // Mähnenlänge: natürliche Länge der Rasse oder geschnitten (opt.maehne: steh | kurz | mittel | lang)
   const natur = naturMaehne(rasseId);
   const laenge = opt.maehne || natur;
@@ -589,8 +591,8 @@ function zeichnePferd(rasseId, farbId, opt = {}) {
   // --- Rumpf ---
   const rumpf = merke([
     P(0.2 * L, -H), P(0.32 * L, top + 1.2 + 0.6 * (k.sag || 0)), P(0.48 * L, top + 2.6 + (k.sag || 0)), P(0.66 * L, top + 1.4 + 0.7 * (k.sag || 0)),
-    P(0.8 * L, croupY - (hq - 1) * 8), P(L - 0.02 * H, croupY + 2.5 + k.croup * 3),
-    P(L + 0.045 * H * hq, top + 0.3 * D), P(L + 0.04 * H * hq, top + 0.6 * D), P(L - 0.01 * H, bottom - 0.05 * D),
+    P(0.8 * L, croupY - (hq - 1) * 8), ...(hhU ? [P(0.9 * L, croupY - (hq - 1) * 8 + (2.5 + k.croup * 3 + (hq - 1) * 8) * (hhU > 0 ? .2 : .56))] : []), P(L - 0.02 * H, croupY + 2.5 + k.croup * 3),
+    P(L + 0.045 * H * hq + hhP(.012, .008) * H, top + 0.3 * D), P(L + 0.04 * H * hq + hhP(.034, .012) * H, top + 0.6 * D), P(L - 0.01 * H + hhP(.03, .014) * H, bottom - 0.05 * D),
     P(0.8 * L, bottom + 0.015 * H), P(0.71 * L, bottom - 0.1 * D + TYP.bauch * (TYP.bauch < 0 ? 0.16 : 0.09) * D), P(0.55 * L, bottom - 0.02 * D + TYP.bauch * (TYP.bauch < 0 ? 0.1 : 0.13) * D),
     P(0.32 * L, bottom + 1.5 + TYP.bauch * (TYP.bauch < 0 ? 1 : 0.11 * D)), P(0.15 * L, bottom + 0.5 + Math.max(0, TYP.bauch) * 0.04 * D), P(0.03 * L, bottom - 0.1 * D),
     P(-0.055 * H - Math.max(0, TYP.bauch) * 2.5, top + 0.68 * D), P(-0.075 * H, top + 0.45 * D), P(-0.03 * H, top + 0.18 * D), P(0.08 * L, top + 0.03 * D),
@@ -710,12 +712,12 @@ function zeichnePferd(rasseId, farbId, opt = {}) {
     P(xc + 1.05 * w, bottom + 1), P(xc + 1.7 * w, bottom - 3), P(xc + 1.4 * w, bottom - 12),
   ]);
   const hinter = hx => scher(hx, [
-    P(0.7 * L, bottom - 12), P(0.79 * L, bottom + 0.015 * H), P(hx - 0.25 * w, -0.72 * Lg), P(hx - 0.35 * w, -0.62 * Lg),
+    P(0.7 * L, bottom - 12), P(0.79 * L, bottom + 0.015 * H), P(hx - 0.25 * w - hhP(.12, .16) * w, -0.72 * Lg), P(hx - 0.35 * w - hhP(.06, .1) * w, -0.62 * Lg),
     P(hx - 0.7 * w, -0.53 * Lg), P(hx - 0.45 * w, -0.41 * Lg), P(hx - 0.42 * w, -0.2 * Lg), P(hx - 0.72 * w, -0.1 * Lg),
     P(hx - 0.9 * w, -hh + 0.5),
     P(hx + 0.4 * w, -hh + 0.5), P(hx + 0.92 * w, -0.08 * Lg), P(hx + 0.42 * w, -0.18 * Lg),
-    P(hx + 0.5 * w, -0.44 * Lg), P(hx + 1.15 * w, -0.57 * Lg), P(hx + 1.0 * w, -0.66 * Lg), P(hx + 1.45 * w + hq, -0.8 * Lg),
-    P(L + 0.005 * H * hq, bottom - 0.05 * D), P(L + 0.035 * H * hq, top + 0.62 * D), P(hx, top + 0.45 * D),
+    P(hx + 0.5 * w, -0.44 * Lg), P(hx + 1.15 * w, -0.57 * Lg), P(hx + 1.0 * w + hhP(.16, .2) * w, -0.66 * Lg), P(hx + 1.45 * w + hq + hhP(.34, .26) * w, -0.8 * Lg),
+    P(L + 0.005 * H * hq + hhP(.03, .014) * H, bottom - 0.05 * D), P(L + 0.035 * H * hq + hhP(.034, .012) * H, top + 0.62 * D), P(hx, top + 0.45 * D),
   ]);
   const huf = xc => scher(xc, [P(xc - 0.9 * w, -hh), P(xc + 0.42 * w, -hh), P(xc + 0.62 * w, 0), P(xc - 1.2 * w, 0)]);
   const behang = xc => {
@@ -1468,6 +1470,28 @@ function zeichnePferd(rasseId, farbId, opt = {}) {
     g += fu(`M${f(0.87 * L)},${f(top + 0.32 * D)}Q${f(0.84 * L)},${f(top + 0.7 * D)} ${f(0.87 * L)},${f(bottom + 0.03 * H)}`);
     g += fu(`M${f(Hu.x + 3)},${f(Hu.y)}Q${f(mid(Hu, Cn).x + 8)},${f(mid(Hu, Cn).y - 6)} ${f(0.05 * L)},${f(top + 0.28 * D)}`, ".35");
     g += `</g>`;
+  }
+  if (!liegt && HHZ != null && typ !== "sportlich") {
+    const hell = mix(body, "#ffffff", dunkelWert < 60 ? 0.24 : 0.3), tief = mix(body, "#1b1020", 0.45), zart = dunkelWert > 205 ? .4 : 1; let mu = "";
+    const fl = (x, y, rx, ry, rot, c, o) => { mu += `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(rx)}" ry="${f(ry)}" transform="rotate(${f(rot)} ${f(x)} ${f(y)})" fill="${c}" opacity="${(+o).toFixed(2)}"/>`; };
+    let li = ""; const fu = (d, o, b = 1) => { li += inkFein(d, b, `opacity="${o}"`); };
+    if (HHZ < 0) {   /* Hüfthöcker zeichnet sich ab, dahinter/darunter eingefallen, Kante vom Sitzbein schräg zum Knie */
+      fl(.855 * L, top + .37 * D, .062 * L, .2 * D, -34, tief, .27 * zart); fl(.875 * L, top + .47 * D, .05 * L, .2 * D, -20, tief, .16 * zart); fl(.815 * L, top + .58 * D, .035 * L, .2 * D, 6, tief, .2 * zart);
+      fl(.768 * L, top + .15 * D, .03 * L, .055 * D, 60, hell, .95); fl(.93 * L, top + .42 * D, .028 * L, .24 * D, 24, hell, .7);
+      fu(`M${f(.735 * L)},${f(top + .19 * D)}q${f(.02 * L)},${f(-.09 * D)} ${f(.06 * L)},${f(-.045 * D)}`, ".5", 1.2);
+      fu(`M${f(.965 * L)},${f(top + .34 * D)}Q${f(.93 * L)},${f(top + .6 * D)} ${f(.86 * L)},${f(top + .84 * D)}`, ".28");
+    } else if (HHZ === 0) {   /* glatt und flach, die Hosenrinne nur angedeutet */
+      fl(.86 * L, top + .24 * D, .09 * L, .13 * D, 20, hell, .45);
+      fu(`M${f(.965 * L)},${f(top + .42 * D)}Q${f(.975 * L)},${f(top + .68 * D)} ${f(.925 * L)},${f(bottom - .06 * D)}`, ".2");
+    } else {   /* runde Kruppe, volle Hinterbacke, tiefe Hosenrinne, dickes Knie und voller Unterschenkel */
+      fl(.855 * L, top + .2 * D, .115 * L, .14 * D, 16, hell, .75); fl(.885 * L, top + .58 * D, .055 * L, .27 * D, 4, hell, .7);
+      fl(.985 * L, top + .62 * D, .022 * L, .25 * D, 3, hell, .75); fl(.95 * L, top + .62 * D, .016 * L, .27 * D, 3, tief, .7 * zart);
+      fl(.795 * L, top + .84 * D, .04 * L, .11 * D, 20, hell, .65); fl(hx + .45 * w, -.72 * Lg, .5 * w, .12 * Lg, -14, hell, dunkelWert < 60 ? .28 : .42);
+      fu(`M${f(.945 * L)},${f(top + .3 * D)}Q${f(.985 * L)},${f(top + .66 * D)} ${f(.915 * L)},${f(bottom + .01 * H)}`, ".5", 1.2);
+      fu(`M${f(hx + 1.0 * w)},${f(-.86 * Lg)}Q${f(hx + .95 * w)},${f(-.72 * Lg)} ${f(hx + .55 * w)},${f(-.6 * Lg)}`, ".35");
+    }
+    g += `<filter id="wh-${uid}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.6"/></filter>`;
+    g += `<g clip-path="url(#cl-${uid})"><g filter="url(#wh-${uid})">${mu}</g>${li}</g>`;
   }
   if (!liegt && typ === "dick") {
     const fett = (d, o = ".45") => inkFein(d, 1.1, `opacity="${o}"`);

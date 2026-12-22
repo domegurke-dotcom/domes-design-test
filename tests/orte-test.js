@@ -112,27 +112,27 @@ const [bw, bh] = (process.argv[2] || '1366x768').split('x').map(Number), ordner 
   await pg.evaluate(() => { document.getElementById('dlg').hidden = true; const b = spiel.boxen.find(x => x.pferd && x.pferd.name === 'Anna'); if (b.pferd.paddock) { delete b.pferd.paddock; zurueckInBox(b); } stallAlt = false; wbSicht = 'uebersicht'; zeigeBoxen(); }); await pg.waitForTimeout(200);
   ok('Stall öffnet das Whiteboard', await pg.evaluate(() => /Whiteboard/.test(document.querySelector('#nebenSchirm .hf-kopf').textContent)));
   await pg.click('#stallTitel'); await pg.waitForTimeout(200);
-  ok('Titel „Stall“ antippen → Stallansicht mit Boxen', await pg.evaluate(() => !!document.querySelector('#nebenSchirm .boxen-liste [data-zubox]') && !!document.getElementById('wbUmschalt')));
+  ok('Titel „Stall“ antippen → Stallplan (Draufsicht) mit Boxen', await pg.evaluate(() => !!document.querySelector('#bvWurzel [data-bvbox]') && !!document.getElementById('wbUmschalt')));
   await bild('stallansicht');
   { const z = await pg.evaluate(() => { const vi = spiel.boxen.findIndex(b => b.pferd && b.pferd.name === 'Anna'), von = spiel.boxen[vi]; const zi = spiel.boxen.findIndex(b => b !== von && boxZielOk(von, b) && boxGruppe(b) === boxGruppe(von)); boxenGruppe = boxGruppe(von); zeigeBoxen(); return [vi, zi]; });
-    await pg.evaluate(i => document.querySelector(`.boxen-liste [data-zubox="${i}"]`).scrollIntoView({ block: 'center' }), z[0]); await pg.waitForTimeout(200);
-    const a = await pg.locator(`.boxen-liste [data-zubox="${z[0]}"]`).boundingBox(), c = await pg.locator(`.boxen-liste [data-zubox="${z[1]}"]`).boundingBox();
-    await pg.mouse.move(a.x + a.width / 2, a.y + a.height / 2); await pg.mouse.down(); await pg.waitForTimeout(300); await pg.mouse.move(c.x + c.width / 2, c.y + c.height / 2, { steps: 8 }); await pg.waitForTimeout(100); await pg.mouse.up(); await pg.waitForTimeout(300);
+    await pg.evaluate(i => document.querySelector(`#bvWurzel [data-bvbox="${i}"]`).scrollIntoView({ block: 'center' }), z[0]); await pg.waitForTimeout(200);
+    const a = await pg.locator(`#bvWurzel [data-bvbox="${z[0]}"]`).boundingBox(), c = await pg.locator(`#bvWurzel [data-bvbox="${z[1]}"]`).boundingBox();
+    await pg.mouse.move(a.x + a.width / 2, a.y + a.height / 2); await pg.mouse.down(); await pg.waitForTimeout(300); await pg.mouse.move(c.x + c.width / 2, c.y + c.height / 2, { steps: 8 }); await pg.waitForTimeout(100); await pg.mouse.up(); await pg.waitForTimeout(300); await pg.evaluate(() => { const d = document.getElementById('dlg'); if (!d.hidden) d.querySelector('#dlgKnoepfe button').click(); });
     const nb = await pg.evaluate(() => spiel.boxen.findIndex(b => b.pferd && b.pferd.name === 'Anna'));
     ok('Pferd per Ziehen in eine andere Box umgestellt', nb === z[1], JSON.stringify({ z, nb }));
     await pg.click('#stallTitel'); await pg.waitForTimeout(200);
-    ok('Titel nochmal antippen → zurück zum Whiteboard', await pg.evaluate(() => /Whiteboard/.test(document.querySelector('#nebenSchirm .hf-kopf').textContent) && !document.querySelector('#nebenSchirm .boxen-liste')));
+    ok('Titel nochmal antippen → zurück zum Whiteboard', await pg.evaluate(() => /Whiteboard/.test(document.querySelector('#nebenSchirm .hf-kopf').textContent) && !document.querySelector('#bvWurzel')));
     ok('Whiteboard kennt die neue Box', await pg.evaluate(i => /Anna/.test(whiteboardHTML()) && spiel.boxen[i].pferd.name === 'Anna', nb)); }
 
   // ===== v766: Stall – auch Pferde draußen lassen sich umstellen; Wünsche nur mit passendem Mitarbeiter =====
   await pg.evaluate(() => { stallAlt = true; const b = spiel.boxen.find(x => x.pferd && x.pferd.name === 'Anna'); const g = paddocks()[0]; b.pferd.paddock = { seit: spiel.tag, pid: g.gid }; rausAusBox(b); boxenGruppe = boxGruppe(b); zeigeBoxen(); });
   { const z = await pg.evaluate(() => { const von = spiel.boxen.find(x => x.pferd && x.pferd.name === 'Anna'); return [spiel.boxen.indexOf(von), spiel.boxen.findIndex(b => b !== von && boxZielOk(von, b) && boxGruppe(b) === boxGruppe(von))]; });
-    ok('Pferd auf dem Sandpaddock ist ziehbar', await pg.evaluate(i => boxZiehbar(spiel.boxen[i]) && boxZiehSperre(spiel.boxen[i]) === '', z[0]) && z[1] >= 0, JSON.stringify(z));
-    await pg.evaluate(i => document.querySelector(`.boxen-liste [data-zubox="${i}"]`).scrollIntoView({ block: 'center' }), z[0]); await pg.waitForTimeout(200);
-    const a = await pg.locator(`.boxen-liste [data-zubox="${z[0]}"]`).boundingBox(), c = await pg.locator(`.boxen-liste [data-zubox="${z[1]}"]`).boundingBox();
+    ok('Pferd auf dem Sandpaddock: im Stallplan gesperrt mit Grund (Dome 14.12.)', await pg.evaluate(z => /draußen/.test(bvSperre(z[0], z[1])), z) && z[1] >= 0, JSON.stringify(z));
+    await pg.evaluate(i => document.querySelector(`#bvWurzel [data-bvbox="${i}"]`).scrollIntoView({ block: 'center' }), z[0]); await pg.waitForTimeout(200);
+    const a = await pg.locator(`#bvWurzel [data-bvbox="${z[0]}"]`).boundingBox(), c = await pg.locator(`#bvWurzel [data-bvbox="${z[1]}"]`).boundingBox();
     await pg.mouse.move(a.x + a.width / 2, a.y + a.height / 2); await pg.mouse.down(); await pg.waitForTimeout(300); await pg.mouse.move(c.x + c.width / 2, c.y + c.height / 2, { steps: 8 }); await pg.waitForTimeout(100); await pg.mouse.up(); await pg.waitForTimeout(300);
     const r = await pg.evaluate(() => { const i = spiel.boxen.findIndex(b => b.pferd && b.pferd.name === 'Anna'); return { i, pd: !!spiel.boxen[i].pferd.paddock }; });
-    ok('… in eine andere Box gezogen, bleibt draußen auf dem Sandpaddock', r.i === z[1] && r.pd, JSON.stringify({ z, r }));
+    await pg.evaluate(() => { document.getElementById('dlg').hidden = true; }); ok('… Ziehen ändert nichts, es bleibt draußen auf dem Sandpaddock', r.i === z[0] && r.pd, JSON.stringify({ z, r }));
     await pg.evaluate(() => { const b = spiel.boxen.find(x => x.pferd && x.pferd.name === 'Anna'); delete b.pferd.paddock; zurueckInBox(b); }); }
 
   // ===== v768 (Etappe 3): Kreis-Menü im Hofplan, Reiterköpfe auf den Plätzen, roter Rahmen im Whiteboard =====

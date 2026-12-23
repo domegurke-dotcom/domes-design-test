@@ -177,6 +177,53 @@
   set("sportpferd", "", "ja", "Pferdezuchtverbände Sachsen-Thüringen und Brandenburg-Anhalt", "Pfeil mit Schlange; Bayern, Baden-Württemberg und Rheinland-Pfalz-Saar haben eigene Zeichen – nachgefahren aus der amtlichen Tafel der Grundsätze für das Deutsche Sportpferd (2024)");
   set("araberpinto", "", "ja", "Zuchtverband für Sportpferde Arabischer Abstammung (ZSAA)", "Wappenschild mit Schreibschrift-A – Zuchtbrand für Fohlen, deren Eltern im Zuchtbuch für Pintabien stehen; nachgefahren aus dem Zuchtprogramm (2018)");
   set("mustang", "", "ja", "Bayerischer Zuchtverband für Kleinpferde und Spezialpferderassen (Kiger Mustang)", "S im Wappenschild unter einer Krone mit Kreuz – Zuchtbrand für in Deutschland gezogene Kiger Mustangs; nachgefahren aus dem Zuchtprogramm (2018)");
+  /* WR2: Pony of the Americas – dasselbe Zuchtbrandzeichen des BZVKS wie beim Shire (Zuchtprogramm 2018, S. 18) */
+  set("poa", '<path d="M28 34 Q39 30 50 33 Q61 30 72 34 L72 64 Q72 84 50 95 Q28 84 28 64 Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>' +
+    '<path d="M25 31 Q24 23 31 24 Q40 19 50 21 Q60 19 69 24 Q76 23 75 31" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>' +
+    '<path d="M50 21 L50 6 M45.5 10.5 L54.5 10.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/>' +
+    '<text x="50" y="81" text-anchor="middle" font-size="48" font-weight="400" font-family="Georgia, Times New Roman, serif" fill="currentColor">S</text>',
+    "ja", "Bayerischer Zuchtverband für Kleinpferde und Spezialpferderassen (BZVKS)", "Schild mit S unter einem Bogen mit Kreuz – nachgezeichnet nach der Abbildung im Zuchtprogramm Shire Horse des BZVKS (April 2018, Abschnitt 17.3.2)");
+  set("clydesdale", "", "keines", "", "Kein Brandzeichen: Das Zuchtprogramm Clydesdale (BZVKS, 12/2021) nennt nur Chip und Lebensnummer; in Schottland und den USA ebenso nur Chip – es wurde kein Brand der Rasse gefunden");
+  set("dales", HAF.he.svg, "teilweise", "Verband der Pony- und Pferdezüchter Hessen (Filialzuchtbuch Dales Pony)", "Eichenblatt mit H – Brand des Hessischen Verbands, der das deutsche Dales-Zuchtbuch führt (Zuständigkeit: zwei Rasseportraits; Zeichen nach Domes Vorlage, Verbandsabbildung nicht gefunden)");
+  ["traber","franztraber"]
+    .forEach(function (id) { set(id, neutral(), "nein", "", "Stichjahr 1986: kein Rassezeichen belegt (Traber werden in Deutschland meist nicht gebrannt, Lippentätowierung/Papier; Etappe O, 28.11.2026)"); });
+
+  /* ---------- Runde 4 Gruppe B (28.11.2026): Pony-/Kleinpferde-Brandzeichen deutscher Verbände. Eigene Nachzeichnung (Strich), Formen nach den Abbildungen/Beschreibungen in notizen\brandzeichen\RECHERCHE-BRANDZEICHEN.md, Abschnitt „Runde 4 Gruppe B“. */
+  var weichBlatt = function (top, R, sw) {   /* gewelltes Blatt: rechte Hälfte R, links gespiegelt, über Mittelpunkte geglättet */
+    var P = [top], i;
+    for (i = 0; i < R.length; i++) P.push(R[i]);
+    for (i = R.length - 1; i >= 0; i--) P.push([100 - R[i][0], R[i][1]]);
+    var m = function (a, b) { return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; }, n = P.length, s = m(P[n - 1], P[0]), d = 'M' + s[0].toFixed(1) + ' ' + s[1].toFixed(1);
+    for (i = 0; i < n; i++) { var q = m(P[i], P[(i + 1) % n]); d += ' Q' + P[i][0] + ' ' + P[i][1] + ' ' + q[0].toFixed(1) + ' ' + q[1].toFixed(1); }
+    return '<path d="' + d + 'Z" fill="none" stroke="currentColor" stroke-width="' + (sw || 4) + '" stroke-linejoin="round"/>';
+  };
+  var eichel = function (x, y, s) {   /* Eichel: Nuss mit Kappe */
+    return '<g transform="translate(' + x + ',' + y + ') scale(' + s + ')"><path d="M-8 -2 Q-8 16 0 18 Q8 16 8 -2 Z" fill="currentColor"/><path d="M-10 -2 Q-10 -12 0 -12 Q10 -12 10 -2 Z" fill="currentColor"/><path d="M0 -12 L0 -18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></g>';
+  };
+  /* Rheinisches Pferdestammbuch (alt): Eichenblatt mit Eichel – Fjord, Connemara, Fell (Zuchtprogramme 17.3.2) */
+  var rhPony = function () {
+    return '<g transform="translate(-6,2) scale(.86)">' + eichenblatt() + '</g>' + eichel(83, 74, 1.1);
+  };
+  /* Westfälisches Pferdestammbuch, Shetland-Pony: hohes gewelltes Blatt, kleine Eichel links unten (Abbildung Wikipedia Brandzeichen_westfale.jpg, ganz rechts) */
+  var weShetty = function () {
+    return '<g transform="translate(4,0)">' + weichBlatt([50, 5], [[58, 12], [57, 20], [69, 24], [64, 34], [77, 40], [68, 50], [80, 57], [66, 65], [62, 74], [54, 80]], 4.2) + '<path d="M50 80 L50 92 Q50 96 44 94" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></g>' + eichel(24, 76, .95);
+  };
+  /* Westfälisches Pferdestammbuch, Kleinpferd/Pony: Blatt über einem W, Eichel links (Abbildung zweite von rechts) – Welsh A/B/C/D */
+  var wePony = function () {
+    return '<g transform="translate(15,-3) scale(.7)">' + weichBlatt([50, 4], [[58, 10], [56, 18], [68, 22], [64, 32], [76, 38], [68, 48], [80, 56], [66, 64], [62, 72], [54, 78]], 5.2) + '</g>' +
+      '<path d="M22 54 L36 94 L50 66 L64 94 L78 54" fill="none" stroke="currentColor" stroke-width="5.4" stroke-linejoin="miter" stroke-linecap="round"/>' + eichel(18, 38, .8);
+  };
+  /* Brandenburger Kleinpferdebrand (1993–2007, Gestütsmuseum Neustadt/Dosse): Schild mit Kleeblatt, darüber Pfeil mit Schlange – Lewitzer */
+  var lewBrand = function () {
+    var klee = '<circle cx="50" cy="55" r="9" fill="currentColor"/><circle cx="38" cy="69" r="9" fill="currentColor"/><circle cx="62" cy="69" r="9" fill="currentColor"/><circle cx="50" cy="66" r="7" fill="currentColor"/><path d="M50 72 L50 86" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/>';
+    return '<path d="M18 40 H82 V64 Q82 88 50 96 Q18 88 18 64 Z" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round"/>' + klee +
+      '<path d="M16 25 Q22 14 28 25 T40 25 T52 25 T64 25 T74 25" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/><path d="M72 15 L90 25 L72 35 Z" fill="currentColor"/><path d="M14 17 L22 25 M14 33 L22 25" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>';
+  };
+  /* Zuchtverband Stadl-Paura, Pinto Reitpferd (Zuchtprogramm Anhang C): P mit kleinem A am Fuß – Barockpinto (Pinto-Rasse, Zeichen der Rasse Pinto Reitpferd) */
+  var pintoBrand = function () {
+    return '<path d="M32 14 V88 M32 14 H54 Q72 14 72 33 Q72 52 54 52 H32" fill="none" stroke="currentColor" stroke-width="8" stroke-linejoin="miter"/><path d="M38 88 L56 62 L74 88 M45 79 H67" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linejoin="miter" stroke-linecap="round"/>';
+  };
+  set("fjord", rhPony(), "ja", "Bayerischer Zuchtverband für Kleinpferde und Spezialpferderassen", "Schild mit S, darüber ein Bogen mit kleinem Kreuz – Verbandszeichen, nachgefahren aus dem Zuchtprogramm (2018)");
   set("vollblut", neutral(), "keines", "", "Kein Brandzeichen: Englische Vollblüter werden nicht gebrannt (früher Lippentätowierung in den USA, heute Chip ab Jahrgang 2004)");
   set("standardbred", alphaAngle("S", [0, 3, 5, 1, 6, 2, 4, 7]), "teilweise", "Standardbred-Register (USTA/Standardbred Canada)", "Gefrierbrand im Alpha-Angle-System: großes Registersymbol und Winkelziffern (Geburtsjahr, Registriernummer) – stilisiert, das echte Symbol ist nicht ermittelt");
   set("appaloosa", alphaAngle("A", [2, 0, 7, 4, 1, 5, 3, 6]), "teilweise", "Appaloosa Horse Club (ApHC)", "Freiwilliger Gefrierbrand im Alpha-Angle-System (große Register haben ein eigenes Alpha-Symbol) – stilisiert, das echte Symbol ist nicht ermittelt");
@@ -202,6 +249,7 @@
   info("morgan", { bez: "Morgan Horse", stelle: "kein Brand", art: "nur Chip", wer: "–", ort: "nein", frueher: "Einzelne Farmen brannten eigene Zeichen; kein Rassezeichen", quelle: "Zuchtprogramm Morgan Horse, Rheinisches Pferdestammbuch 02/2025" });
   info("sportpferd", { bez: "Deutsches Sportpferd", stelle: "linker Hinterschenkel, darunter eine zweistellige Nummer (12. und 13. Stelle der Lebensnummer)", art: "Heißbrand, freiwillig, zusätzlich zum Chip", wer: "Fohlen mit Abstammungsnachweis", ort: "ja", ortText: "je Verband ein eigenes Zeichen: Pfeil mit Schlange (Osten), B unter Krone (Bayern), Hirschstange (Baden-Württemberg), Brückenbögen mit Krone (Rheinland-Pfalz-Saar)", frueher: "Pfeil und Schlange seit 1788 im Hauptgestüt Neustadt (Dosse), in der Brandenburger Landeszucht seit 1990; seit 2019 wird praktisch nicht mehr gebrannt", quelle: "Grundsätze für das Deutsche Sportpferd 12.12.2024, Anlage 2; Zuchtprogramm 2025, 17.4" });
   info("araberpinto", { bez: "Araberpinto (Pintabian)", stelle: "linker Hinterschenkel (wie beim Partbred, für den Pintabian nicht eigens genannt), darunter der Nummernbrand", art: "Zuchtbrand, zusätzlich zum Chip", wer: "Fohlen, deren Eltern im Zuchtbuch für Pintabien eingetragen sind", ort: "nein", ortText: "bundesweit dasselbe Zeichen", frueher: "Das US-Register (seit 1992) kennt keinen Brand", quelle: "ZSAA-Zuchtprogramm Pintabien, 31.10.2018, 16.2" });
+  info("poa", { bez: "Pony of the Americas", stelle: "linker Hinterschenkel", art: "Zuchtbrand, freiwillig, zusätzlich zum Chip", wer: "Fohlen mit Tierzuchtbescheinigung (BZVKS)", ort: "nein", ortText: "bundesweit dasselbe Zeichen", frueher: "In den USA gibt es keinen Rassebrand; der ApHCG verlangt nur den Chip", quelle: "BZVKS-Zuchtprogramm POA 2018, S. 18; ApHCG-Zuchtprogramm POA 04/2026" });
   info("vollblut", { bez: "Englisches Vollblut", stelle: "kein Brand", art: "nur Chip (ab Geburtsjahrgang 2004)", wer: "alle Vollblüter", ort: "nein", frueher: "Brandzeichen nicht belegt (gemeint ist das Englische Vollblut, nicht „Vollblut“ allgemein). Stichjahr 1986: kein Brand; „xx“ hinter dem Namen ist nur das Rassekürzel in den Abstammungspapieren (de.wikipedia „Englisches Vollblut“), kein Brandzeichen; Vollblüter bekamen meist eine Lippentätowierung (Jockey Club seit 1947, USA) – das gezeigte Kisbér-Zeichen bleibt ein ausdrückliches Ersatzzeichen. Ausnahme Australien: Dort ist der Gefrierbrand Pflicht (Rules of the Australian Stud Book, 1. März 2019, Art. 5): dreiteilig aus Zuchtstätten-Zeichen, Laufnummer (Drop Number) und Jahresziffer; Fohlen müssen bis 31. März des ersten Lebensjahres sichtbar gebrannt sein; Zuchtstätten-Zeichen auf der linken Schulter, Laufnummer über Jahresziffer auf der rechten (z. B. „27 über 3“; in Northern Territory und Queensland wahlweise beides auf einer Seite); Feuer-, Säure- und Laugenbrand sind nicht zugelassen. Für den Jahrgang 2003 und später kommt ein Chip dazu", quelle: "Direktorium für Vollblutzucht und Rennen (Chip); Australian Stud Book Rules 1.3.2019 (Art. 5, Brandvorschriften, Datei arbeitsordner/pdfs); Negativbefund für Deutschland", sicher: "belegt" });
   info("traber", { bez: "Deutscher Traber (Trabrennpferd, Zuchtrichtung)", stelle: "kein Brand (nur Transponder)", art: "Transponder; Brandzeichen gibt es beim Deutschen Traber nicht", wer: "alle Fohlen (Meldung beim HVT innerhalb von 3 Monaten, danach Transponder)", ort: "nein", frueher: "Stichjahr 1986 (Etappe O, 28.11.2026): kein Rassezeichen belegt; Traber und Vollblüter werden in Deutschland „in der Regel“ nicht gebrannt (reiten.de), die Bundestierärztekammer nennt Traberverbände, die „seit 1987“ nur noch Chips verwenden (Dt. Tierärzteblatt 8/2011, nach TVT-Stellungnahme 2010) – ein Brand vor 1987 ist nicht ausgeschlossen, aber kein Zeichen belegt. Satzung des Hauptverbands für Traberzucht (HVT, Fassung 1.5.2016) nennt nur Registernummer, Transponder-Code und Implantation – kein Brand; Traber und Vollblüter werden „in der Regel“ nicht gebrannt (reiten.de); in Dänemark hat man Traber früher kalt gebrannt. Der Z-im-Kreis-Brand gehört zum Orlow-Traber (Bayerischer Zuchtverband für Kleinpferde), nicht zum Deutschen Traber", quelle: "HVT Satzung und Ordnungen 1.5.2016 (hvtonline.de/textmedien/hvt_satzung_version_010516.pdf, Negativbefund); reiten.de „Die Brandzeichen für reinrassige Pferde“; Zuchtprogramm Orlow Traber BZVKS 17.3.2", sicher: "belegt" });
   info("franztraber", { bez: "Französischer Traber (Trotteur Français)", stelle: "Chip im oberen linken Drittel des Halses; Brand nicht belegt", art: "Chip Pflicht (seit 2008)", wer: "alle Equiden in Frankreich", ort: "nein", frueher: "In mehreren Suchen (Stud-Book-Programm der IFCE, Haras nationaux, Wikipedia) wurde kein Brandzeichen des Trotteur Français und kein Brand der Haras nationaux gefunden; nicht belegt, aber auch nicht ausgeschlossen (historische Quellen nicht greifbar)", quelle: "IFCE/SIRE (Chip-Stelle), Programme de sélection TF, Arrêté 16.6.2008; Negativbefund", sicher: "teilweise" });
@@ -1021,6 +1069,21 @@
     var A = "ABCDEFGHJKLMNPRSTVWX", c = A.charAt(hsh("gb-a-" + p.id) % 20) + A.charAt(hsh("gb-b-" + p.id) % 20) + ziffern("gb-z-" + p.id, 2); if (/^(SS|SA|NS|HH|AH|HJ|KK)/.test(c)) c = "W" + c.slice(1);   /* belastete Buchstabenpaare vermeiden */
     return herkMit('<text x="50" y="61" text-anchor="middle" font-size="31" font-weight="800" font-family="Arial, Helvetica, sans-serif" fill="currentColor" letter-spacing="2">' + c + '</text>', { gebiet: "Großbritannien", verband: "privater Diebstahlschutz, kein Zuchtverband", stelle: "Schulter oder Sattellage", art: "Kaltbrand (weiße Haare), freiwillig, ab etwa 12–18 Monaten", wer: "nur Pferde, deren Besitzer es wollten", ortText: "private Nummer, in Großbritannien seit etwa 1980", zeichenText: "Private Nummer " + c + " gegen Diebstahl – kein Rassezeichen. In Großbritannien geborene Pferde dieser Rasse tragen sonst keinen Brand", frueher: "üblich seit etwa 1980, heute meist nur Chip", quelle: "farmkey.co.uk (Archiv 2006)" });
   };
+  /* Gefrierbrand des BLM: Geburtsjahr (2 Ziffern) + Nummer (6 Ziffern); bis 2017 Nummernblock je Bundesstaat, danach 2 Ziffern Einrichtung + 4 Ziffern Pferd (Jahresgrenze selbst gesetzt) */
+  var usNummer = function (p) {
+    if (!p || !p.neu || p.selbst || !(p.gid === "americanmustang" || (!p.gid && hsh("herk-mus-" + p.id) % 100 < ANTEIL.mustangUsa))) return "";
+    var B = [[1, 80000], [80001, 160000], [160001, 240000], [240001, 320000], [320001, 400000], [400001, 480000], [480001, 640000], [480001, 640000], [640001, 720000], [720001, 800000], [800001, 880000]], b = B[hsh("blm-b-" + p.id) % B.length], n;
+    n = p.jahr <= 2017 ? b[0] + hsh("blm-n-" + p.id) % (b[1] - b[0] + 1) : (1 + hsh("blm-s-" + p.id) % 88) * 10000 + 1 + hsh("blm-n-" + p.id) % 9999;
+    return ("0" + (p.jahr % 100)).slice(-2) + ("00000" + n).slice(-6);
+  };
+  window.brandUs = function (p) { return usNummer(p) || null; };
+  var usSvg = function (c) {
+    var Z = ["M-24 -10H24M-24 10H24", "M-10 -24V24M10 -24V24", "M-22 25V-22H25", "M-31 16L0 -15L31 16", "M-25 -22H22V25", "M-15 -31L16 0L-15 31", "M22 -25V22H-25", "M-31 -16L0 15L31 -16", "M-22 -25V22H25", "M15 -31L-16 0L15 31"], K = [[-24, 24], [-14, 14], [-26, 25], [-34, 34], [-25, 26], [-18, 21], [-25, 26], [-34, 34], [-26, 25], [-21, 18]];
+    var g = function (z, x, y) { return '<path transform="translate(' + x.toFixed(1) + ' ' + y + ')" d="' + Z[+z] + '"/>'; }, s = '<path d="M3.6 0V96.4H84.6M48.4 96.4V3.6H81"/>' + g(c.charAt(0), 139, 24) + g(c.charAt(1), 139, 87), b = 0, i, k, x = 203;
+    for (i = 2; i < 8; i++) { k = K[+c.charAt(i)]; b += k[1] - k[0]; }
+    for (i = 2; i < 8; i++) { k = K[+c.charAt(i)]; s += g(c.charAt(i), x - k[0], 50); x += k[1] - k[0] + (402 - b) / 5; }
+    return '<g transform="translate(2,42.1) scale(.1574)" fill="none" stroke="currentColor" stroke-width="7.3" stroke-linejoin="miter">' + s + '<path d="M202 97.7H610"/></g>';
+  };
   var herkZeichen = function (id, o) {
     var p = o.p; if (!p || !p.neu) return null;
     var markt = !p.selbst && !p.gid, L = p.land || "", v = lvVerband(o), w = function (s) { return hsh("herk-" + s + "-" + p.id) % 100; }, r, k;
@@ -1041,7 +1104,11 @@
       k = { schwaiganger: ["Bayern", "Haupt- und Landgestüt Schwaiganger", "S mit Krone und Kreuz"], marbach: ["Baden-Württemberg", "Haupt- und Landgestüt Marbach", "M unter der württembergischen Hirschstange"], neustadtdosse: ["Brandenburg", "Haupt- und Landgestüt Neustadt (Dosse)", "Pfeil mit Schlange, die Spitze zeigt nach rechts – seit 1788"] }[p.gid];
       return herkMit(uSvg(UMRISS["gest|" + p.gid]), { gebiet: k[0], verband: k[1], stelle: "linker Hinterschenkel", zeichenText: k[2] + " – Gestütsbrand", quelle: "Grundsätze für das Deutsche Sportpferd 12.12.2024, Anlage 2, S. 12" });
     }
-    if (id === "mustang" && !p.selbst && (L === "USA" || (markt && w("mus") < ANTEIL.mustangUsa))) return herkOhne("USA", "Kein Zuchtbrand: Dieses Pferd kommt aus den USA. Wildpferde bekommen dort von der Behörde BLM einen Gefrierbrand aus Winkelzeichen links am Hals (Geburtsjahr und Nummer)", { quelle: "blm.gov „Freeze Marks“" });
+    if (id === "mustang") {   /* 23.12.2026 (Dome, Frage 279): BLM-Gefrierbrand; in Black Hills geborene Jungpferde hat die Behörde nie eingefangen */
+      k = usNummer(p);
+      if (k) return herkMit(usSvg(k), { gebiet: "USA", verband: "US-Behörde BLM (Bureau of Land Management), kein Zuchtverband", stelle: "links am Hals, dicht unter dem Mähnenkamm", art: "Gefrierbrand: ein sehr kaltes Eisen, danach wächst das Haar weiß nach; auf sehr hellem Fell bleibt die Haut kahl und dunkel", wer: "Mustangs, die das BLM eingefangen hat", ortText: "in Deutschland geborene Fohlen bekommen ihn nie", zeichenText: "Winkelzeichen: US-Regierung, geboren " + p.jahr + ", Nummer " + k.slice(2), frueher: "seit 1978 üblich, bis heute", quelle: "blm.gov „Freeze Marks“" });
+      if (!p.selbst && L === "USA") return herkOhne("USA", "Kein Brand: In einem privaten Schutzgebiet in den USA geboren. Den Gefrierbrand am Hals bekommen nur Mustangs, die die Behörde BLM eingefangen hat", { quelle: "blm.gov „Freeze Marks“" });
+    }
     if (id === "lusitano" && p.gid === "alter") return herkMit(VAR["lusitano|alter"].svg, VAR["lusitano|alter"].info);
     if (id === "friese" && p.papiere && friesenLand(p) === "DE") {
       if (v === "rps") return herkOhne("Rheinland-Pfalz-Saar", "Rheinland-Pfalz-Saar kennt beim Friesen ausdrücklich keinen Zuchtbrand", { quelle: "Zuchtprogramm Rheinland-Pfalz-Saar 2021, 17.3" });

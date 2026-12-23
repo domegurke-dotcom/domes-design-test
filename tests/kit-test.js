@@ -17,8 +17,8 @@ const { chromium } = require('playwright');
     // 3. Vererbung
     const M = roh({ To: ["To", "n"], Sb: ["n", "Sb"] }), V = roh({ Rn: ["Rn", "n"], W: ["n", "W"] });
     let viel = 0, beideMutter = 0, toSb = 0; const arten = {};
-    for (let i = 0; i < 2000; i++) { const f = genVererben(M, V), n = KIT.reduce((s, k) => s + anzahl(f, k), 0); if (n > 2) viel++; if (hat(f, "To") && hat(f, "Sb")) beideMutter++;
-      const a = KIT.filter(k => hat(f, k)).join("+"); arten[a] = (arten[a] || 0) + 1; }
+    for (let i = 0; i < 2000; i++) { const f = genVererben(M, V), n = KIT_PLATZ.reduce((s, k) => s + anzahl(f, k), 0); if (n > 2) viel++; if (hat(f, "To") && hat(f, "Sb")) beideMutter++;
+      const a = KIT_PLATZ.filter(k => hat(f, k)).join("+"); arten[a] = (arten[a] || 0) + 1; }
     ok("Fohlen nie mehr als 2 KIT-Anlagen", viel === 0);
     ok("nie Tobiano und Sabino zugleich von der Mutter (To/Sb-Mutter)", beideMutter === 0);
     ok("4 Kombinationen je etwa ein Viertel", Object.keys(arten).length === 4 && Object.values(arten).every(x => x > 400 && x < 600));

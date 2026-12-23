@@ -54,7 +54,7 @@ const { chromium } = require('playwright'); const path = require('path'); const 
     const b = S(160, 'b2', 'Bijb'); o.bRang = zuchtbuchVon(b).rang; o.bSter = !!b.zb.ster; kfpsStute(b, 'ck'); o.bKroon = !!b.zb.kroon;
     const b1 = S(160, 'b1', 'Bijb1'); b1.nachkommen = 1; kfpsStute(b1, 'ck'); o.b1Kroon = !!(b1.zb.kroon || b1.zb.model); return o; });
   ok('Ster-Stute: 155 cm kein Ster, 156 cm Ster', st.s155 === false && st.s156 === true, JSON.stringify([st.s155, st.s156]));
-  ok('Ster-Hengst: 3-jährig 157 cm kein Ster, 158 cm Ster; ab 4 Jahren 159 nein, 160 ja (Reglement)', st.h157 === false && st.h158 === true && st.h4_159 === false && st.h4_160 === true, JSON.stringify([st.h157, st.h158, st.h4_159, st.h4_160]));
+  ok('Ster-Hengst: 157 cm kein Ster, ab 158 cm Ster in jedem Alter (Reglement 2024 Art. 13)', st.h157 === false && st.h158 === true && st.h4_159 === true && st.h4_160 === true, JSON.stringify([st.h157, st.h158, st.h4_159, st.h4_160]));
   ok('Bijboek-II-Stute (160 cm, Note 7,6): Ster und vorläufige Kroon möglich', st.bRang === 3 && st.bSter && st.bKroon, JSON.stringify(st));
   ok('Bijboek-I-Stute: Kroon oder Model nicht auf das KFPS-boek beschränkt', st.b1Kroon, JSON.stringify(st));
   /* ---------- alte Spielstände ---------- */

@@ -37,6 +37,7 @@ const { chromium } = require('playwright'); const path = require('path'); const 
     const kaps = await f.evaluate(() => [...document.querySelectorAll('#reg button[data-r]')].map(x => x.dataset.r)); const leer = [];
     for (const k of kaps) { await f.evaluate(k => document.querySelector('#reg button[data-r="' + k + '"]').click(), k); await pg.waitForTimeout(500); const t = await f.evaluate(() => (document.getElementById('linksI').innerText + document.getElementById('rechtsI').innerText).trim().length); if (t < 20) leer.push(k); if (nm === 'pc') await bild('k-' + k); }
     ok(nm + ' alle ' + kaps.length + ' Kapitel haben Inhalt', kaps.length >= 9 && leer.length === 0, 'leer: ' + leer.join(','));
+    ok(nm + ' erweiterte Daten da (Trainingsplan, Skalen, Zucht)', await pg.evaluate(() => { const x = sbMehr(0); return !!x && Array.isArray(x.skalen) && 'plan' in x && 'vfue' in x && 'pap' in x; }));
     if (nm === 'pc') {   /* Pferd ohne Box (Fohlen, Kauf, Außer Haus) = Box -1; Rücksprung über den Stapel */
       await pg.evaluate(() => { document.getElementById('appSeiteX').click(); }); await pg.waitForTimeout(300);
       await pg.evaluate(() => { const q = neuesPferd({ rasse: 'fjord', geschlecht: 'Hengst', alter: 5, name: 'Ohnebox' }); q.pflege = erzeugePflege(q); werteErgaenzen(q); window.__rs0 = RS.length; rsLegen(() => { window.__zurueck = 1; }); leseRS = true; leseAkte(q); }); await pg.waitForTimeout(2500);

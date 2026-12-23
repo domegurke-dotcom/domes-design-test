@@ -1,0 +1,44 @@
+// 23.12.2026 – Ausrüstung A5: Sattelkammer in 3 Stufen, Grenze ohne Kammer, Pension, Übergang alter Spielstände. MOTOR=1 = App-Motor, BILD=<Ordner> = Bilder (2D)
+const { chromium } = require('playwright'); const path = require('path');
+(async () => {
+  const M = !!process.env.MOTOR, b = await chromium.launch(), pg = await b.newPage({ viewport: { width: 1366, height: 768 } }); pg.setDefaultTimeout(6000); const errs = []; pg.on('pageerror', e => errs.push(e.message)); pg.on('console', m => { if (m.type() === 'error' && !/ERR_|Failed to load|Fetch API/.test(m.text())) errs.push(m.text()); });
+  await pg.addInitScript(() => localStorage.setItem('zuchtstall-ausruestung', '1'));
+  await pg.goto('file://' + (M ? path.resolve(__dirname, '..', '..', 'zuchtstall-app', 'motor', 'index.html') : path.resolve(__dirname, '..', 'index.html'))); await pg.waitForTimeout(800);
+  await pg.click('#smNeu'); await pg.fill('#chName', 'T'); await pg.click('#chLos', { position: { x: 30, y: 20 } }); await pg.waitForTimeout(400); await pg.click('#dlgKnoepfe button'); await pg.waitForTimeout(200);
+  await pg.click('[data-immo="pension"]'); await pg.fill('#kaufName', 'W'); await pg.click('#dlgKnoepfe button:first-child'); await pg.waitForTimeout(300);
+  let rot = 0; const ok = (n, c, x) => { if (!c) rot++; console.log((c ? '✓ ' : '✗ ') + n + (c ? '' : ' – ' + JSON.stringify(x))); };
+  const A = await pg.evaluate(() => {
+    document.getElementById('dlg').hidden = true; spiel.tippsAus = true; spiel.geld = 90000; const r = { stufe1: bauSperre('sattelkammer') }; spiel.stufenAn = false;
+    while (spiel.boxen.length < 9) spiel.boxen.push(JSON.parse(JSON.stringify({ ...spiel.boxen[0], pferd: null })));
+    ['Luna', 'Rocco', 'Stella', 'Bruno', 'Mina', 'Paul', 'Kira', 'Otto'].forEach((n, i) => { const p = neuesPferd({ rasse: 'hannoveraner', geschlecht: 'Stute', alter: 9, name: n, id: n }); p.pflege = erzeugePflege(p); werteErgaenzen(p); skalaErgaenzen(p); p.anreiten = p.einreiten = 100; p.befunde = []; const A = arPferd(p); if (i < 7) A.saettel.push(arNeuSattel(i % 3 ? 'dressur' : 'freizeit' in AR_SATTEL ? 'freizeit' : 'vielseitigkeit', i % 3, 100 - i * 14, p)); A.trense = { kl: i % 3, zu: 100 }; spiel.boxen[i].pferd = p; });
+    const u = Object.keys(UEBUNG).find(k => { const G = arUebBedarf(k); return G && !G.length; }), g = n => arSperre(arFinde(n), u), reit = n => arReiten(arFinde(n), u); r.u = u;
+    r.eins = g('Luna'); reit('Luna'); reit('Rocco'); r.drei = g('Stella'); r.nochmal = g('Luna'); r.f0 = arPensionF(); r.longe = arSperre(arFinde('Stella'), 'longe');
+    arHof().ueber = spiel.tag + 3; r.ueber = [g('Stella'), arPensionF()]; delete arHof().ueber; return r;
+  });
+  ok('von Anfang an baubar', !A.stufe1, A); ok('ohne Kammer: 2 Pferde am Tag, das dritte pausiert; dieselben dürfen weiter', !A.eins && /nur 2 eigene Pferde/.test(A.drei) && !A.nochmal && !A.longe, A);
+  ok('Übergang: solange gilt nichts', !A.ueber[0] && A.ueber[1] === 1 && A.f0 === .9, A);
+  const B = await pg.evaluate(() => {
+    const r = {}, u = Object.keys(UEBUNG).find(k => { const G = arUebBedarf(k); return G && !G.length; }), g0 = spiel.geld; bauStarten('sattelkammer', 1); try { planAutoSetzen(); } catch (e) { } const G = gebaeude().find(x => x.typ === 'sattelkammer'); r.bau = !!(G && G.bau); r.imBau = arStufe(); r.preis = g0 - spiel.geld;
+    if (G) { delete G.bau; r.st = arStufe(); r.frei = arSperre(arFinde('Stella'), u); ['Stella', 'Bruno', 'Mina', 'Paul'].forEach(n => arReiten(arFinde(n), u)); r.sieben = arSperre(arFinde('Kira'), u); G.stufe = 2; r.zwei = arSperre(arFinde('Kira'), u); G.stufe = 3; r.f = arPensionF(); r.kammer = (({ stufe, plaetze, heute }) => ({ stufe, plaetze, heute }))(arKammer()); }
+    /* Pension: gleicher Einsteller mit und ohne Kammer */
+    const p = neuesPferd({ rasse: 'haflinger', geschlecht: 'Stute', alter: 8, name: 'Gast', id: 'Gast' }); p.pflege = erzeugePflege(p); const e = { eid: 'e1', vor: 'Ina', nach: 'Muster', name: 'Ina Muster', stufe: 1, preis: 200, zufr: 70, leistungen: {}, seit: jzJetzt(), log: [], plus: [] }; p.einsteller = 'e1'; spiel.boxen[8].pferd = p; spiel.einsteller = [e]; const rnd = Math.random; Math.random = () => .99;
+    const lauf = () => { e.zufr = 70; const b = spiel.geld; pensionJahreszeit(); return [spiel.geld - b, e.zufr]; }; try { r.mit = lauf(); G.stufe = 1; const ix = gebaeude().indexOf(G); gebaeude().splice(ix, 1); r.ohne = lauf(); gebaeude().push(G); } catch (x) { r.fehler = x.message; } Math.random = rnd; r.brief = JSON.stringify(spiel.post.slice(0, 6)).includes('Ohne Sattelkammer zahlen'); spiel.einsteller = []; spiel.boxen[8].pferd = null;
+    /* alter Spielstand */
+    const ix = gebaeude().indexOf(G); gebaeude().splice(ix, 1); delete spiel.ausrV; delete arHof().ueber; const n = spiel.post.length; arMigration(); r.alt = [arUebergang(), tpj(), spiel.post.length - n, arPensionF()]; arMigration(); r.alt2 = spiel.post.length - n; arHof().ueber = 0; r.nach = arPensionF(); gebaeude().push(G); return r;
+  });
+  ok('bauen kostet 1.500 €, gilt erst fertig', B.bau && !B.imBau && B.st === 1 && B.preis >= 1500 && B.preis < 2000, B); ok('Stufe 1: sechs Pferde, das siebte pausiert; Stufe 2 frei', !B.frei && /reicht für 6/.test(B.sieben) && !B.zwei && B.f === 1 && B.kammer.stufe === 3, B);
+  ok('Einsteller ohne Kammer: 10 % weniger, etwas unzufriedener, steht im Brief', B.mit && B.ohne && B.mit[0] === 200 && B.ohne[0] === 180 && B.mit[1] - B.ohne[1] >= .9 && B.brief, B); ok('alter Spielstand: ein Brief, eine Jahreszeit Zeit, danach gilt es', B.alt[0] === B.alt[1] && B.alt[2] === 1 && B.alt[3] === 1 && B.alt2 === 1 && B.nach === .9, B);
+  const C = await pg.evaluate(() => { const G = gebaeude().find(x => x.typ === 'sattelkammer'), i = gebaeude().indexOf(G), H = arHof(), ue = H.ueber, es = spiel.einsteller, tg = spiel.tag; gebaeude().splice(i, 1); delete H.ueber; delete H.pUeber; const n = () => spiel.post.filter(b => /Sattelkammer wird wichtig/.test(b.betreff)).length, n0 = n(), r = {};
+    spiel.einsteller = []; arTag(); r.leer = n() - n0; spiel.einsteller = [{ name: 'Test' }]; arTag(); arTag(); r.brief = n() - n0; r.text = (spiel.post.find(b => /Sattelkammer wird wichtig/.test(b.betreff)) || {}).text; r.f = arPensionF(); r.reit = arUebergang(); spiel.tag += tpj(); r.nach = arPensionF();
+    spiel.tag = tg; spiel.einsteller = es; H.ueber = ue; delete H.pUeber; gebaeude().push(G); return r; });
+  ok('neuer Hof: erster Einsteller → ein Brief, eine Jahreszeit ohne Abzug, danach 10 % weniger', C.leer === 0 && C.brief === 1 && C.f === 1 && C.nach === .9 && C.reit === 0 && /Einsteller/.test(C.text), C);
+  if (!M) {
+    await pg.evaluate(() => { spiel.ausruestung = { halfter: 1, strick: 1, putzkiste: 1, medizin: 1, schere: 1 }; ['abschwitz', 'regen', 'winter', 'gamaschen', 'gamaschen', 'longe', 'hufglocken', 'kappzaum'].forEach((k, i) => arHof().liste.push(arNeuTeil(k, i % 3, 90, 3))); arFinde('Rocco').ausr.saettel[0].pass.weg = 'fz'; });
+    const auf = async (st, B2) => { if (B2) await pg.setViewportSize(B2); await pg.evaluate(st => { const G = gebaeude().find(x => x.typ === 'sattelkammer') || window._G; window._G = G; const i = gebaeude().indexOf(G); if (!st) { if (i >= 0) gebaeude().splice(i, 1); } else { G.stufe = st; if (i < 0) gebaeude().push(G); } appSeiteAuf('sattelkammer'); }, st); const el = await pg.waitForSelector('#appSeiteF'), f = await el.contentFrame(); await f.waitForSelector('.ding[data-id="tuer"]'); await pg.waitForTimeout(350); return f; };
+    for (const st of [0, 1, 2, 3]) { const f = await auf(st); if (process.env.BILD) await pg.screenshot({ path: process.env.BILD + '/kammer-' + st + '.png' });
+      if (st === 1) { await f.click('.ding[data-id="platz"][data-pid="Rocco"]'); await pg.waitForTimeout(450); const t = await f.textContent('#tafel'); ok('Platz antippen zeigt Sattel, Zustand und Passform', /Rocco/.test(t) && /Zustand/.test(t) && /passt nicht/.test(t), t); if (process.env.BILD) await pg.screenshot({ path: process.env.BILD + '/kammer-tafel.png' }); await f.click('#tafel .zu'); await f.click('.ding[data-id="blatt"]'); ok('Blättern bei mehr als 6 Pferden', !!(await f.$('.ding[data-pid="Kira"]'))); }
+      if (st === 0) { await f.click('.ding[data-id="bauen"]'); await pg.waitForTimeout(500); ok('„Bauen“ führt ins Baufenster', await pg.evaluate(() => !document.getElementById('appSeiteV') && !!document.querySelector('[data-bau="sattelkammer"]'))); } }
+    for (const [n, B2] of [['quer', { width: 844, height: 390 }], ['hoch', { width: 390, height: 844 }]]) { await auf(2, B2); if (process.env.BILD) await pg.screenshot({ path: process.env.BILD + '/kammer-' + n + '.png' }); }
+  }
+  ok('keine Seitenfehler', !errs.length, errs); console.log(rot ? `${rot} rot` : 'alles grün'); await b.close(); process.exit(rot ? 1 : 0);
+})().catch(e => { console.log('ABBRUCH', String(e.message || e).slice(0, 400)); process.exit(1); });

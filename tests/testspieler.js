@@ -51,7 +51,7 @@ async function jahresBilder(pg, nr, j) {
 async function spiele(nr, jahre) {
   const S = SPIELER[nr]; S.diag = process.env.DIAG === "1";   // DIAG=1: ausführliches Protokoll
   const browser = await chromium.launch();
-  const pg = await browser.newPage({ viewport: { width: 1366, height: 768 } });
+  const pg = await browser.newPage({ viewport: { width: 1366, height: 768 } }); await pg.addInitScript(() => localStorage.setItem("zuchtstall-ausruestung", "1"));   /* 23.12.2026: Sattel und Trense sind Pflicht wie im echten Spiel */
   const fehler = []; pg.on("pageerror", e => fehler.push(e.message));
   await pg.goto("file://" + path.resolve(__dirname, "..", "index.html")); await pg.waitForTimeout(800);
   await pg.click("#smNeu"); await pg.fill("#chName", "Testspieler " + nr);
@@ -118,12 +118,12 @@ async function spiele(nr, jahre) {
         spiel.boxen.forEach((box, i) => { const p = box.pferd; if (!p || box.tot || p.klinik || p.turnier || !selbst.has(i)) return; aktBox = i;
           if (!p.weide && !box.krippeVoll && zuf() > Sx.fuettern) { if (fuetternAusLager(box, "du", "rau")) box.krippeVoll = true; if (kraftNoetig(p, box)) { fuetternAusLager(box, "du", "kraft"); box.kraftVoll = true; } }   // erst füttern (Heu geht mit raus)
           if (box.mistig && zuf() > Sx.misten) { box.mistig = false; box.mistStufe = 0; }
-          if (!fremd(p) && !p.weide && !p.auslauf && weideOk && !reheGefaehrdet(p) && !p.boxenruhe && !p.quarantaene && zuf() < Sx.weide) { const w = wWahl(p, i); if (w && !grasWenig(p)) { try { aufWeide(p, box, null, w.wid); if (!wanneVoll(wanneOrt(p))) wannenFuellen(); } catch (e) { } } }
-          if (Sx.weidePflege && !p.weide && !p.paddock && s !== 3 && (reheGefaehrdet(p) || p.auslauf === "paddock") && !p.boxenruhe && !p.quarantaene && paddocks().length) { const pg = paddockFrei(p); if (pg) { try { rausAusBox(box); p.paddock = { seit: spiel.tag, pid: pg.gid }; p.paddockZuletzt = spiel.tag; p.boxTage = 0; } catch (er) { } } }
+          if (!fremd(p) && !p.weide && !p.auslauf && weideOk && !(datum().s === 0 && reheGefaehrdet(p)) && !p.boxenruhe && !p.quarantaene && zuf() < Sx.weide) { const w = wWahl(p, i); if (w && !grasWenig(p)) { try { aufWeide(p, box, null, w.wid); if (!wanneVoll(wanneOrt(p))) wannenFuellen(); } catch (e) { } } }
+          if (Sx.weidePflege && !p.weide && !p.paddock && s !== 3 && ((datum().s === 0 && reheGefaehrdet(p)) || p.auslauf === "paddock") && !p.boxenruhe && !p.quarantaene && paddocks().length) { const pg = paddockFrei(p); if (pg) { try { rausAusBox(box); p.paddock = { seit: spiel.tag, pid: pg.gid }; p.paddockZuletzt = spiel.tag; p.boxTage = 0; } catch (er) { } } }
           if (box.wasserTag !== spiel.tag && zuf() > Sx.wasser) box.wasserTag = spiel.tag;
           if (!fremd(p) && zuf() > Sx.putzen) { putzen(p, "buerste"); putzen(p, "kamm"); }
           if (fremd(p)) { const e = einstellerVon(p); if (e && !e.art) try { pensionAufgaben(e, box).filter(x => !x.ok && zuf() > Sx.fuettern).forEach(x => {   // gebuchte Pensionsleistungen erledigen
-              if (x.k === "weide" && weideOk && !reheGefaehrdet(p)) { const w = wWahl(p, i); if (w) { aufWeide(p, box, null, w.wid); if (!wanneVoll(wanneOrt(p))) wannenFuellen(); } }
+              if (x.k === "weide" && weideOk && !(datum().s === 0 && reheGefaehrdet(p))) { const w = wWahl(p, i); if (w) { aufWeide(p, box, null, w.wid); if (!wanneVoll(wanneOrt(p))) wannenFuellen(); } }
               if (x.k === "putzen") { putzen(p, "buerste"); putzen(p, "kamm"); p.ausgekratzt = spiel.tag; } if (x.k === "pfleger") p.ausgekratzt = spiel.tag; if (x.k === "decke") e.decke = spiel.tag;
               if (x.k === "futter") { const WF = besitzerFutter(p, box); if (WF) p.futterplan = JSON.parse(JSON.stringify(WF)); }
               if (x.k === "medizin") befundListe(p).filter(b => b.diagnose).forEach(b => (PLAN[b.art] || []).forEach(k => { if (k !== "boxenruhe") try { behandeln(p, k, dosisKlasse(gewichtAnzeige(p)), "du"); } catch (er) { } })); }); } catch (er) { } }
@@ -275,11 +275,19 @@ async function spiele(nr, jahre) {
         const a = (M.auktion || []).filter(a => a.pferd && !a.duGeboten && a.pferd.geschlecht !== "Hengst" && alterJahre(a.pferd) >= 1 && alterJahre(a.pferd) <= 9).sort((x, y) => x.start - y.start)[0]; if (!a) return; const frei = (spiel.geld || 0) - gebundenesGeld(a) - polster(), g = Math.min(Math.round(a.wert * 1.4 / 50) * 50, Math.floor(frei / 50) * 50);
         if (g >= a.start) { a.gebot = a.start; a.gebote = (a.gebote || 0) + 1; a.duMax = g; a.fuehrt = "du"; a.duGeboten = true; a.hid = aktivHid(); spiel.tsAuk.push(a.pferd.id); spiel.letzterKauf = jzJetzt(); merk("Auktion: Gebot auf " + a.pferd.name + " (" + alterText(a.pferd) + ", Wert " + fmt(a.wert) + ", Höchstgebot " + fmt(g) + ")"); } };
       const notlage = () => { if (j <= 2 || (spiel.geld || 0) >= reserve() / 2) return; const p = eigene().filter(x => (x.tsKauf || x.geschlecht === "Wallach") && !angebotVon(x)).sort((a, b) => marktwert(b) - marktwert(a))[0]; if (p) verkaufen(p, "Geld knapp – verkauft", 1); };   // wer knapp bei Kasse ist, verkauft ein Pferd
+      const ausruesten = p => {   /* 23.12.2026: Sattel, Trense, Sattler und Sattelkammer kaufen wie ein echter Spieler, Gründe ins Protokoll */
+        if (typeof arAn !== "function" || !arAn() || p.einsteller) return true; const A = arPferd(p), hat = n => (spiel.geld || 0) - n > polster();
+        if (!A.saettel.length) { const s = arHauptSattel(p); if (!hat(AR_SATTEL[s].preis[0])) return false; const R = arKauf("sattel", s, 0, p.id); if (!R.ok) return false; merk("Sattel für " + p.name + " gekauft (" + AR_SATTEL[s].n + "): ohne Sattel kein Reiten"); }
+        if (!A.trense) { if (!hat(AR_TEIL.trense.preis[0])) return false; if (!arKauf("teil", "trense", 0, p.id).ok) return false; merk("Trense für " + p.name + " gekauft"); }
+        if (!arAlles(p) && hat(A17.sattler)) { arSattler(p.id); merk("Sattler für " + p.name + ": Sattel passte nicht"); }
+        if (!arStufe() && !gebaeude().some(g => g.typ === "sattelkammer") && eigene().filter(reitFertig).length > 2 && hat(BAUTEN.sattelkammer.preis[0] + 3000)) { try { bauStarten("sattelkammer", 1); planAutoSetzen(); merk("Sattelkammer gebaut: mehr als 2 Reitpferde"); } catch (e) { } }
+        return true; };
       const training = () => { if (j <= 2 || !Sx.trainAnteil) return; eigene().filter(p => !p.traechtig && !p.weide && !p.klinik && !p.turnier && !(boxVon(p) && boxVon(p).fohlen) && (p.geschlecht !== "Hengst") && zuf() < Sx.trainAnteil).forEach(p => { const az = alterJZ(p); if (az < 2) return;
           const reihe = az < 12 ? ["bodenarbeit", "spazieren"] : az < 16 ? ["dressur", "stangen", "ausritt"] : ["dressur", "springen", "kondition", "ausritt"], k = reihe.filter(x => UEBUNG[x] && UEBUNG[x].ab <= az)[(spiel.tag + az) % reihe.filter(x => UEBUNG[x] && UEBUNG[x].ab <= az).length];
-          if (!k) return; const ort = (UEB_WO[UEBUNG[k].wo] || []).slice().sort((x, y) => (y === "gelaende") - (x === "gelaende")).find(o => o === "gelaende" || (spiel.anlage && spiel.anlage[o])); if (!ort) return; try { trainieren(p, k, ort); } catch (e) { } }); };
+          if (!k) return; const ort = (UEB_WO[UEBUNG[k].wo] || []).slice().sort((x, y) => (y === "gelaende") - (x === "gelaende")).find(o => o === "gelaende" || (spiel.anlage && spiel.anlage[o])); if (!ort) return; if (UEBUNG[k].reiten && !ausruesten(p)) return; try { trainieren(p, k, ort); } catch (e) { } }); };
       // ---------- Bauen: reparieren, neu bauen, ausbauen (je Spielertyp anders, Dome 6.11.) ----------
       const bauen = () => { if (imBau().length) return; const geld = () => spiel.geld || 0, G = gebaeude();
+        if (typeof arAn === "function" && arAn() && !arStufe() && !G.some(g => g.typ === "sattelkammer") && (spiel.post || []).some(b => /Sattelkammer wird wichtig/.test(b.betreff || "")) && geld() > BAUTEN.sattelkammer.preis[0] + polster()) { try { bauStarten("sattelkammer", 1); planAutoSetzen(); merk("Sattelkammer gebaut: der Brief der Hofverwaltung kündigt sonst weniger Pensionsgeld an"); return; } catch (e) { } }
         // reparieren: Pflicht, wenn es schlimm ist (Zustand unter 25), sonst nur mit Polster
         const rep = G.filter(g => !g.abriss && !g.rep && !ohnePflege(g.typ) && g.zustand < (Sx.reparaturJanuar && datum().s === 0 ? Math.max(75, Sx.reparaturUnter) : Sx.reparaturUnter) && reparaturPreis(g) > 0).sort((a, b) => a.zustand - b.zustand)[0];
         if (rep && (rep.zustand < 25 || (Sx.reparaturJanuar && datum().s === 0) ? geld() > reparaturPreis(rep) + 100 : kannZahlen(reparaturPreis(rep)))) { const k = reparaturPreis(rep); reparierenAusfuehren(rep, k); zu(); merk(`${gebName(rep).replace(/\u00ad/g, '')} repariert (Zustand ${Math.round(rep.zustand)}, ${fmt(k)})`); return; }

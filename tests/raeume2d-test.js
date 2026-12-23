@@ -29,11 +29,12 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   ok('Heu bestellen bucht Geld ab und meldet Lieferung morgen', await pg.evaluate(g0 => spiel.geld < g0, g0) && await r.evaluate(() => /Bestellt/.test(document.getElementById('toast').textContent)), await r.evaluate(() => document.getElementById('toast').textContent));
   // Sattelkammer
   k = await karte(); if (await k.evaluate(() => { const g = document.querySelector('.gebaeude[data-geh="sattelkammer"]'); if (g) g.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); return !!g; })) { } else await pg.evaluate(() => appSeiteAuf('sattelkammer')); r = await raumFrame();
-  ok('Sattelkammer öffnet sich', await r.evaluate(() => !!document.querySelector('.ding[data-id="sattel"]') && !!document.querySelector('.ding[data-id="tuer"]')));
+  ok('Sattelkammer öffnet sich', await r.evaluate(() => !!document.querySelector('.ding[data-id="platz"]') && !!document.querySelector('.ding[data-id="tuer"]')));
   await bild('3-sattelkammer');
-  await r.evaluate(() => document.querySelector('.ding[data-id="sattel"]').dispatchEvent(new MouseEvent('click', { bubbles: true }))); await pg.waitForTimeout(300);
-  const a0 = await pg.evaluate(() => !!(spiel.ausruestung && spiel.ausruestung.sattel)); await r.evaluate(() => document.querySelector('#tafel .haupt, #tafel button.haupt, #tafel button:not(.zu)').click()); await pg.waitForTimeout(400);
-  ok('Sattel kaufen: vorhanden und Geld abgebucht', !a0 && await pg.evaluate(() => !!spiel.ausruestung.sattel && spiel.geld < 20000), String(a0));
+  await r.evaluate(() => document.querySelector('.ding[data-id="platz"]').dispatchEvent(new MouseEvent('click', { bubbles: true }))); await pg.waitForTimeout(300);
+  await r.evaluate(() => { setTimeout(() => document.querySelector('#tafel .haupt').click(), 20); }); await pg.waitForTimeout(500); r = await raumFrame();
+  ok('Platz antippen führt ins Reitsportgeschäft (gekauft wird nur dort)', await r.evaluate(() => /Sattelfest/.test(document.body.innerText)));
+  await pg.evaluate(() => { appSeiteZu(); if (!document.getElementById('appSeiteV')) appSeiteAuf('sattelkammer'); }); r = await raumFrame();
   await r.evaluate(() => document.querySelector('.ding[data-id="tuer"]').dispatchEvent(new MouseEvent('click', { bubbles: true }))).catch(() => {}); await pg.waitForTimeout(300);
   ok('Tür schließt den Raum', await pg.evaluate(() => !document.getElementById('appSeiteV')));
   ok('keine Seitenfehler', errs.length === 0, errs.join(' | '));

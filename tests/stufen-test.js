@@ -38,7 +38,7 @@ const { chromium } = require('playwright'); const path = require('path');
     spiel.spieler.stufe = 'fort'; const m2 = markt(); ok('Fortgeschritten: Auktionshaus ja, Raritäten nein', m2.includes('auktion') && !m2.includes('raritaeten'), m2.join(','));
     ok('Fortgeschritten: Turnier M ja, S nein', !/nur bis/.test(ns(p, T, M2) || '') && /nur bis Klasse M/.test(ns(p, T, S4) || ''));
     ok('Fortgeschritten: Futterplan/Charakter/Training frei, Pfändung normal', frei('futterplan') && frei('charakter') && frei('training') && !pfaendSchutz());
-    ok('Fortgeschritten: Championat gesperrt', /Experte/.test(ns(p, { ...T, art: 'championat' }, M2) || ''));
+    ok('Fortgeschritten: Championat gesperrt', /ab Spielstufe 4/.test(ns(p, { ...T, art: 'championat' }, M2) || ''));
     const k2 = krank(); ok('Fortgeschritten: mehr Krankheiten, ohne Erbkrankheiten', k2.length > 4 && !k2.includes('mondblind'), k2.length + '');
     spiel.spieler.stufe = 'exp'; const m3 = markt(); ok('Experte: Raritäten-Markt da', m3.includes('raritaeten'));
     spiel.spieler.stufe = 'anf'; spiel.stufenAn = undefined; ok('Alter Spielstand (ohne stufenAn): alles frei', frei('zucht') && frei('markt', 'auktion') && STUFE().krankF === 1);

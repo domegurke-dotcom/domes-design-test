@@ -7,6 +7,22 @@ const BVP = { gang: .42, quer: .5, lauf: .42, feind: 10, hengst: 8, verboten: 12
 let bvPlan = null;      /* gezeigter Vorschlag: { name, zuege: [{ p, q, b, grund: [] }], hinweis: [], text, brief } */
 let bvTab = null;       /* offener Stall (Schlüssel „Art|Gebäude“ oder „alle“) */
 
+/* ---------- Putzplatz (24.12.2026, Dome: so groß wie eine Box dieses Stalls, füllt die Lücke) – Preis und Höchstzahl selbst gesetzt ---------- */
+const BV_PUTZ = { preis: 600, max: 4 };
+const bvPutzOk = s => !!s.g && ["stall", "paddock"].includes(s.k);
+const bvPutzN = s => bvPutzOk(s) ? Math.min(BV_PUTZ.max, s.g.putz || 0) : 0;
+function bvPutz(gid, d) {
+  const g = gebaeude().find(x => x.gid === gid); if (!g || spiel.ansehen) return "";
+  const n = g.putz || 0;
+  if (d < 0) { if (n) { g.putz = n - 1; prot("Putzplatz ausgebaut"); speichern(); } return ""; }
+  if (n >= BV_PUTZ.max) return "Mehr Putzplätze passen nicht in diesen Stall.";
+  if (!spiel.admin && geldFrei() < BV_PUTZ.preis) return "Dafür reicht das Geld nicht.";
+  if (!spiel.admin) buchen(-BV_PUTZ.preis, "Putzplatz eingebaut"); g.putz = n + 1; prot("Putzplatz eingebaut", { b: -BV_PUTZ.preis }); speichern(); return "";
+}
+const bvPutzReihe = s => bvPutzN(s) > 0 && s.g.putzArt === "reihe";   /* Reihe = vorne angebunden, ohne Trennwände, je Boxbreite 2 Pferde */
+function bvPutzArt(gid, art) { const g = gebaeude().find(x => x.gid === gid); if (!g || spiel.ansehen) return; g.putzArt = art === "reihe" ? "reihe" : ""; prot("Putzplatz-Art gewählt"); speichern(); }
+const bvPutzHTML = s => !bvPutzOk(s) || spiel.ansehen || spiel.tutorial ? "" : `<div class="bv-putz">🧹 <b>Putzplätze: ${bvPutzN(s)}</b> ${begriffI("putzplatz")} ${bvPutzN(s) < BV_PUTZ.max ? `<button class="bv-kn klein" data-bvputz="1" data-gid="${esc(s.g.gid)}">Einbauen · ${fmt(BV_PUTZ.preis)}</button>` : ""}${bvPutzN(s) ? ` <button class="bv-kn klein" data-bvputz="-1" data-gid="${esc(s.g.gid)}">Einen ausbauen (ohne Geld zurück)</button> <button class="bv-kn klein" data-bvputzart="${bvPutzReihe(s) ? "einzel" : "reihe"}" data-gid="${esc(s.g.gid)}">${bvPutzReihe(s) ? "Zu Einzelplätzen umbauen" : "Zur Anbinde-Reihe umbauen"} · kostenlos</button>` : ""}</div>`;
+
 /* ---------- Grundriss ---------- */
 function bvStaelle() {
   gebaeude();   /* legt bei neuen Spielen die Gebäudeliste an */
@@ -23,12 +39,12 @@ function bvStaelle() {
 }
 /* Lage der Boxen in Box-Einheiten (1 = eine Box); Winkel und T wie im 3D-Stall (plaetzeSetzen): Abschnitt 1 (T: linker und rechter Balken), dann der Abschnitt um die Ecke */
 function bvGeo(s, hoch) {
-  const n = s.L.length, g = s.g || {}, G = BVP.gang, ein = s.k === "quar" || s.k === "abfohl" || g.reihen === 1;
-  const f = ein ? null : flVon({ reihen: g.reihen, fl: g.fl, form: g.form, boxen: n }), paare = ein ? n : Math.ceil(n / 2);
+  const echt = s.L.length, L = s.L, n = echt, putz = bvPutzN(s), g = s.g || {}, G = BVP.gang, ein = s.k === "quar" || s.k === "abfohl" || g.reihen === 1;
+  const f = ein ? null : flVon({ reihen: g.reihen, fl: g.fl, form: g.form, boxen: echt }), paare = ein ? n : Math.ceil(n / 2);
   const R = [], gassen = [], laeufe = [], B = (x, y, i) => R.push({ i, x, y });
   if (f) {
     const m = f.s, t = !!f.t, runter = f.seite > 0, q0 = t ? 2 * m : m;
-    s.L.forEach((i, bi) => {
+    L.forEach((i, bi) => {
       const r = bi % 2, q = Math.floor(bi / 2);
       if (q < q0) { B(q + (t && q >= m ? G : 0), r ? 1 + G : 0, i); return; }
       const j = q - q0, y = runter ? 2 + G + j : -1 - j, rechts = runter ? r === 0 : r === 1;
@@ -38,15 +54,17 @@ function bvGeo(s, hoch) {
     gassen.push(runter ? [m, 1, G, 1 + G + f.m2] : [m, -f.m2, G, 1 + G + f.m2]);
   } else {
     const S = paare + 1, gs = !g.quergang || paare < 2 ? -1 : g.reihen === 1 ? Math.floor(S / 2) : S % 2 === 1 ? (S - 1) / 2 : -1;
-    s.L.forEach((i, bi) => { const [r, p] = ein ? [0, bi] : boxRP(g, bi), x = p + (gs >= 0 && p >= gs ? BVP.quer : 0); B(x, r ? 1 + G : 0, i); if (s.k === "paddock") laeufe.push(r ? [x, 2 + G, 1, BVP.lauf] : [x, -BVP.lauf, 1, BVP.lauf]); });
+    L.forEach((i, bi) => { const [r, p] = ein ? [0, bi] : boxRP(g, bi), x = p + (gs >= 0 && p >= gs ? BVP.quer : 0); B(x, r ? 1 + G : 0, i); if (s.k === "paddock") laeufe.push(r ? [x, 2 + G, 1, BVP.lauf] : [x, -BVP.lauf, 1, BVP.lauf]); });
     const len = paare + (gs >= 0 ? BVP.quer : 0);
     gassen.push([0, 1, len, G]); if (gs >= 0) gassen.push([gs, 0, BVP.quer, ein ? 1 + G : 2 + G]);
   }
+  /* Putzplätze wie im 3D-Stall: am freien Ende vor Box 1, abwechselnd beide Reihen; die Stallgasse geht bis dorthin durch */
+  if (putz) { const je = ein ? 1 : 2; for (let k = 0; k < putz; k++) B(-1 - Math.floor(k / je), k % je ? 1 + G : 0, null); const sp = Math.ceil(putz / je); gassen[0][0] -= sp; gassen[0][2] += sp; }
   const alle = [...R.map(r => [r.x, r.y, 1, 1]), ...gassen, ...laeufe], x0 = Math.min(...alle.map(a => a[0])), y0 = Math.min(...alle.map(a => a[1]));
   let W = Math.max(...alle.map(a => a[0] + a[2])) - x0, H = Math.max(...alle.map(a => a[1] + a[3])) - y0;
   R.forEach(r => { r.x -= x0; r.y -= y0; }); [...gassen, ...laeufe].forEach(a => { a[0] -= x0; a[1] -= y0; });
   if (hoch) { R.forEach(r => { [r.x, r.y] = [r.y, r.x]; }); [...gassen, ...laeufe].forEach(a => { [a[0], a[1], a[2], a[3]] = [a[1], a[0], a[3], a[2]]; }); [W, H] = [H, W]; }
-  return { R, gassen, laeufe, W, H };
+  return { R: R.filter(r => r.i !== null), P: R.filter(r => r.i === null), gassen, laeufe, W, H };
 }
 /* Nachbarn = Boxen, die sich eine Wand teilen (nie über die Stallgasse) */
 function bvKanten(R) {
@@ -195,6 +213,7 @@ function bvAktion(k, br, A, nachher) {
 
 /* ---------- Zeichnung ---------- */
 const BV_CSS = `
+.bv-putz{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
 .bv-wurzel { --ink: #2b2622; --papier: #fbf8f1; --gold: #d69a2d; --holz: #6b4a2f; color: var(--ink); text-align: left; }
 .bv-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; } .bv-tabs button, .bv-kn { font: inherit; font-weight: 800; font-size: .92rem; padding: 8px 13px; border-radius: 11px; border: 1px solid #d9ccb2; background: #fffdf8; color: var(--ink); cursor: pointer; min-height: 40px; }
 .bv-tabs button.an { background: var(--holz); border-color: var(--holz); color: #fff; } .bv-tabs button.drueber { outline: 3px solid var(--gold); } .bv-tabs .warn { color: #c4533a; } .bv-tabs .an .warn { color: #ffd9ce; }
@@ -236,6 +255,7 @@ function bvBlatt(s, breit) {
   G.laeufe.forEach(a => u += re(a, "#ead9ad", `stroke="${INK}" stroke-width="1.4" stroke-dasharray="7 4"`)); G.gassen.forEach(a => u += re(a, `url(#${id}g)`));
   { const g = G.gassen[0], x = (g[0] + g[2] / 2) * U, y = (g[1] + g[3] / 2) * U; u += `<text x="${x}" y="${y}" ${g[3] > g[2] ? `transform="rotate(-90 ${x} ${y})"` : ""} text-anchor="middle" dominant-baseline="central" font-size="12.5" font-weight="700" fill="#8a7a64">Stallgasse</text>`; }
   G.R.forEach(r => { const b = spiel.boxen[r.i]; u += re([r.x, r.y, 1, 1], b.gesperrt ? "#eadfd6" : b.pferd ? "#f3ead8" : "#faf6ec", `stroke="${INK}" stroke-width="3"`); });
+  G.P.forEach(r => { const x = r.x * U, y = r.y * U; u += re([r.x, r.y, 1, 1], "#cfd2d6", `stroke="${INK}" stroke-width="3"`) + `<text x="${x + U / 2}" y="${y + U / 2 - 9}" text-anchor="middle" dominant-baseline="central" font-size="22">🧹</text><text x="${x + U / 2}" y="${y + U / 2 + 16}" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="700" fill="#3a3d42">${bvPutzReihe(s) ? "Anbinde-Reihe" : "Putzplatz"}</text>`; });
   bvKanten(G.R).forEach(([a, b]) => { const p = bvDa(spiel.boxen[a.i]), q = bvDa(spiel.boxen[b.i]), v = p && q && bvPaar(p, q); if (!v) return;
     const quer = Math.abs(a.x - b.x) > .7, x = quer ? Math.max(a.x, b.x) : (a.x + b.x) / 2 + .5, y = quer ? (a.y + b.y) / 2 + .5 : Math.max(a.y, b.y), c = v === "freund" ? "#4f8a3a" : "#c4533a";
     o += `<path d="M${(x - (quer ? 0 : .44)) * U} ${(y - (quer ? .44 : 0)) * U}L${(x + (quer ? 0 : .44)) * U} ${(y + (quer ? .44 : 0)) * U}" stroke="${c}" stroke-width="6" stroke-linecap="round"/>`;
@@ -264,7 +284,7 @@ function stallPlanHTML(breit) {
   const abend = (spiel.bvAbend || []).map(bvZugText).filter(Boolean), abendH = abend.length ? `<div class="bv-karte"><b>🌙 Heute Abend wird umgestellt</b><ul>${abend.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>` : "";
   const mangel = s => { const g = s.g && !spiel.ansehen && !spiel.tutorial && apListe().find(x => x.gid === s.g.gid); return g && reparaturPreis(g) > 0 ? `<button class="bv-kn klein bv-mangel" data-bvmangel="${esc(g.gid)}">🔧 ${g.zustand < ANL.dringend ? "Der Stall muss dringend repariert werden" : "Der Stall ist abgenutzt"}</button>` : ""; };   /* PB2g2 */
   const alle = S.length < 2 ? "" : `<div data-bvteil="alle"${bvTab === "alle" ? "" : " hidden"}><div class="bv-gr">${S.map(s => { const k = bvKonflikte(s); return `<button class="bv-karte" data-bvtab="${esc(s.key)}"><b>${s.ico} ${esc(s.name)}</b><small>${bvAuslast(s)}</small>${k ? `<small class="warn">⚠ ${k === 1 ? "Zwei Nachbarn passen" : "Mehrere Nachbarn passen"} nicht zusammen</small>` : ""}</button>`; }).join("")}</div></div>`;
-  return `<div class="bv-oben"><span>${spiel.ansehen ? "" : "Pferd antippen: in die Box. Pferd ziehen: umstellen – auf ein anderes Pferd gezogen tauschen beide."}</span>${m ? `<button class="bv-kn" data-bvfrag="1">🧑‍🌾 ${esc(m.name)} fragen</button>` : ""}</div>${tabs}${plan}${abendH}${alle}${S.map(s => `<div data-bvteil="${esc(s.key)}"${bvTab === s.key ? "" : " hidden"}>${mangel(s)}${s.k === "offen" ? bvOffen(s) : bvBlatt(s, breit)}</div>`).join("")}
+  return `<div class="bv-oben"><span>${spiel.ansehen ? "" : "Pferd antippen: in die Box. Pferd ziehen: umstellen – auf ein anderes Pferd gezogen tauschen beide."}</span>${m ? `<button class="bv-kn" data-bvfrag="1">🧑‍🌾 ${esc(m.name)} fragen</button>` : ""}</div>${tabs}${plan}${abendH}${alle}${S.map(s => `<div data-bvteil="${esc(s.key)}"${bvTab === s.key ? "" : " hidden"}>${mangel(s)}${s.k === "offen" ? bvOffen(s) : bvBlatt(s, breit) + bvPutzHTML(s)}</div>`).join("")}
     <div class="bv-legende"><span><i>⚡</i>streiten sich</span><span><i>!</i>Hengst neben Stute</span><span><i class="gut">♥</i>mögen sich</span><span>🏡 Pensionspferd</span><span>🍼 mit Fohlen</span></div>`;
 }
 /* Bedienung für beide Oberflächen. api: { gehe(i), frage(titel, texte[], jaText, ja), meld(text), danach() } – root kann auch in einem Fenster der App liegen */
@@ -275,10 +295,12 @@ function stallPlanBinden(root, api) {
   const tab = k => { bvTab = k; root.querySelectorAll("[data-bvteil]").forEach(e => { e.hidden = e.dataset.bvteil !== k; }); root.querySelectorAll(".bv-tabs [data-bvtab]").forEach(e => e.classList.toggle("an", e.dataset.bvtab === k)); };
   const umstellen = (i, j) => { const g = bvSperre(i, j); if (g) { api.meld(g); return; } const W = bvWarnung(i, j), los = () => { bvUmstellen(i, j); fertig(); }; if (W.length) api.frage("🔀 Wirklich umstellen?", W, "Trotzdem umstellen", los); else los(); };
   const zugNehmen = n => { const z = bvPlan && bvPlan.zuege[n]; if (!z) return; bvZugMachen(z); bvPlan.zuege.splice(n, 1); if (!bvPlan.zuege.length) { bvAntwort("✅ Im Stallplan übernommen."); bvPlan.text = "Alles übernommen."; } else { const br = bvPlan.brief && spiel.post.find(x => x.id === bvPlan.brief); if (br && br.aktion) br.aktion.zuege = bvPlan.zuege.slice(); } speichern(); fertig(); };
-  root.onclick = e => { const t = e.target.closest("[data-bvtab], [data-bvzug], [data-bvalle], [data-bvweg], [data-bvfrag], [data-bvmangel], [data-bvbox]"); if (!t || Date.now() - gezogen < 400) return; const d = t.dataset;
+  root.onclick = e => { const t = e.target.closest("[data-bvtab], [data-bvzug], [data-bvalle], [data-bvweg], [data-bvfrag], [data-bvmangel], [data-bvbox], [data-bvputz], [data-bvputzart]"); if (!t || Date.now() - gezogen < 400) return; const d = t.dataset;
     if (d.bvtab != null) { tab(d.bvtab); return; }
     if (d.bvbox != null) { if (spiel.boxen[+d.bvbox].pferd) api.gehe(+d.bvbox); return; }
     if (spiel.ansehen) return;
+    if (d.bvputzart) { bvPutzArt(d.gid, d.bvputzart); fertig(); return; }
+    if (d.bvputz != null) { const t2 = bvPutz(d.gid, +d.bvputz); fertig(); if (t2) api.meld(t2, "🧹 Putzplatz"); return; }
     if (d.bvmangel != null) { const g = gebaeude().find(x => x.gid === d.bvmangel); if (g) api.frage("🔧 " + (g.name || "Stall"), [`Der Handwerker kommt morgen und kostet ${fmt(reparaturPreis(g))}.`], "Handwerker bestellen", () => { const t = apBestellen([g.gid]); fertig(); if (t) api.meld(String(t).replace(/<[^>]*>/g, ""), "🔧 Handwerker"); }); return; }
     if (d.bvfrag != null) { bvFragen(); neu(); return; }
     if (d.bvweg != null) { if (bvPlan && bvPlan.zuege.length) { bvAntwort("Nicht übernommen – alle Pferde bleiben in ihren Boxen."); speichern(); } bvPlan = null; neu(); return; }

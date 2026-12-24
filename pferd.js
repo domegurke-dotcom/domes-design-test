@@ -122,6 +122,7 @@ const RASSEN = [
   // Österreichischer Partbred-Araber (Partbred-AT 29.11.2026, Dome „wie in real“): ÖAZV-Zuchtprogramm Nov. 2017 – Idealmaß 154–165 cm, alle Farben auch Scheckung, mind. 25 % Araberblut
   { id: "partbred", name: "Österreichischer Partbred-Araber", herkunft: "Österreich", h: [150, 165],
     text: "Österreichisches Reitpferd mit mindestens 25 % Araberblut: Der Österreichische Araberzuchtverband (ÖAZV) kreuzt Arabische Vollblüter, Shagya- und Anglo-Araber mit Englischem Vollblut, Sportpferden (WBFSH), Quarter, Paint und Pinto. Edel, nervenstark und rittig – für Dressur, Springen, Vielseitigkeit, Distanz oder Western. Alle Farben sind erlaubt, auch Schecken. Eine kleine Rasse: 2017 standen 28 Stuten und 5 Hengste im Zuchtbuch.",
+    warnung: "In dieser Rasse kommt selten das Frame-Overo-Gen vor. Werden zwei Träger verpaart, ist jedes vierte Fohlen ein Lethal-White-Fohlen (O/O) und stirbt in den ersten Lebenstagen.",
     farben: ["brauner", "fuchs", "dunkelbrauner", "rappe", "schimmel", "palomino", "buckskin", "to_brauner", "to_fuchs", "to_rappe"],
     k: { len: 1, depth: .43, legT: .08, neck: .6, nAng: 52, crest: .035, head: .4, hAng: 53, profile: -.3, hw: .94, jw: 1.08, muz: .9, ear: .095, mane: "kurz", maneLen: .06, vol: .62, fore: .32, tail: .63, tvol: .7, tset: .55, feather: 0, croup: .28, hq: 1, eye: 1.12 } },
   // Deutscher Partbred-Araber (Arabisch Partbred – Typ Spezial, 2.12.2026, Dome „wie in real“): VZAP/ZSAA-Grundsätze Juni 2020 und ZfdP-Zuchtprogramm 15.3.2021 – Stockmaß 140–160 cm, mindestens 25 % Araberblut, alle Farben auch Schecken; Körpermaße selbst gesetzt (zwischen Österreichischem Partbred und Quarter Horse)
@@ -146,6 +147,7 @@ const RASSEN = [
     k: { nk: 0.75, len: 1.0, depth: .47, legT: .085, neck: .52, nAng: 54, crest: .045, head: .39, hAng: 52, profile: -.25, hw: .98, jw: 1.1, muz: .9, ear: .09, mane: "lang", maneLen: .17, vol: .75, fore: .6, tail: .7, tvol: .85, tset: .4, feather: .04, croup: .45, hq: 1.02, eye: 1.1 } },
   { id: "shetty", name: "Shetlandpony", herkunft: "Shetlandinseln (Schottland)", h: [80, 107],
     text: "Kleines, robustes Pony mit kurzen Beinen, dichtem Fell, üppiger Mähne und großem Kopf im Verhältnis.",
+    warnung: "In dieser Rasse kommt selten das Frame-Overo-Gen vor. Werden zwei Träger verpaart, ist jedes vierte Fohlen ein Lethal-White-Fohlen (O/O) und stirbt in den ersten Lebenstagen.",
     farben: ["rappe", "brauner", "fuchs", "dfuchs", "schimmel", "rappschecke", "braunschecke", "fuchsschecke", "windfarben", "silverbay", "palomino", "buckskin"], farbAnteil: { rappe: .22, brauner: .16, fuchs: .19, dfuchs: .06, schimmel: .04, rappschecke: .1, braunschecke: .07, fuchsschecke: .08, windfarben: .02, silverbay: .01, palomino: .03, buckskin: .02 },   /* FG10 22.12.2026: Farben aus den Genhäufigkeiten abgeleitet; alle Farben außer Tigerscheckung zugelassen (SPSBS, NSPS, Rheinland) */
     k: { nk: 1, kb: 0.04, kw: 6, ts: 0.56, len: .98, depth: .56, legT: .12, neck: .38, nAng: 45, crest: .06, head: .47, hAng: 52, profile: 0, hw: 1.1, jw: 1.1, muz: 1, ear: .08, mane: "lang", maneLen: .28, vol: 1.3, fore: 1.2, tail: .9, tvol: 1.3, tset: .2, feather: .2, croup: .5, hq: 1, eye: 1.05 } },
   { id: "shire", name: "Shire Horse", herkunft: "England", h: [163, 190],
@@ -162,6 +164,7 @@ const RASSEN = [
     k: { nk: 0.8, len: .97, depth: .47, legT: .09, neck: .52, nAng: 58, crest: .08, head: .44, hAng: 58, profile: .35, hw: 1, jw: 1, muz: 1, ear: .1, mane: "lang", maneLen: .2, vol: .9, fore: .7, tail: .75, tvol: 1, tset: .3, feather: 0, croup: .6, hq: 1, eye: 1 } },
   { id: "vollblut", name: "Englisches Vollblut", herkunft: "England", h: [155, 172],
     text: "Das Rennpferd schlechthin: lange Beine, tiefe Brust, langer schräger Hals und feiner Kopf.",
+    warnung: "In dieser Rasse kommt sehr selten das Frame-Overo-Gen vor. Werden zwei Träger verpaart, ist jedes vierte Fohlen ein Lethal-White-Fohlen (O/O) und stirbt in den ersten Lebenstagen.",
     farben: ["brauner", "dunkelbrauner", "fuchs", "dfuchs", "rappe", "schimmel"],
     k: { len: 1.02, depth: .41, legT: .075, neck: .6, nAng: 45, crest: .02, head: .42, hAng: 50, profile: 0, hw: .92, jw: 1, muz: .9, ear: .1, mane: "kurz", maneLen: .05, vol: .6, fore: .3, tail: .6, tvol: .6, tset: .3, feather: 0, croup: .3, hq: 1, eye: 1.05 } },
   { id: "traber", name: "Deutscher Traber", herkunft: "Deutschland", h: [155, 170],
@@ -179,14 +182,17 @@ const RASSEN = [
   /* WR3–WR5 (23.12.2026): Quellen notizen/rassen/rassen-neu/{tennessee,foxtrotter,morgan}.md; Zeichnungsmaße aus den Rassestandards übertragen */
   { id: "tennessee", name: "Tennessee Walking Horse", herkunft: "USA (Tennessee)", h: [150, 173],
     text: "Gangpferd aus Tennessee mit dem weichen, sehr schnellen Running Walk: Die Hinterhufe treten weit über, der Kopf nickt im Takt. Ruhig, gelehrig und bequem zu sitzen. Ein deutsches Zuchtbuch gibt es nicht – Fohlen eingetragener Eltern bekommen mit DNA-Test Papiere aus den USA und dazu einen deutschen Equidenpass.",
+    warnung: "In dieser Rasse kommt selten das Frame-Overo-Gen vor. Werden zwei Träger verpaart, ist jedes vierte Fohlen ein Lethal-White-Fohlen (O/O) und stirbt in den ersten Lebenstagen.",
     farben: ["rappe", "brauner", "fuchs", "dunkelbrauner", "palomino", "buckskin", "to_rappe", "to_brauner", "to_fuchs", "sb_rappe", "blueroan", "schimmel", "goldchampagne", "windfarben"], farbAnteil: { rappe: .36, brauner: .13, fuchs: .15, dunkelbrauner: .05, palomino: .04, buckskin: .03, to_rappe: .09, to_brauner: .04, to_fuchs: .04, sb_rappe: .02, blueroan: .015, schimmel: .02, goldchampagne: .007, windfarben: .008 },
     k: { nk: .8, len: 1, depth: .44, legT: .08, neck: .59, nAng: 60, crest: .05, head: .44, hAng: 54, profile: 0, hw: .98, jw: 1.02, muz: .97, ear: .09, mane: "lang", maneLen: .15, vol: .8, fore: .42, tail: .78, tvol: .9, tset: .38, feather: 0, croup: .4, hq: 1.04, eye: 1.02 } },
   { id: "foxtrotter", name: "Missouri Foxtrotter", herkunft: "USA (Missouri)", h: [143, 163],
     text: "Trittsicheres Gangpferd aus den Ozark-Bergen mit dem gleitenden Foxtrott: vorne Schritt, hinten fast Trab. Sehr freundlich, nervenstark und ausdauernd, ideal für lange Ritte. In Deutschland züchtet ihn die EMFTHA; Zuchthengste müssen im Gentest frei von PSSM sein.",
+    warnung: "In dieser Rasse kommt selten das Frame-Overo-Gen vor. Werden zwei Träger verpaart, ist jedes vierte Fohlen ein Lethal-White-Fohlen (O/O) und stirbt in den ersten Lebenstagen.",
     farben: ["fuchs", "rappe", "palomino", "dfuchs", "brauner", "schimmel", "buckskin", "dunkelbrauner", "goldchampagne", "to_fuchs", "to_rappe", "bayroan", "rotschimmel", "windfarben", "rotfalbe"], farbAnteil: { fuchs: .29, rappe: .18, palomino: .16, dfuchs: .09, brauner: .05, schimmel: .05, buckskin: .035, dunkelbrauner: .03, goldchampagne: .025, to_fuchs: .035, to_rappe: .015, bayroan: .01, rotschimmel: .01, windfarben: .01, rotfalbe: .01 },
     k: { nk: .7, len: .97, depth: .46, legT: .086, neck: .53, nAng: 54, crest: .045, head: .43, hAng: 54, profile: 0, hw: 1.02, jw: 1.03, muz: .94, ear: .088, mane: "lang", maneLen: .11, vol: .8, fore: .38, tail: .72, tvol: .85, tset: .22, feather: 0, croup: .44, hq: 1.08, eye: 1.05 } },
   { id: "morgan", name: "Morgan Horse", herkunft: "USA (Vermont)", h: [143, 157],
     text: "Kompaktes, vielseitiges Pferd aus Neuengland, das auf einen einzigen Hengst zurückgeht: Figure, genannt Justin Morgan. Stolz aufgesetzter Hals, große Augen, kurze Ohren; mutig, klug und fleißig – vor der Kutsche, im Western- und Dressursattel. Sehr leichtfuttrig, deshalb anfällig für Hufrehe.",
+    warnung: "In dieser Rasse kommt sehr selten das Frame-Overo-Gen vor. Werden zwei Träger verpaart, ist jedes vierte Fohlen ein Lethal-White-Fohlen (O/O) und stirbt in den ersten Lebenstagen.",
     farben: ["brauner", "dunkelbrauner", "fuchs", "rappe", "dfuchs", "palomino", "buckskin", "sandfuchs", "schimmel", "bayroan", "windfarben"], farbAnteil: { brauner: .42, dunkelbrauner: .14, fuchs: .19, rappe: .12, dfuchs: .04, palomino: .03, buckskin: .03, sandfuchs: .01, schimmel: .01, bayroan: .006, windfarben: .004 },
     k: { nk: .8, len: .95, depth: .47, legT: .087, neck: .55, nAng: 62, crest: .07, head: .41, hAng: 58, profile: -.2, hw: 1, jw: 1.1, muz: .88, ear: .08, mane: "lang", maneLen: .19, vol: 1, fore: .6, tail: .82, tvol: 1, tset: .62, feather: .05, croup: .16, hq: 1.05, eye: 1.12 } },
   /* 23.12.2026: Quellen notizen/rassen/rassen-neu/{sportpferd,mustang,scheckaraber}.md und ZSAA-Zuchtprogramm Pintabien; Zeichnungsmaße aus den Rassestandards übertragen */
@@ -320,7 +326,7 @@ const RASSEN = [
   { id: "appaloosa", name: "Appaloosa", herkunft: "USA (Nez Percé)", h: [142, 165],
     text: "Kompaktes, trittsicheres Westernpferd mit Tigerscheckung – dazu gefleckte Haut, weiße Lederhaut, gestreifte Hufe und oft eine dünne Mähne.",
     farben: ["sb_brauner", "sb_rappe", "sb_fuchs", "tg_brauner", "tg_fuchs", "fs_brauner", "sk_brauner", "brauner", "fuchs", "dfuchs", "rappe"],
-    warnung: "Appaloosas tragen das Leopard-Gen (Lp). Werden zwei Lp-Träger verpaart, ist jedes vierte Fohlen Lp/Lp und damit nachtblind (CSNB). Außerdem neigen Tigerpferde stark zur Mondblindheit (periodische Augenentzündung).",
+    warnung: "Appaloosas tragen das Leopard-Gen (Lp). Werden zwei Lp-Träger verpaart, ist jedes vierte Fohlen Lp/Lp und damit nachtblind (CSNB). Außerdem neigen Tigerpferde stark zur Mondblindheit (periodische Augenentzündung). In dieser Rasse kommt selten das Frame-Overo-Gen vor. Werden zwei Träger verpaart, ist jedes vierte Fohlen ein Lethal-White-Fohlen (O/O) und stirbt in den ersten Lebenstagen.",
     k: { nk: 0.5, len: .98, depth: .46, legT: .085, neck: .52, nAng: 52, crest: .04, head: .42, hAng: 55, profile: 0, hw: 1.04, jw: 1.04, muz: .95, ear: .085, mane: "kurz", maneLen: .05, vol: .45, fore: .15, tail: .5, tvol: .45, tset: .15, feather: 0, croup: .45, hq: 1.12, eye: 1 } },
   { id: "knabstrupper", name: "Knabstrupper", herkunft: "Dänemark", h: [148, 168],
     text: "Dänisches Tigerpferd vom Pony- bis zum Sporttyp – meist Tigerschecke, vielseitig in Dressur und Springen, menschenbezogen und klug.",
@@ -349,6 +355,7 @@ const RASSEN = [
     k: { nk: 0.6, len: .98, depth: .47, legT: .09, neck: .54, nAng: 56, crest: .06, head: .42, hAng: 55, profile: -.1, hw: 1, jw: 1.05, muz: .92, ear: .085, mane: "lang", maneLen: .18, vol: 1, fore: .7, tail: .75, tvol: 1, tset: .3, feather: .1, croup: .45, hq: 1.02, eye: 1.05 } },
   { id: "barockpinto", name: "Barock Pinto", herkunft: "Niederlande", h: [150, 168],
     text: "Gescheckter Barocktyp mit viel Friesenblut – hohe Aufrichtung, üppiges Langhaar und Fesselbehang, meist schwarz-weiß (Tobiano).",
+    warnung: "In dieser Rasse kommt selten das Frame-Overo-Gen vor. Werden zwei Träger verpaart, ist jedes vierte Fohlen ein Lethal-White-Fohlen (O/O) und stirbt in den ersten Lebenstagen.",
     farben: ["rappschecke", "rappschecke", "braunschecke", "fuchsschecke", "rappe", "ov_rappe", "sb_rappe", "tg_rappe", "brauner"], farbAnteil: { rappschecke: .45, braunschecke: .12, fuchsschecke: .08, rappe: .1, brauner: .05, ov_rappe: .06, sb_rappe: .06, tg_rappe: .08 },
     k: { nk: 1, len: 1.0, depth: .47, legT: .098, neck: .6, nAng: 62, crest: .08, head: .44, hAng: 60, profile: .1, hw: 1, jw: 1, muz: 1, ear: .105, mane: "lang", maneLen: .34, vol: 1.1, fore: .95, tail: .9, tvol: 1.15, tset: .15, feather: .65, croup: .5, hq: 1, eye: 1 } },
 ];
@@ -509,8 +516,8 @@ let _uid = 0;
 // rahmen → Rumpflänge (Tiefe halb), halsL → Halslänge, halsA → Halswinkel, fundament → Beindicke, muskel → Hinterhand (Mähnenkamm etwas), kruppe → Kruppenneigung (waagerecht = weniger Neigung)
 function bauK(k, bau) {
   if (!bau) return k;
-  const f = key => 1 + 0.05 * Math.max(-3, Math.min(3, bau[key] || 0)), fr = f("rahmen"), fm = f("muskel"), s = Math.max(-3, Math.min(3, bau.kruppe || 0)) / 3;
-  return { ...k, len: k.len * fr, depth: k.depth * (1 + (fr - 1) / 2), neck: k.neck * f("halsL"), nAng: k.nAng * f("halsA"), legT: k.legT * f("fundament"), hq: (k.hq || 1) * fm, crest: k.crest * (1 + (fm - 1) / 2),
+  const f = key => 1 + 0.05 * Math.max(-3, Math.min(3, bau[key] || 0)), fr = f("rahmen"), fm = f("muskel"), ft = Math.max(-1, Math.min(1, bau.typF || 0)), /* FT3: Friesentyp −1 klassisch-barock … +1 modern: Rumpf tiefer bzw. flacher (= kürzere bzw. längere Beine), Hals kräftiger bzw. leichter */ s = Math.max(-3, Math.min(3, bau.kruppe || 0)) / 3;
+  return { ...k, ...(bau.ueber ? { ueber: bau.ueber } : null), len: k.len * fr * (1 + 0.035 * ft), depth: k.depth * (1 + (fr - 1) / 2) * (1 - 0.1 * ft), neck: k.neck * f("halsL") * (1 + 0.035 * ft), nAng: k.nAng * f("halsA"), legT: k.legT * f("fundament") * (1 - 0.08 * ft), hq: (k.hq || 1) * fm * (1 - 0.045 * ft), crest: k.crest * (1 + (fm - 1) / 2) * (1 - 0.35 * ft), ...(ft ? { maneLen: k.maneLen * (1 - 0.15 * ft), vol: k.vol * (1 - 0.12 * ft), tvol: (k.tvol || 1) * (1 - 0.1 * ft) } : null),
     croup: (k.croup || 0) - 0.6 * s };   /* 10.12.2026 (Dome, E5): Kruppenneigung sichtbar – abfallende Kruppe senkt den Schweifansatz, waagerechte hebt ihn (vorher kaum zu sehen) */
 }
 const HALS_KURZ = 0.9, HALS_KURZ_AB = 0.52;   // Dome 25.10.: normale Hälse wirkten zu lang
@@ -548,23 +555,27 @@ function zeichnePferd(rasseId, farbId, opt = {}) {
   // Körpertyp: duenn | sportlich | normal | dick
   const typ = opt.typ || "normal";
   const TYP = { duenn: { bauch: -1, hq: 0.88, crest: -0.03, legT: 0.94 }, sportlich: { bauch: -0.45, hq: 1.07, crest: 0.025, legT: 1 }, normal: { bauch: 0, hq: 1, crest: 0, legT: 1 }, dick: { bauch: 1, hq: 1.12, crest: 0.07, legT: 1.04 } }[typ] || { bauch: 0, hq: 1, crest: 0, legT: 1 };
+  const FZ = opt.fz || 0, fzI = a => a[Math.max(0, FZ - 1)], fzM = FZ && FZ < 5 ? 5 - FZ : 0, fzD = FZ > 5 ? FZ - 5 : 0;
+  const MU = FZ && opt.alterStufe !== "fohlen" && opt.alterStufe !== "jaehrling" ? [0, .5, 1][opt.mu || 0] * fzI([0, 0, .5, 1, .9, .65, .25, 0, 0]) : 0;
+  if (FZ) Object.assign(TYP, { bauch: fzI([-1.3, -1.0, -.7, -.38, 0, .28, .6, 1, 1.45]), hq: fzI([.76, .84, .91, .96, 1, 1.02, 1.05, 1.09, 1.13]), crest: fzI([-.125, -.085, -.05, -.018, 0, .008, .022, .042, .066]) + MU * .014, legT: fzI([.92, .94, .96, .98, 1, 1, 1.01, 1.015, 1.02]) });
+  const TR = Math.max(0, Math.min(1, opt.trag || 0)); const TB = Math.pow(TR, .65);   /* hinterer Bauch schon zur halben Zeit deutlich (Domes Linien) */   /* tragende Stute (24.12.2026): der Bauch hängt tief und rund, am tiefsten hinter der Mitte; Brust und Hals bleiben */
   const R = rasseById(rasseId), stufe = opt.alterStufe || null, kBasis = bauK({ ...R.k, ...ALTERS_K(stufe, R.k), ...(opt.k || {}) }, opt.bau);   // M1: Exterieur des Pferdes wirkt nach dem Alter als Faktor (höchstens ±15 %)
   /* Silver: dunklere Körper zeigen Apfelung (silver dapple), „Chocolate“ ohne – Quelle horsesandus.com */
   /* Jahreszeit (opt.silSaison 0 Frühling, 1 Sommer, 2 Herbst, 3 Winter): Apfelung zeigt sich im glatten Sommerfell am stärksten, im dichten Winterfell gar nicht (Quellen: thehorse.com, horseracingsense.com zu Dapples; für Silber selbst keine Farbumschlag-Quelle gefunden) */
   if (opt.silK != null && opt.aepfelStufe == null && stufe !== "fohlen" && ((farbId === "silverbay" && opt.silK > .6) || (farbId === "windfarben" && opt.silK > .3 && opt.silK < .85))) opt = { ...opt, aepfelStufe: farbId === "silverbay" ? (opt.silK > .85 ? 2 : opt.silK > .72 ? 1 : 0) : (opt.silK < .5 ? 1 : 0) };
   if (opt.silSaison != null && opt.aepfelStufe != null && opt.silK != null) { const m = opt.silSaison === 3 ? -9 : opt.silSaison === 1 ? 0 : -1, ns = opt.aepfelStufe + m; opt = { ...opt, aepfelStufe: ns < 0 ? undefined : ns }; }   /* helles Grulla-Grau (silK unter .3) ohne Apfelung wie im Foto */
   if (R.k.neck >= HALS_KURZ_AB && !(opt.k && opt.k.neck != null)) kBasis.neck *= HALS_KURZ;   // v846 (Dome 25.10.): Hälse normaler Länge 10 % kürzer, kurze Hälse (< .52) bleiben
-  const k = { ...kBasis, hq: (kBasis.hq || 1) * TYP.hq, crest: kBasis.crest + TYP.crest, legT: kBasis.legT * TYP.legT, nk: Math.max(kBasis.nk || 0, typ === "dick" ? 0.7 : 0) }, C0 = (c => opt.dunCh && !c.stripe ? { ...c, body: mix(c.body, "#f3ead8", .16), stripe: mix(c.mane, c.body, .2) } : c)(musterStufeFarbe(FARBEN[farbId] || FARBEN.schimmel, opt.musterStufe)), C = russStufeFarbe(silberFarbe(C0, farbId, opt.silTon, opt.silK, opt.silB, stufe, opt.silM), russAlterOpt(farbId === "russbuckskin" && opt.russStufe == null && (opt.fohlenFell != null ? opt.fohlenFell : stufe === "fohlen" ? 1 : 0) >= .9 ? { ...opt, russStufe: 0 } : opt, opt.fohlenFell != null ? opt.fohlenFell : (stufe === "fohlen" ? 1 : 0)));   /* Rußung: weicher Verlauf nach Alter (Dome 15.12.2026) */   // FG10 14.12.: Sooty-Stufe 0-3 (opt.russStufe)   // Dome 30.10.: Dun Champagne – Falbe + Champagne: etwas heller, mit Aalstrich
+  const k = { ...kBasis, hq: (kBasis.hq || 1) * TYP.hq, crest: fzM ? kBasis.crest + (-.13 - kBasis.crest) * [.2, .43, .68, .95][fzM - 1] + MU * .03 : kBasis.crest + TYP.crest, legT: kBasis.legT * TYP.legT, nk: Math.max(kBasis.nk || 0, typ === "dick" ? 0.7 : fzD > 1 ? [0, .2, .4, .6][fzD - 1] : 0) }, C0 = (c => opt.dunCh && !c.stripe ? { ...c, body: mix(c.body, "#f3ead8", .16), stripe: mix(c.mane, c.body, .2) } : c)(musterStufeFarbe(FARBEN[farbId] || FARBEN.schimmel, opt.musterStufe)), C = russStufeFarbe(silberFarbe(C0, farbId, opt.silTon, opt.silK, opt.silB, stufe, opt.silM), russAlterOpt(farbId === "russbuckskin" && opt.russStufe == null && (opt.fohlenFell != null ? opt.fohlenFell : stufe === "fohlen" ? 1 : 0) >= .9 ? { ...opt, russStufe: 0 } : opt, opt.fohlenFell != null ? opt.fohlenFell : (stufe === "fohlen" ? 1 : 0)));   /* Rußung: weicher Verlauf nach Alter (Dome 15.12.2026) */   // FG10 14.12.: Sooty-Stufe 0-3 (opt.russStufe)   // Dome 30.10.: Dun Champagne – Falbe + Champagne: etwas heller, mit Aalstrich
   const uid = "p" + (++_uid);
   const rnd = zufall(opt.seed || rasseId + farbId);
   const hengst = opt.geschlecht === "Hengst";
   const H = 100, L = k.len * H * 0.92, D = k.depth * H, Lg = H - D - 4;
   const bottom = -Lg, top = bottom - D;
   const w = k.legT * H * 0.8, hh = Math.max(3.5, w * 0.72);
-  const croupY = -H + 2 + k.croup * 2.5;
+  const croupY = -H + 2 + k.croup * 2.5 - (k.ueber || 0) * .65;   /* überbaut: cm bei 160 cm Stockmaß, sichtbar, aber nicht übertrieben (Dome 24.12.) */
   const hq = k.hq || 1;
   /* Hinterhand-Muskeln in 3 Stufen (opt.hhS 0 noch schwach, 1 gut im Aufbau, 2 kräftig; Dome 22.12.2026). Umriss und Relief nach Fotos und der MASS-Skala (Herbst 2022: unter dem Hüfthöcker eingefallen – flach – gewölbt) */
-  const HHZ = opt.hhS == null || typ === "duenn" || typ === "dick" || stufe === "fohlen" || stufe === "jaehrling" ? null : [-1, 0, 1][opt.hhS], hhU = HHZ || 0, hhP = (v, st) => hhU > 0 ? st : hhU < 0 ? -v : 0;   /* v = Abzug bei schwach, st = Zuschlag bei kräftig */
+  const HHZ = opt.hhS == null || typ === "duenn" || typ === "dick" || stufe === "fohlen" || stufe === "jaehrling" || (opt.fz && (opt.fz < 3 || opt.fz > 7)) ? null : [-1, 0, 1][opt.fz ? Math.min(opt.hhS, (opt.mu || 0) + 1, opt.fz === 3 ? 1 : 2) : opt.hhS], HF = [0, 0, .55, 1, 1, .8, .3, 0, 0][(opt.fz || 5) - 1], hhU = HHZ && HF > .5 ? HHZ : 0, hhP = (v, st) => hhU > 0 ? st : hhU < 0 ? -v : 0;   /* v = Abzug bei schwach, st = Zuschlag bei kräftig */
   // Mähnenlänge: natürliche Länge der Rasse oder geschnitten (opt.maehne: steh | kurz | mittel | lang)
   const natur = naturMaehne(rasseId);
   const laenge = opt.maehne || natur;
@@ -596,7 +607,7 @@ function zeichnePferd(rasseId, farbId, opt = {}) {
     else { body = mix(body, "#f1e2c8", .2 * FF); if (!C.head) head = body; else head = mix(head, "#f1e2c8", .2 * FF); if (pts && !C.stripe) pts = mix(pts, body, (/buckskin/.test(farbId) ? .85 : .55) * FF); } }
   const hoof = C.pattern === "tobiano" || ganzWeiss ? "#b8a88f" : (C.hoof || "#3b3531");
   const SW = "#f7f5f1", spotFarbe = C.spot || mix(body, pts || body, .35);
-  const dunkel = c => mix(c, "#1b1530", hexRgb(c).reduce((x, y) => x + y) / 3 > 225 ? 0.035 : 0.25);   /* Dome 12.12.2026: Weiß (ausgeschimmelt, Cremello) wird auf der Schattenseite nicht grau */
+  const dunkel = c => opt.hinten ? c : mix(c, "#1b1530", hexRgb(c).reduce((x, y) => x + y) / 3 > 225 ? 0.035 : 0.25);   /* Dome 12.12.2026: Weiß (ausgeschimmelt, Cremello) wird auf der Schattenseite nicht grau */
   const INK = "#090609";   // v492 (Dome): Kontur immer schwarz wie in Domes Zeichnung – bei allen Pferden
   const linie = INK;
   const dunkelWert = hexRgb(body).reduce((x, y) => x + y) / 3;
@@ -634,13 +645,20 @@ function zeichnePferd(rasseId, farbId, opt = {}) {
 
   // --- Rumpf ---
   const rumpf = merke([
-    P(0.2 * L, -H), P(0.32 * L, top + 1.2 + 0.6 * (k.sag || 0)), P(0.48 * L, top + 2.6 + (k.sag || 0)), P(0.66 * L, top + 1.4 + 0.7 * (k.sag || 0)),
-    P(0.8 * L, croupY - (hq - 1) * 8), ...(hhU ? [P(0.9 * L, croupY - (hq - 1) * 8 + (2.5 + k.croup * 3 + (hq - 1) * 8) * (hhU > 0 ? .2 : .56))] : []), P(L - 0.02 * H, croupY + 2.5 + k.croup * 3),
+    P(0.2 * L, -H), P(0.32 * L, top + 1.2 + 0.6 * (k.sag || 0) + fzM * .5 - fzD * .3), P(0.48 * L, top + 2.6 + (k.sag || 0) + TR * .018 * D + fzM * .7 - fzD * .45 - (k.ueber || 0) * .22), P((0.66 - fzM * .009) * L, top + 1.4 + 0.7 * (k.sag || 0) + fzM * .5 - fzD * .3 - (k.ueber || 0) * .55),
+    P((0.8 - fzM * .013) * L, croupY - (fzM ? -.25 * fzM : (hq - 1) * 8 + [0, .1, .5, 1, 1.6][fzD])), ...(hhU ? [P(0.9 * L, croupY - (hq - 1) * 8 + (2.5 + k.croup * 3 + (hq - 1) * 8) * (hhU > 0 ? .2 : .56))] : []), P(L - 0.02 * H, croupY + 2.5 + k.croup * 3 - [0, 0, .3, .6, 1][fzD]),
     P(L + 0.045 * H * hq + hhP(.012, .008) * H, top + 0.3 * D), P(L + 0.04 * H * hq + hhP(.034, .012) * H, top + 0.6 * D), P(L - 0.01 * H + hhP(.03, .014) * H, bottom - 0.05 * D),
-    P(0.8 * L, bottom + 0.015 * H), P(0.71 * L, bottom - 0.1 * D + TYP.bauch * (TYP.bauch < 0 ? 0.16 : 0.09) * D), P(0.55 * L, bottom - 0.02 * D + TYP.bauch * (TYP.bauch < 0 ? 0.1 : 0.13) * D),
-    P(0.32 * L, bottom + 1.5 + TYP.bauch * (TYP.bauch < 0 ? 1 : 0.11 * D)), P(0.15 * L, bottom + 0.5 + Math.max(0, TYP.bauch) * 0.04 * D), P(0.03 * L, bottom - 0.1 * D),
-    P(-0.055 * H - Math.max(0, TYP.bauch) * 2.5, top + 0.68 * D), P(-0.075 * H, top + 0.45 * D), P(-0.03 * H, top + 0.18 * D), P(0.08 * L, top + 0.03 * D),
+    P(0.8 * L, bottom + 0.015 * H + [0, .012, .028, .055, .085][fzD] * D), P(0.71 * L, bottom - 0.1 * D - MU * (FZ > 4 ? .012 : 0) * D + [0, 0, .012, .024, .034][fzD] * D + TYP.bauch * (TYP.bauch < 0 ? 0.16 : FZ ? .13 : 0.09) * D + TB * .32 * D), P(0.55 * L, bottom - 0.02 * D + TYP.bauch * (TYP.bauch < 0 ? 0.1 : 0.13) * D + TB * .365 * D),
+    P(0.32 * L, bottom + 1.5 + TYP.bauch * (TYP.bauch < 0 ? 1 : 0.11 * D) + TB * .25 * D), P(0.15 * L, bottom + 0.5 + Math.max(0, TYP.bauch) * 0.04 * D), P(0.03 * L, bottom - 0.1 * D),
+    P(-0.055 * H - Math.min(FZ ? .8 : 9, Math.max(0, TYP.bauch)) * 2.5, top + 0.68 * D), P(-0.075 * H, top + 0.45 * D), P(-0.03 * H, top + 0.18 * D), P(0.08 * L, top + 0.03 * D),
   ]);
+
+  const rumpfZ = (() => { 
+    if (!FZ || (FZ > 3 && FZ < 7)) return rumpf; const kl = kBasis.neck < .5, wf = kl ? .65 : 1, rY = rumpf[1].y,
+      wa = fzI([1.9, 1.5, 1.1, 0, 0, 0, .5, .9, 1.3]) * wf, w0 = -H + .3 - wa, hin = fzI([.7, .5, .3, 0, 0, 0, 0, 0, 0]), dr = fzM ? [[.262, .07], [.293, .38], [.328, .76], [.37, 1]] : [[.275, .03], [.325, .2], [.38, .52], [.44, .83], [.505, .98]],
+      z = [P(rumpf[0].x, -H + .8), P(.234 * L, w0 + .1), ...dr.map(([u, t], q) => P(u * L, w0 + ((fzD ? rumpf[2].y : rY) - w0) * t + (q === 3 ? hin : 0)))]; if (fzD) return [...z, P(.58 * L, rumpf[2].y * .7 + rumpf[3].y * .3), ...rumpf.slice(3)]; if (fzM < 3) return [...z, ...rumpf.slice(2)]; const h = fzM === 4 ? .5 : .28, cr = (a, b, c, d, t) => .5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t); let n = 0;
+    for (let i = 1; i < 4; i++) { const [a, b, c, d] = [rumpf[i - 1], rumpf[i], rumpf[i + 1], rumpf[i + 2]], N = 5; for (let j = 1; j < N; j++) { const t = j / N; if (cr(a.x, b.x, c.x, d.x, t) < .41 * L) continue; z.push(P(cr(a.x, b.x, c.x, d.x, t), cr(a.y, b.y, c.y, d.y, t) + (i === 3 && j > 1 ? 0 : n++ % 2 ? h * .5 : -h))); } z.push(P(c.x, c.y + (i === 3 ? 0 : n++ % 2 ? h * .5 : -h))); }
+    return [...z, ...rumpf.slice(5)]; })();
 
   // --- Hals + Kopf ---
   const Wn = P(0.22 * L, -H + 1), Cn = P(-0.07 * H, top + 0.42 * D);
@@ -737,7 +755,7 @@ function zeichnePferd(rasseId, farbId, opt = {}) {
   const kehleLen = Math.hypot(Cn.x - T.x, Cn.y - T.y);
   // Jungpferde mit Spielkopf: weicher, gerader Kehlgang wie beim gezeichneten Kopf (sonst wirkt der Hals wie ein dünner Stiel)
   const sanft = ekKehle || (stufe && ["fohlen", "jaehrling", "jungpferd"].includes(stufe));
-  const k1 = sanft ? add(add(T, mul(sub(Cn, T), 0.35)), mul(nOut, 0.06 * kehleLen)) : kehle1, k2 = sanft ? add(add(Cn, mul(sub(T, Cn), 0.35)), mul(nOut, 0.04 * kehleLen)) : kehle2;
+  const k1 = sanft ? add(add(T, mul(sub(Cn, T), 0.35)), mul(nOut, 0.06 * kehleLen + fzM * 1.5 - fzD * .7)) : kehle1, k2 = sanft ? add(add(Cn, mul(sub(T, Cn), 0.35)), mul(nOut, 0.04 * kehleLen + fzM * .5 - fzD * .8)) : kehle2;
   // Neuer Kopf (v429): Hals reicht bis unter die Backe – sonst bleibt zwischen Genick, Kopfhinterkante und Mähne eine Lücke (Ecke des alten Spielkopfs)
   const halsKopf = eigenKopf ? hp(0.3, 0.22) : hp(0.06, 0.2);
   const halsD = `M${f(Wn.x)},${f(Wn.y)}Q${f(crestCtrl.x)},${f(crestCtrl.y)} ${f(Pn.x)},${f(Pn.y)}L${f(halsKopf.x)},${f(halsKopf.y)}L${f(T.x)},${f(T.y)}C${f(k1.x)},${f(k1.y)} ${f(k2.x)},${f(k2.y)} ${f(Cn.x)},${f(Cn.y)}L${f(0.35 * L)},${f(top + 0.6 * D)}Z`;
@@ -756,7 +774,7 @@ function zeichnePferd(rasseId, farbId, opt = {}) {
     P(xc + 1.05 * w, bottom + 1), P(xc + 1.7 * w, bottom - 3), P(xc + 1.4 * w, bottom - 12),
   ]);
   const hinter = hx => scher(hx, [
-    P(0.7 * L, bottom - 12), P(0.79 * L, bottom + 0.015 * H), P(hx - 0.25 * w - hhP(.12, .16) * w, -0.72 * Lg), P(hx - 0.35 * w - hhP(.06, .1) * w, -0.62 * Lg),
+    P(0.7 * L, fzM > 1 ? bottom - .1 * D + TYP.bauch * .16 * D - 3 : bottom - 12 + TB * .27 * D), P(0.79 * L, bottom + 0.015 * H + [0, .012, .028, .055, .085][fzD] * D), P(hx - 0.25 * w - hhP(.12, .16) * w, -0.72 * Lg), P(hx - 0.35 * w - hhP(.06, .1) * w, -0.62 * Lg),
     P(hx - 0.7 * w, -0.53 * Lg), P(hx - 0.45 * w, -0.41 * Lg), P(hx - 0.42 * w, -0.2 * Lg), P(hx - 0.72 * w, -0.1 * Lg),
     P(hx - 0.9 * w, -hh + 0.5),
     P(hx + 0.4 * w, -hh + 0.5), P(hx + 0.92 * w, -0.08 * Lg), P(hx + 0.42 * w, -0.18 * Lg),
@@ -921,7 +939,7 @@ function zeichnePferd(rasseId, farbId, opt = {}) {
   if (liegt) merke([P(K.x - 1.2 * w, G), P(hx + 1.6 * w, G)]);
   const ptsFill = pts || body;
   const fern = liegt ? [] : [[glatt(vorderF), beinFillF], [glatt(hinterF), beinFillF], ...behF.map(b => [glatt(b), featherColF])];
-  const haupt = liegt ? [[halsD, body], [glatt(rumpf), body], [glatt(hinterLiegend), body], [glatt(vorderLiegend), body], [eckig(vorderLiegendUnten), ptsFill], ...(eigenKopf ? [] : [[glatt(kopf), head]])] : [[halsD, body], [glatt(rumpf), body], [glatt(vorderN), beinFill], [glatt(hinterN), beinFill],
+  const haupt = liegt ? [[halsD, body], [glatt(rumpfZ), body], [glatt(hinterLiegend), body], [glatt(vorderLiegend), body], [eckig(vorderLiegendUnten), ptsFill], ...(eigenKopf ? [] : [[glatt(kopf), head]])] : [[halsD, body], [glatt(rumpfZ), body], [glatt(vorderN), beinFill], [glatt(hinterN), beinFill],
     ...behN.map(b => [glatt(b), featherCol]), ...(eigenKopf ? [] : [[glatt(kopf), head]])];
   const umriss = (teile, farbe, sw = 3.6) =>
     `<g fill="${farbe}" stroke="${farbe}" stroke-width="${sw}" stroke-linejoin="round" vector-effect="non-scaling-stroke">` +
@@ -936,7 +954,7 @@ function zeichnePferd(rasseId, farbId, opt = {}) {
   let defs = `<clipPath id="cl-${uid}">${haupt.map(t => `<path d="${t[0]}"/>`).join("")}</clipPath>`;
   defs += `<clipPath id="ck-${uid}"><path d="${glatt(kopf)}"/></clipPath>`;
   if (!liegt) defs += `<clipPath id="cb-${uid}"><path d="${glatt(vorderN)}"/></clipPath>`;
-  defs += `<clipPath id="cr-${uid}"><path d="${halsD}"/><path d="${glatt(rumpf)}"/></clipPath>`;
+  defs += `<clipPath id="cr-${uid}"><path d="${halsD}"/><path d="${glatt(rumpfZ)}"/></clipPath>`;
   defs += `<clipPath id="cf-${uid}">${fern.map(t => `<path d="${t[0]}"/>`).join("")}</clipPath>`;
   if (pts) {
     defs += `<linearGradient id="lg-${uid}" gradientUnits="userSpaceOnUse" x1="0" y1="${f(-(0.72 + (C.russBein || 0)) * Lg)}" x2="0" y2="${f(-(0.32 + (C.russBein || 0)) * Lg)}"><stop offset=".15" stop-color="${body}"/><stop offset=".85" stop-color="${pts}"/></linearGradient>`;
@@ -967,9 +985,9 @@ function zeichnePferd(rasseId, farbId, opt = {}) {
       `<mask id="rwm-${uid}" maskUnits="userSpaceOnUse" ${bx}><g filter="url(#rw-${uid})">${PK}</g></mask>` +
       `<mask id="rwa-${uid}" maskUnits="userSpaceOnUse" ${bx}><g mask="url(#rwm-${uid})"><rect ${bx} fill="#fff" mask="url(#mk-${uid})"/></g></mask>`;
   }
-  if (C.pattern === "dapple" || C.pattern === "roan" || C.pattern === "fleck") defs += `<mask id="mk-${uid}" maskUnits="userSpaceOnUse" ${bx}><g filter="url(#wm6-${uid})"><path d="${halsD}" fill="#fff"/><path d="${glatt(rumpf)}" fill="#fff" transform="translate(0,-3)"/></g></mask><filter id="wm6-${uid}" filterUnits="userSpaceOnUse" ${bx}><feGaussianBlur stdDeviation="5"/></filter>`;
+  if (C.pattern === "dapple" || C.pattern === "roan" || C.pattern === "fleck") defs += `<mask id="mk-${uid}" maskUnits="userSpaceOnUse" ${bx}><g filter="url(#wm6-${uid})"><path d="${halsD}" fill="#fff"/><path d="${glatt(rumpfZ)}" fill="#fff" transform="translate(0,-3)"/></g></mask><filter id="wm6-${uid}" filterUnits="userSpaceOnUse" ${bx}><feGaussianBlur stdDeviation="5"/></filter>`;
   defs += `<filter id="wm-${uid}" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.3"/></filter>`;
-  defs += `<filter id="wb-${uid}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2"/></filter>`;
+  defs += `<filter id="wb-${uid}"${dunkelWert < 60 ? ` color-interpolation-filters="sRGB"` : ""} x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2"/></filter>`;
   let g = `<defs>${defs}</defs>`;
 
   // Beinabzeichen je Bein (v430): opt.beinAbz = { vn, vf, hn, hf } – vorn/hinten, nah = linke Seite (zum Betrachter), fern = rechte Seite
@@ -1014,7 +1032,7 @@ function zeichnePferd(rasseId, farbId, opt = {}) {
       const b = new Float32Array(PW * PH); for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) { let s = 0, c = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const yy = y + dy, xx = x + dx; if (yy >= 0 && xx >= 0 && yy < PH && xx < PW) { s += a[yy * PW + xx]; c++; } } b[y * PW + x] = s / c; }
       return (cache[k] = b); };
     /* Messpunkte am Spielpferd: Genick, Kehle, Bug, Widerrist, Kruppe, Schweifansatz, Sitzbein, Flanke, Gurtlage, Vorderknie, Vorderhuf, Sprunggelenk, Hinterhuf */
-    const R_ = rumpf, eig = [Pn, T, Cn, Wn, R_[4], R_[5], R_[6], R_[9], R_[13], P(fx, -0.46 * Lg), P(fx, -hh), P(hx + 0.3 * w, -0.5 * Lg), P(hx, -hh), ...[1 / 3, 2 / 3].map(s => { const u = 1 - s; return P(u * u * u * T.x + 3 * u * u * s * k1.x + 3 * u * s * s * k2.x + s * s * s * Cn.x, u * u * u * T.y + 3 * u * u * s * k1.y + 3 * u * s * s * k2.y + s * s * s * Cn.y); }), P(0.25 * Wn.x + 0.5 * crestCtrl.x + 0.25 * Pn.x, 0.25 * Wn.y + 0.5 * crestCtrl.y + 0.25 * Pn.y)].map(q => [q.x / H, q.y / H]);
+    const R_ = rumpf, eig = [Pn, T, Cn, Wn, R_[4], ...[5, 6, 9, 13].map(j => R_[j + (hhU ? 1 : 0)]), P(fx, -0.46 * Lg), P(fx, -hh), P(hx + 0.3 * w, -0.5 * Lg), P(hx, -hh), ...[1 / 3, 2 / 3].map(s => { const u = 1 - s; return P(u * u * u * T.x + 3 * u * u * s * k1.x + 3 * u * s * s * k2.x + s * s * s * Cn.x, u * u * u * T.y + 3 * u * u * s * k1.y + 3 * u * s * s * k2.y + s * s * s * Cn.y); }), P(0.25 * Wn.x + 0.5 * crestCtrl.x + 0.25 * Pn.x, 0.25 * Wn.y + 0.5 * crestCtrl.y + 0.25 * Pn.y)].map(q => [q.x / H, q.y / H]);
     const tps = (ziel, E = eig) => { const n = E.length, N = n + 3, A = [], U = r2 => r2 > 1e-9 ? r2 * Math.log(r2) : 0;
       for (let i = 0; i < N; i++) A.push(new Array(N + 2).fill(0));
       for (let i = 0; i < n; i++) { for (let j = 0; j < n; j++) A[i][j] = U((E[i][0] - E[j][0]) ** 2 + (E[i][1] - E[j][1]) ** 2);
@@ -1077,6 +1095,7 @@ function zeichnePferd(rasseId, farbId, opt = {}) {
 
   let tobiBand = null;   /* Beinweiß des Tobiano (Band), damit der Körperschatten es nicht grau färbt */
   // Hintere Beine
+  const felF = g.length; let felFz = 0, felN = 0, felNz = "";
   g += `<g>${umriss(fern, INK)}`;
   if (!liegt && opt.pangareK && PANGARE_NEU) { const ps = opt.pangareK === true ? 2 : opt.pangareK, art = pangareArt(C), pl = PANGARE_TON[art][ps - 1], pa = [.35, .7, .85][ps - 1], pe = C.points ? [.25, .38, .46][ps - 1] : [.4, .8, 1][ps - 1];   /* Innenseite der fernen Beine: bei schwarzen Beinen nur bis zum Karpal-/Sprunggelenk */
     g += `<defs><linearGradient id="pgf-${uid}" gradientUnits="userSpaceOnUse" x1="0" y1="${f(bottom - 0.05 * D)}" x2="0" y2="${f(bottom + pe * Lg)}"><stop offset="0" stop-color="${pl}" stop-opacity="${f(pa)}"/><stop offset=".55" stop-color="${pl}" stop-opacity="${f(pa * .8)}"/><stop offset="1" stop-color="${pl}" stop-opacity="${C.points ? 0 : f(pa * .6)}"/></linearGradient></defs><g clip-path="url(#cf-${uid})"><rect ${bx} fill="url(#pgf-${uid})"/></g>`; }
@@ -1090,6 +1109,7 @@ function zeichnePferd(rasseId, farbId, opt = {}) {
   if (splashD && !liegt) g += `<g clip-path="url(#cf-${uid})"><path d="${splashF || splashD}" fill="#f1eee8" fill-rule="evenodd"/></g>`;
   if (!liegt) { const sf = dunkel(C.stripe || C.points || body), wf = "#fbfaf6";   // v998 (Dome): das Weiß der fernen Beine (Abzeichen) blieb sonst grau – jetzt weiß wie bei den nahen Beinen
     g += zebraStreifen(fx2, "vf", sf) + zebraStreifen(hx2, "hf", sf) + beinWeiss(BA.vf, fx2, "vf", wf) + beinWeiss(BA.hf, hx2, "hf", wf); }
+  felFz = g.length;
   g += `<g stroke="${INK}" stroke-width="1.6" vector-effect="non-scaling-stroke">` +
     (liegt ? [] : [[huf(fx2), BA.vf], [huf(hx2), BA.hf]]).map(([h, st]) => `<path d="${eckig(h)}" fill="${hufFill(st, true)}" vector-effect="non-scaling-stroke"/>`).join("") + "</g></g>";
 
@@ -1098,10 +1118,10 @@ function zeichnePferd(rasseId, farbId, opt = {}) {
   if (!eigenKopf) g += ohr(add(Eb, P(4.5, 0.5)), dunkel(head), true);
 
   // Hauptkörper
-  g += `<g>${umriss(haupt, linie)}`;
+  felN = g.length; g += `<g>${umriss(haupt, linie)}`;
   // Überlagerungen
   g += `<g clip-path="url(#cl-${uid})">`;
-  const WEISS_MUSTER = ["tobiano", "overo", "tovero", "blanket", "snowcap", "sabino", "splash"], aalStrich = () => `<path d="${glatt([P(0.2 * L, -H + 0.5), P(0.42 * L, top + 2.5), P(0.62 * L, top + 1.6), P(0.82 * L, croupY), Tb], false)}" fill="none" stroke="${C.stripe}" stroke-width="2.6" stroke-linecap="round" opacity=".85"/>`;
+  const WEISS_MUSTER = ["tobiano", "overo", "tovero", "blanket", "snowcap", "sabino", "splash"], aalStrich = () => opt.hinten ? "" : `<path d="${glatt(FZ ? [P((FZ > 3 && FZ < 7 ? .2 : .226) * L, -H + 1.3), ...rumpfZ.slice(1, rumpfZ.length - rumpf.length + 5).map(p => P(p.x, p.y + 1)), P((rumpf[4].x + Tb.x) / 2, (rumpf[4].y + rumpf[5].y) / 2 + .3), Tb] : [P(0.2 * L, -H + 0.5), P(0.42 * L, top + 2.5), P(0.62 * L, top + 1.6), P(0.82 * L, croupY), Tb], false)}" fill="none" stroke="${C.stripe}" stroke-width="2.6" stroke-linecap="round" opacity=".85"/>`;
   if (C.stripe && !ganzWeiss && WEISS_MUSTER.includes(C.pattern)) g += aalStrich();   // v510 (Dome): bei Scheckungen vor dem Weiß – Aalstrich nur in den farbigen Flächen sichtbar
   // v440: Stichelhaare (feine weiße Punkte) mit weichem Übergang – Sabino-Ränder, Rabicano. inner = Flächen (SVG), weite = Breite des Saums
   let stN = 0;
@@ -1142,7 +1162,7 @@ function zeichnePferd(rasseId, farbId, opt = {}) {
     wl.push(P(maxX, 2));
     tobiBand = eckig(wl);
     g += `<path d="${eckig(wl)}" fill="#f7f5f1"/></g>`;
-    if (opt.tinte) {   // Dome 30.10.: reinerbiger Tobiano (To/To) – kleine runde Farbtupfer im Weiß („Tintenflecke“), manche verwaschen („Katzenpfoten“); eigener Zufall, ändert nichts am übrigen Muster
+    if (opt.tinte && zufall((opt.seed || rasseId) + "-tintenwahl")() < (opt.tinte >= 2 ? .7 : .1)) {   // Dome 30.10./24.12.: Tintenflecke, bei To/To häufiger als bei To/n (Anteile selbst gesetzt) – kleine runde Farbtupfer im Weiß („Tintenflecke“), manche verwaschen („Katzenpfoten“); eigener Zufall, ändert nichts am übrigen Muster
       const rt = zufall((opt.seed || rasseId) + "-tinte"), n = 5 + Math.floor(rt() * 7);
       let t = "<g>";
       for (let i = 0; i < n; i++) { const x = 0.08 * L + rt() * 0.84 * L, y = top + 0.15 * D + rt() * 0.75 * D, r = 1.6 + rt() * 2.6, matt = rt() < .3;
@@ -1258,7 +1278,7 @@ function zeichnePferd(rasseId, farbId, opt = {}) {
     g += `<g clip-path="url(#cr-${uid})" filter="url(#wm-${uid})">${t}</g>`;
   }
   // v444 Kombinationen (Dome): Roan unter einem anderen Muster (Stichelhaare in den farbigen Flecken), Tiger + Tobiano („Pintaloosa“: weiße Platten dazu)
-  if (opt.roanMix) g += `<g clip-path="url(#cr-${uid})">${stichel(`<path d="${halsD}" fill="#fff"/><path d="${glatt(rumpf)}" fill="#fff"/>`, 3, .9, 23)}${stichel(`<path d="${glatt(rumpf)}" fill="#fff"/>`, 3, .6, 29)}</g>`;
+  if (opt.roanMix) g += `<g clip-path="url(#cr-${uid})">${stichel(`<path d="${halsD}" fill="#fff"/><path d="${glatt(rumpfZ)}" fill="#fff"/>`, 3, .9, 23)}${stichel(`<path d="${glatt(rumpfZ)}" fill="#fff"/>`, 3, .6, 29)}</g>`;
   if (opt.tobianoMix) { const rt = zufall((opt.seed || rasseId) + "-pinta");
     const pl = klecks(rt, (0.4 + rt() * 0.15) * L, top + 0.25 * D, 0.22 * L, 0.6 * D, SW) + klecks(rt, 0.1 * L, -H - 6, 0.12 * L, 0.35 * D, SW) + (rt() < .6 ? klecks(rt, 0.85 * L, top + 0.35 * D, 0.12 * L, 0.4 * D, SW) : "");
     g += `<g filter="url(#wm-${uid})">${pl}</g>`; }
@@ -1271,7 +1291,7 @@ function zeichnePferd(rasseId, farbId, opt = {}) {
   const russMaske = russUnten && g.length > russPos ? `<defs><filter id="rwf-${uid}" filterUnits="userSpaceOnUse" ${bx} color-interpolation-filters="sRGB"><feColorMatrix values="0 0 -2.6 0 2.3 0 0 -2.6 0 2.3 0 0 -2.6 0 2.3 0 0 0 1 0"/></filter><mask id="rwm-${uid}" maskUnits="userSpaceOnUse" ${bx}><rect ${bx} fill="#fff"/><g filter="url(#rwf-${uid})">${g.slice(russPos)}</g></mask></defs><g mask="url(#rwm-${uid})">` : "";   /* weiße Flächen des Musters werden schwarz = dort keine Rußung */
   // v441 Leopard-Komplex (PLAN-SCHECKUNG.md Schritt 3): Lackschimmel (wird mit dem Alter heller, über Knochen bleibt es dunkel), Snowflake, Frost
   if (LP) {
-    const rl = zufall((opt.seed || rasseId) + "-lp"), koerper = `<path d="${halsD}" fill="#fff"/><path d="${glatt(rumpf)}" fill="#fff"/>`;
+    const rl = zufall((opt.seed || rasseId) + "-lp"), koerper = `<path d="${halsD}" fill="#fff"/><path d="${glatt(rumpfZ)}" fill="#fff"/>`;
     if (LP.lack > 0 && LACK_NEU) {   // Dome 30.10. (Foto Varnish Roan): fast weißer Körper, die Farbe bleibt als Flecken über den Knochenpunkten (Schulter, Widerrist, Ellbogen, Hüfte, Flanke/Knie), Beine und Kopf bleiben farbig
       const sc = 1 - 0.3 * Math.min(1, LP.lack), rb = [[0.1, top + 0.32 * D, 0.1, 0.26], [0.33, top + 0.08 * D, 0.11, 0.12], [0.2, bottom - 0.1 * D, 0.09, 0.2], [0.8, top + 0.18 * D, 0.13, 0.26], [0.72, bottom - 0.3 * D, 0.12, 0.3], [0.5, top + 0.62 * D, 0.07, 0.14]]
         .map(([x, y, rx, ry]) => `<ellipse cx="${f((x + (rl() - .5) * .04) * L)}" cy="${f(y)}" rx="${f(rx * sc * L)}" ry="${f(ry * sc * D)}" fill="#000" opacity="${f(0.75 + rl() * 0.25)}"/>`).join("");
@@ -1344,7 +1364,7 @@ function zeichnePferd(rasseId, farbId, opt = {}) {
     const st = Math.max(0, Math.min(3, (opt.aepfelStufe != null ? opt.aepfelStufe : 1) | 0)), W = [11, 10, 9, 8][st], H2 = W * .875, R = [2.5, 2.7, 2.9, 3][st], A = Math.min(.97, [.3, .5, .72, .95][st] * (C.russI || 1) * (L => L < .75 ? Math.max(.35, L / .75) : 1 + 3 * (L - .75))(/^#[0-9a-f]{6}$/i.test(C.body) ? (parseInt(C.body.slice(1, 3), 16) + parseInt(C.body.slice(3, 5), 16) + parseInt(C.body.slice(5, 7), 16)) / 765 : .75)) /* Stärke nach Helligkeit der Grundfarbe (Dome 14.12.): dunkel schwächer, sehr hell stärker, Nr 48 (Helligkeit ≈ .75) bleibt unverändert */, li = C.russ ? body : mix(body, "#ffffff", .38);   /* bei Rußung: Äppel = originale Fellfarbe, die der Ruß nicht dunkel macht (Dome 14.12.) */   /* sehr helle Grundfarben (Isabell): Äppel etwas dunkler, sonst unsichtbar */   /* bei Ruß scheint die helle Grundfarbe durch */
     g += `<defs><radialGradient id="ag-${uid}"><stop offset="0" stop-color="${li}" stop-opacity=".95"/><stop offset=".55" stop-color="${li}" stop-opacity=".7"/><stop offset="1" stop-color="${li}" stop-opacity="0"/></radialGradient>` +
       `<pattern id="ap-${uid}" patternUnits="userSpaceOnUse" width="${W}" height="${f(H2)}"><circle cx="${W / 2}" cy="${f(H2 / 2)}" r="${R}" fill="url(#ag-${uid})"/><circle cx="0" cy="0" r="${R - .3}" fill="url(#ag-${uid})"/><circle cx="${W}" cy="0" r="${R - .3}" fill="url(#ag-${uid})"/><circle cx="0" cy="${f(H2)}" r="${R - .3}" fill="url(#ag-${uid})"/><circle cx="${W}" cy="${f(H2)}" r="${R - .3}" fill="url(#ag-${uid})"/></pattern>` +
-      `<filter id="aw-${uid}" filterUnits="userSpaceOnUse" ${bx}><feGaussianBlur stdDeviation="5"/></filter><mask id="am-${uid}" maskUnits="userSpaceOnUse" ${bx}><g filter="url(#aw-${uid})"><path d="${halsD}" fill="#fff"/><path d="${glatt(rumpf)}" fill="#fff" transform="translate(0,-3)"/></g></mask><mask id="am2-${uid}" maskUnits="userSpaceOnUse" ${bx}><g filter="url(#aw-${uid})"><path d="${halsD}" fill="#fff"/><path d="${glatt(rumpf)}" fill="#fff" transform="translate(0,-3)"/>${C.russRippe ? `<ellipse cx="${f(minX + (maxX - minX) * .6)}" cy="${f(minY * .58)}" rx="${f((maxX - minX) * .15)}" ry="${f(-minY * .1)}" fill="#000" opacity="${C.russRippe}"/>` : ""}</g></mask></defs>` +
+      `<filter id="aw-${uid}" filterUnits="userSpaceOnUse" ${bx}><feGaussianBlur stdDeviation="5"/></filter><mask id="am-${uid}" maskUnits="userSpaceOnUse" ${bx}><g filter="url(#aw-${uid})"><path d="${halsD}" fill="#fff"/><path d="${glatt(rumpfZ)}" fill="#fff" transform="translate(0,-3)"/></g></mask><mask id="am2-${uid}" maskUnits="userSpaceOnUse" ${bx}><g filter="url(#aw-${uid})"><path d="${halsD}" fill="#fff"/><path d="${glatt(rumpfZ)}" fill="#fff" transform="translate(0,-3)"/>${C.russRippe ? `<ellipse cx="${f(minX + (maxX - minX) * .6)}" cy="${f(minY * .58)}" rx="${f((maxX - minX) * .15)}" ry="${f(-minY * .1)}" fill="#000" opacity="${C.russRippe}"/>` : ""}</g></mask></defs>` +
       `<g clip-path="url(#cr-${uid})">${C.russ ? `<rect ${bx} fill="${C.russ}" mask="url(#am2-${uid})" opacity="${f(aepDark = Math.min(.7, A * .42 + .16))}"/>` : ""}<rect ${bx} fill="url(#ap-${uid})" mask="url(#am-${uid})" opacity="${C.russ ? f(Math.min(1, Math.max(.5, A * 1.6))) : A}"/></g>`;   /* Rußung: Ruß dunkelt die Fläche, die Äppel sind die Stellen, wo die originale Fellfarbe stehen bleibt */
   }
   if (MG > 0) g += `<rect ${bx} fill="url(#mt-${uid})"/>`;
@@ -1370,6 +1390,7 @@ function zeichnePferd(rasseId, farbId, opt = {}) {
     `<pattern id="rp-${uid}" patternUnits="userSpaceOnUse" width="12" height="10.5"><circle cx="6" cy="5.25" r="4.6" fill="url(#rg-${uid})"/><circle cx="0" cy="0" r="4.2" fill="url(#rg-${uid})"/><circle cx="12" cy="0" r="4.2" fill="url(#rg-${uid})"/><circle cx="0" cy="10.5" r="4.2" fill="url(#rg-${uid})"/><circle cx="12" cy="10.5" r="4.2" fill="url(#rg-${uid})"/></pattern>` +
     `<linearGradient id="rbm-${uid}" gradientUnits="userSpaceOnUse" x1="0" y1="${f(top + 0.1 * D)}" x2="0" y2="${f(top + 0.8 * D)}"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".3" stop-color="#fff" stop-opacity="1"/><stop offset=".6" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="rb-${uid}" maskUnits="userSpaceOnUse" ${bx}><rect ${bx} fill="url(#rbm-${uid})"/></mask></defs>` +
     `<g clip-path="url(#cr-${uid})"><rect ${bx} fill="url(#rv-${uid})"/><ellipse cx="${f(0.88 * L)}" cy="${f(top + 0.45 * D)}" rx="${f(0.2 * L)}" ry="${f(0.5 * D)}" fill="url(#rh-${uid})"/><ellipse cx="${f(0.1 * L)}" cy="${f(top + 0.3 * D)}" rx="${f(0.14 * L)}" ry="${f(0.4 * D)}" fill="url(#rh-${uid})" opacity=".7"/>${C.russS ? `<ellipse cx="${f(0.47 * L)}" cy="${f(top + 0.2 * D)}" rx="${f(0.13 * L)}" ry="${f(0.2 * D)}" fill="url(#rh-${uid})" opacity="${C.russS}"/>` : ""}<filter id="rf-${uid}" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="11"/></filter><g filter="url(#rf-${uid})"><rect ${bx} fill="url(#rp-${uid})" opacity="${C.russP == null ? 1 : Math.min(1, C.russP)}" mask="url(#rb-${uid})"/></g></g><path d="${halsD}" fill="${C.russ}" opacity="${(.45 * (C.russN == null ? 1 : C.russN)).toFixed(2)}"/>`;
+  if (C.russ && !opt.hellKopf && C.russZ & 2) g += `<defs><filter id="hn-${uid}" filterUnits="userSpaceOnUse" ${bx}><feGaussianBlur stdDeviation="5"/></filter></defs><g clip-path="url(#cr-${uid})"><polygon points="${KOERPER_ZONEN.nacken.map(q => f(minX + q[0] * (maxX - minX)) + "," + f(minY + q[1] * (-minY))).join(" ")}" fill="${body}" filter="url(#hn-${uid})"/></g>`;   /* 24.12.: Genick-Aufhellung auch auf dem Hals, sonst Kante zwischen Kopf und Hals */
   if (C.russ && C.russK != null) g += `</g>`;
   if (russMaske) g += "</g>";
     // v912 (Dome 30.10.): Rußung = Verlauf von oben (Hals, Rücken, Kruppe am dunkelsten) mit Ringen im Übergang zum hellen Bauch (Foto-Vorbild) – vorher einzelne Ovale mit hellen Lücken
@@ -1410,14 +1431,14 @@ function zeichnePferd(rasseId, farbId, opt = {}) {
       const cx = poly.reduce((s, v) => s + v[0], 0) / poly.length, cy = poly.reduce((s, v) => s + v[1], 0) / poly.length, sh = poly.map(v => f(cx + (v[0] - cx) * .8) + "," + f(cy + (v[1] - cy) * .8)).join(" ");
       net += `<polygon points="${poly.map(v => f(v[0]) + "," + f(v[1])).join(" ")}" fill="none" stroke="${da}" stroke-opacity="${Math.min(.9, P.n * a * (1 + 1.1 * rk)).toFixed(2)}" stroke-width="1.1" stroke-linejoin="round"/>`;
       lit += `<polygon points="${sh}" fill="${li}" fill-opacity="${Math.min(.85, P.a * a * (1 + .7 * rk)).toFixed(2)}" stroke="${li}" stroke-opacity="${Math.min(.6, P.a * a * .6 * (1 + .7 * rk)).toFixed(2)}" stroke-width="2.2" stroke-linejoin="round"/>`; }
-    g += `<defs><filter id="ab3-${uid}" filterUnits="userSpaceOnUse" ${bx}><feGaussianBlur stdDeviation=".7"/></filter><filter id="aw3-${uid}" filterUnits="userSpaceOnUse" ${bx}><feGaussianBlur stdDeviation="4"/></filter><mask id="am3-${uid}" maskUnits="userSpaceOnUse" ${bx}><g filter="url(#aw3-${uid})"><path d="${halsD}" fill="#fff"/><path d="${glatt(rumpf)}" fill="#fff" transform="translate(0,-3)"/></g></mask></defs><g clip-path="url(#cr-${uid})"><g mask="url(#am3-${uid})"><g filter="url(#ab3-${uid})">${net}${lit}</g></g></g>`;
+    g += `<defs><filter id="ab3-${uid}" filterUnits="userSpaceOnUse" ${bx}><feGaussianBlur stdDeviation=".7"/></filter><filter id="aw3-${uid}" filterUnits="userSpaceOnUse" ${bx}><feGaussianBlur stdDeviation="4"/></filter><mask id="am3-${uid}" maskUnits="userSpaceOnUse" ${bx}><g filter="url(#aw3-${uid})"><path d="${halsD}" fill="#fff"/><path d="${glatt(rumpfZ)}" fill="#fff" transform="translate(0,-3)"/></g></mask></defs><g clip-path="url(#cr-${uid})"><g mask="url(#am3-${uid})"><g filter="url(#ab3-${uid})">${net}${lit}</g></g></g>`;
   } else if (opt.aepfelStufe != null && !C.pattern && !C.grau && opt.aepfelArt === 4) {   /* Art 4 „Rauschen“: SVG-Filter feTurbulence, Linien der Höhenlinien = Netz, Hügel = helle Zellen */
     const st = Math.max(0, Math.min(3, opt.aepfelStufe | 0)), fq = [.1, .11, .12, .13][st], sd = ((opt.seed || rasseId) + "").split("").reduce((s, c) => s + c.charCodeAt(0), 0) % 90 + 1;
     const li = mix(C.russ ? mix(C.body, "#ffffff", .1) : body, "#ffffff", .2), da = mix(body, "#000000", .72), rgb = h => [1, 3, 5].map(i => (parseInt(h.slice(i, i + 2), 16) / 255).toFixed(3)), L = rgb(li), Dk = rgb(da);
     g += `<defs><filter id="at4-${uid}" filterUnits="userSpaceOnUse" ${bx} color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="${fq} ${fq * 1.25}" numOctaves="2" seed="${sd}" result="n"/>` +
       `<feColorMatrix in="n" type="matrix" values="0 0 0 0 ${Dk[0]} 0 0 0 0 ${Dk[1]} 0 0 0 0 ${Dk[2]} 1 0 0 0 0" result="r1"/><feComponentTransfer in="r1" result="net"><feFuncA type="table" tableValues="0 0 0 0 0 0 0 0 .1 .6 .9 .6 .1 0 0 0 0 0 0 0 0"/></feComponentTransfer>` +
       `<feColorMatrix in="n" type="matrix" values="0 0 0 0 ${L[0]} 0 0 0 0 ${L[1]} 0 0 0 0 ${L[2]} 1 0 0 0 0" result="r2"/><feComponentTransfer in="r2" result="lit"><feFuncA type="table" tableValues="0 0 0 0 0 0 0 0 0 0 .05 .15 .25 .32 .35 .35 .35 .35 .35 .35 .35"/></feComponentTransfer><feMerge><feMergeNode in="lit"/><feMergeNode in="net"/></feMerge></filter>` +
-      `<linearGradient id="af4-${uid}" gradientUnits="userSpaceOnUse" x1="0" y1="${f(top + .42 * D)}" x2="0" y2="${f(top + .72 * D)}"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><filter id="aw4-${uid}" filterUnits="userSpaceOnUse" ${bx}><feGaussianBlur stdDeviation="4"/></filter><mask id="am4-${uid}" maskUnits="userSpaceOnUse" ${bx}><g filter="url(#aw4-${uid})"><path d="${halsD}" fill="url(#af4-${uid})"/><path d="${glatt(rumpf)}" fill="url(#af4-${uid})" transform="translate(0,-3)"/></g></mask></defs><g clip-path="url(#cr-${uid})"><rect ${bx} fill="#000" filter="url(#at4-${uid})" mask="url(#am4-${uid})" opacity="${[.55, .7, .85, 1][st]}"/></g>`;
+      `<linearGradient id="af4-${uid}" gradientUnits="userSpaceOnUse" x1="0" y1="${f(top + .42 * D)}" x2="0" y2="${f(top + .72 * D)}"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><filter id="aw4-${uid}" filterUnits="userSpaceOnUse" ${bx}><feGaussianBlur stdDeviation="4"/></filter><mask id="am4-${uid}" maskUnits="userSpaceOnUse" ${bx}><g filter="url(#aw4-${uid})"><path d="${halsD}" fill="url(#af4-${uid})"/><path d="${glatt(rumpfZ)}" fill="url(#af4-${uid})" transform="translate(0,-3)"/></g></mask></defs><g clip-path="url(#cr-${uid})"><rect ${bx} fill="#000" filter="url(#at4-${uid})" mask="url(#am4-${uid})" opacity="${[.55, .7, .85, 1][st]}"/></g>`;
   } else if (opt.aepfelStufe != null && !C.pattern && !C.grau && opt.aepfelArt === 2) {   /* Art 2 „Ringe“ (Fotos Nr 13/38): verschieden große helle Zellen in einem dunklen Netz, Stufe = Zellgröße und Netz-Stärke */
     const st = Math.max(0, Math.min(3, opt.aepfelStufe | 0)), P = [{ s: 13, n: .3 }, { s: 12, n: .4 }, { s: 11, n: .5 }, { s: 10, n: .6 }][st];
     const ra = zufall((opt.seed || rasseId) + "-aep2"), li = mix(C.russ ? mix(C.body, "#ffffff", .1) : body, "#ffffff", .16), da = mix(body, "#000000", .7); let ring = "", row = 0;
@@ -1425,11 +1446,11 @@ function zeichnePferd(rasseId, farbId, opt = {}) {
       const fy = y > top + 0.5 * D ? 1 - (y - (top + 0.5 * D)) / (0.28 * D) : 1; if (ra() > fy) continue;
       const cx = x + (ra() - .5) * P.s * .5, cy = y + (ra() - .5) * P.s * .4, rx = P.s * .5 * (.8 + ra() * .45), ry = rx * (.62 + ra() * .2);
       ring += `<ellipse cx="${f(cx)}" cy="${f(cy)}" rx="${f(rx)}" ry="${f(ry)}" fill="url(#ar-${uid})" stroke="${da}" stroke-opacity="${P.n}" stroke-width="1"/>`; }
-    g += `<defs><radialGradient id="ar-${uid}"><stop offset="0" stop-color="${li}" stop-opacity=".6"/><stop offset=".7" stop-color="${li}" stop-opacity=".42"/><stop offset="1" stop-color="${li}" stop-opacity=".03"/></radialGradient><filter id="aw2-${uid}" filterUnits="userSpaceOnUse" ${bx}><feGaussianBlur stdDeviation="4"/></filter><filter id="ab2-${uid}" filterUnits="userSpaceOnUse" ${bx}><feGaussianBlur stdDeviation=".5"/></filter><mask id="am2-${uid}" maskUnits="userSpaceOnUse" ${bx}><g filter="url(#aw2-${uid})"><path d="${halsD}" fill="#fff"/><path d="${glatt(rumpf)}" fill="#fff" transform="translate(0,-3)"/></g></mask></defs><g clip-path="url(#cr-${uid})"><g mask="url(#am2-${uid})"><g filter="url(#ab2-${uid})">${ring}</g></g></g>`;
+    g += `<defs><radialGradient id="ar-${uid}"><stop offset="0" stop-color="${li}" stop-opacity=".6"/><stop offset=".7" stop-color="${li}" stop-opacity=".42"/><stop offset="1" stop-color="${li}" stop-opacity=".03"/></radialGradient><filter id="aw2-${uid}" filterUnits="userSpaceOnUse" ${bx}><feGaussianBlur stdDeviation="4"/></filter><filter id="ab2-${uid}" filterUnits="userSpaceOnUse" ${bx}><feGaussianBlur stdDeviation=".5"/></filter><mask id="am2-${uid}" maskUnits="userSpaceOnUse" ${bx}><g filter="url(#aw2-${uid})"><path d="${halsD}" fill="#fff"/><path d="${glatt(rumpfZ)}" fill="#fff" transform="translate(0,-3)"/></g></mask></defs><g clip-path="url(#cr-${uid})"><g mask="url(#am2-${uid})"><g filter="url(#ab2-${uid})">${ring}</g></g></g>`;
   }
   // v464 (Dome): Bauchschatten läuft weich in die nahen Beine aus (vorher harte Kante an der Rumpflinie) – nur unterhalb des Rumpfs, oben so dunkel wie der Schatten dort
   if (!liegt) g += `<defs><linearGradient id="bs-${uid}" gradientUnits="userSpaceOnUse" x1="0" y1="${f(bottom - 0.05 * D)}" x2="0" y2="${f(bottom * 0.55)}"><stop offset="0" stop-color="${schatten}" stop-opacity=".55"/><stop offset="1" stop-color="${schatten}" stop-opacity="0"/></linearGradient>` +
-    `<mask id="bm-${uid}" maskUnits="userSpaceOnUse" ${bx}><g filter="url(#bf-${uid})"><path d="${glatt(vorderN)}" fill="#fff"/><path d="${glatt(hinterN)}" fill="#fff"/><path d="${glatt(rumpf)}" fill="#000"/></g></mask><filter id="bf-${uid}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="${f(0.06 * D)}"/></filter></defs>` +
+    `<mask id="bm-${uid}" maskUnits="userSpaceOnUse" ${bx}><g filter="url(#bf-${uid})"><path d="${glatt(vorderN)}" fill="#fff"/><path d="${glatt(hinterN)}" fill="#fff"/><path d="${glatt(rumpfZ)}" fill="#000"/></g></mask><filter id="bf-${uid}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="${f(0.06 * D)}"/></filter></defs>` +
     bwG + wsG + `<g mask="url(#bm-${uid})"><rect ${bx} fill="url(#bs-${uid})"/></g>` + wsZ + bwZ;
   if (!liegt && opt.pangareK && PANGARE_NEU) { const ps = opt.pangareK === true ? 2 : opt.pangareK, art = pangareArt(C), T = PANGARE_TON[art], pl = T[ps - 1], rx = rumpf.map(q => q.x), r0 = Math.min(...rx), rw = Math.max(...rx) - r0;
     /* Partien im Rumpfmaß (0-1 von Brust bis Sitzbein, 0-1 von Rücken bis Bauch): [Form, Deckkraft je Stufe, Weichheit] – nach Fotos: Flanke zuerst, dann Bauch/Achsel, zuletzt Oberschenkelrückseite, Brust und Unterhals */
@@ -1444,11 +1465,12 @@ function zeichnePferd(rasseId, farbId, opt = {}) {
     const wf = [...new Set(Object.values(pz).map(z => z[2]))].map(w => `<filter id="pw${Math.round(w * 1000)}-${uid}" filterUnits="userSpaceOnUse" ${bx}><feGaussianBlur stdDeviation="${f(w * D)}"/></filter>`).join("");
     const be = C.points ? [.12, .3, .42][ps - 1] : [.3, .8, 1][ps - 1], bo = C.points ? [0, .25, .4][ps - 1] : [.15, .5, .8][ps - 1];   /* nahe Beine außen: Fuchs nach unten heller, bei schwarzen Beinen nur ein Hauch bis zum Gelenk */
     g += `<defs>${wf}<linearGradient id="pg-${uid}" gradientUnits="userSpaceOnUse" x1="0" y1="${f(bottom)}" x2="0" y2="${f(bottom + be * Lg)}"><stop offset="0" stop-color="${pl}" stop-opacity="0"/><stop offset=".6" stop-color="${pl}" stop-opacity="${f(bo)}"/><stop offset="1" stop-color="${pl}" stop-opacity="${C.points ? 0 : f(bo)}"/></linearGradient>` +
-      `<clipPath id="pgc-${uid}"><path d="${glatt(rumpf)}"/><path d="${glatt(vorderN)}"/><path d="${glatt(hinterN)}"/></clipPath></defs>${bwG}<g clip-path="url(#pgc-${uid})"><rect ${bx} fill="url(#pg-${uid})"/>${pp}</g>${bwZ}`; }
+      `<clipPath id="pgc-${uid}"><path d="${glatt(rumpfZ)}"/><path d="${glatt(vorderN)}"/><path d="${glatt(hinterN)}"/></clipPath></defs>${bwG}<g clip-path="url(#pgc-${uid})"><rect ${bx} fill="url(#pg-${uid})"/>${pp}</g>${bwZ}`; }
   if (C.grau > 0 && C.grau < 1) { const ga = Math.min(.55, 1.4 * C.grau) * (1 - C.grau) * 1.6;   /* 20.12.2026 (Dome): beim Ausschimmeln hellen Achsel, Flanke und Bauch zuerst auf (am stärksten im mittleren Stadium) */
     g += `<defs><filter id="gz-${uid}" filterUnits="userSpaceOnUse" ${bx}><feGaussianBlur stdDeviation="5"/></filter></defs><g clip-path="url(#cr-${uid})"><g filter="url(#gz-${uid})">${zonePoly("achsel", 1.1, "#f3f1ed", ga)}${zonePoly("flanke", 1.15, "#f3f1ed", ga)}${zonePoly("bauch", 1, "#f3f1ed", ga * .8)}</g></g>`; }
-  if (splashD) g += `<defs><clipPath id="spc-${uid}"><path d="${halsD}"/><path d="${glatt(rumpf)}"/>${liegt ? "" : `<path d="${glatt(vorderN)}"/><path d="${glatt(hinterN)}"/>`}</clipPath><mask id="spw-${uid}" maskUnits="userSpaceOnUse" ${bx}><path d="${splashD}" fill="#fff" fill-rule="evenodd"/>${splashH ? `<path d="${splashH}" fill="#fff"/>` : ""}${splashI}</mask></defs><g clip-path="url(#spc-${uid})"><g mask="url(#spw-${uid})"><rect ${bx} fill="#fbfaf6" data-splv="${splV}"/><rect ${bx} fill="url(#sh-${uid})" opacity=".05"/></g></g>`;
+  if (splashD) g += `<defs><clipPath id="spc-${uid}"><path d="${halsD}"/><path d="${glatt(rumpfZ)}"/>${liegt ? "" : `<path d="${glatt(vorderN)}"/><path d="${glatt(hinterN)}"/>`}</clipPath><mask id="spw-${uid}" maskUnits="userSpaceOnUse" ${bx}><path d="${splashD}" fill="#fff" fill-rule="evenodd"/>${splashH ? `<path d="${splashH}" fill="#fff"/>` : ""}${splashI}</mask></defs><g clip-path="url(#spc-${uid})"><g mask="url(#spw-${uid})"><rect ${bx} fill="#fbfaf6" data-splv="${splV}"/><rect ${bx} fill="url(#sh-${uid})" opacity=".05"/></g></g>`;
   g += `</g>`;
+  if (opt.hinten) felNz = g.slice(felN) + "</g>";
   // v688 (Dome 23.10.): gewaschenes Pferd (Shampoo, Öl) glänzt – weiche Lichtflächen auf Rücken, Schulter, Kruppe und Bauchlinie, nur wenn kaum Schmutz drauf ist
   if (opt.fellGlanz && !(opt.dreck > 20)) {
     const gs = dunkelWert < 90 ? 0.5 : dunkelWert < 170 ? 0.42 : 0.3;
@@ -1484,11 +1506,81 @@ function zeichnePferd(rasseId, farbId, opt = {}) {
   g += inkFein(`M${f(0.2 * L)},${f(-H + 7)}Q${f(0.16 * L)},${f(top + 0.62 * D)} ${f(0.02 * L)},${f(top + 0.82 * D)}`, 1.3, 'opacity=".7"');
   g += inkFein(`M${f(fx + 1.4 * w)},${f(bottom - 7)}Q${f(fx + 1.8 * w)},${f(bottom - 1)} ${f(fx + 1.3 * w)},${f(bottom + 3)}`, 1.2, 'opacity=".6"');
   g += inkFein(`M${f(0.7 * L)},${f(top + 0.22 * D)}Q${f(0.9 * L)},${f(top + 0.35 * D)} ${f(hx - 0.08 * L)},${f(bottom + 1)}`, 1.3, 'opacity=".7"');
-  g += inkFein(`M${f(0.62 * L)},${f(bottom - 0.3 * D)}Q${f(0.66 * L)},${f(bottom - 0.12 * D)} ${f(0.63 * L)},${f(bottom - 2)}`, 1.1, 'opacity=".45"');
+  if (!FZ || (FZ > 4 && FZ < 8 && MU < .3)) g += inkFein(`M${f(0.62 * L)},${f(bottom - 0.3 * D)}Q${f(0.66 * L)},${f(bottom - 0.12 * D)} ${f(0.63 * L)},${f(bottom - 2)}`, 1.1, 'opacity=".45"');
   if (!liegt) g += inkFein(`M${f(sx(fx, fx - 0.5 * w, -0.47 * Lg))},${f(-0.47 * Lg)}l${f(0.6 * w)},0`, 1.1, 'opacity=".55"');
   if (!liegt) g += inkFein(`M${f(sx(hx, hx + 0.3 * w, -0.54 * Lg))},${f(-0.54 * Lg)}l${f(0.6 * w)},${f(-1)}`, 1.1, 'opacity=".55"');
   if (!eigenKopf) g += inkFein(`M${f(hp(0.34, 0.2).x)},${f(hp(0.34, 0.2).y)}Q${f(hp(0.52, 0.4).x)},${f(hp(0.52, 0.4).y)} ${f(hp(0.3, 0.47 * hw * jw).x)},${f(hp(0.3, 0.47 * hw * jw).y)}`, 1.4, 'opacity=".75"');
   // Körpertyp-Details
+  if (!liegt && MU) {   /* Trainingsmuskeln nach dem Muskelbild (Dome 24.12.): MU 0 bis 1, Fett und Hungern blenden sie aus */
+    const X = u => f(u * L), Y = t => f(top + t * D), dk = dunkelWert < 60, wm = dk && hexRgb(body)[0] - hexRgb(body)[2] > 12, ws = dunkelWert > 200, sc = dk ? '#000000' : ws ? mix(body, '#2b2240', .3) : schatten, lc = wm ? mix(body, '#e0b48c', .5) : dk ? '#8d97b0' : licht, rd = v => Math.round(v * MU * 1000) / 1000;
+    const bg = (u1, t1, u2, t2, u3, t3, u4, t4) => 'M' + X(u1) + ',' + Y(t1) + 'C' + X(u2) + ',' + Y(t2) + ' ' + X(u3) + ',' + Y(t3) + ' ' + X(u4) + ',' + Y(t4);
+    const st = (d, c, w, o, tr) => '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="' + w + '" stroke-linecap="round" opacity="' + rd(o) + '"' + (tr ? ' transform="translate(' + tr + ')"' : '') + '/>';
+    let we = '', su = '', ln = ''; const furche = (d, o, dx, dy) => { we += st(d, sc, 2.6, o * (wm ? .8 : dk ? 1.3 : .75), f(dx * .8) + ',' + f(dy * .8)) + st(d, lc, 2.6, o * (dk ? .4 : ws ? 0 : .75), f(-dx * 1.6) + ',' + f(-dy * 1.6)); ln += (dk ? st(d, lc, .6, o * .1) : '') + inkFein(d, 1, 'opacity="' + rd(o) + '"'); };
+    const wb = (u, t, rx, ry, rot, o) => { su += '<ellipse cx="' + X(u) + '" cy="' + Y(t) + '" rx="' + f(rx * L) + '" ry="' + f(ry * D) + '" transform="rotate(' + rot + ' ' + X(u) + ' ' + Y(t) + ')" fill="' + lc + '" opacity="' + rd(o * (dk ? .4 : 1)) + '"/>'; };
+    /* weiche Wölbungen: Rückenmuskel, Schulter, Kruppe, Hinterbacke */
+    wb(.5, .1, .17, .055, 2, .42); wb(.12, .4, .05, .2, 24, .32);
+    furche(bg(.168, .2, .15, .34, .11, .46, .07, .58), .3, .8, .5);             /* Schulterblatt: Rinne zwischen den Schultermuskeln */
+    furche(bg(.212, .4, .238, .56, .226, .74, .172, .87), .5, 1.2, .2);          /* Hinterrand des Trizeps */
+    we += st(bg(.27, .6, .33, .47, .4, .33, .52, .27), sc, 4, ws ? .13 : .2);              /* Unterrand des breiten Rückenmuskels, nur Schatten */
+    if (FZ > 3) furche(bg(.664, .25, .668, .46, .63, .68, .5, .84), .42, 1.1, .5);   /* Hinterrand des äußeren Bauchmuskels */
+    furche('M' + f(fx + .3 * w) + ',' + f(-.8 * Lg) + 'Q' + f(fx + .42 * w) + ',' + f(-.66 * Lg) + ' ' + f(fx + .2 * w) + ',' + f(-.54 * Lg), .26, .6, .1);   /* Unterarm */
+    const Hu = mid(T, Cn); furche('M' + f(Hu.x + 3.5) + ',' + f(Hu.y) + 'Q' + f(mid(Hu, Cn).x + 8) + ',' + f(mid(Hu, Cn).y - 6) + ' ' + X(.045) + ',' + Y(.26), .34, .5, .8);   /* Arm-Kopf-Muskel am Hals */
+    g += '<filter id="mua-' + uid + '" color-interpolation-filters="sRGB" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="1.3"/></filter><filter id="mub-' + uid + '" color-interpolation-filters="sRGB" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3.4"/></filter><g clip-path="url(#cl-' + uid + ')">' + wsG + '<g filter="url(#mub-' + uid + ')">' + su + '</g><g filter="url(#mua-' + uid + ')">' + we + '</g>' + wsZ + ln + '</g>';
+  }
+  if (!liegt && FZ && HHZ != null && HF) {   /* Hinterhand nach Domes Muskelbild (24.12.): u = Rumpflänge, t = Rumpftiefe, Punkte aus der Vorlage gemessen */
+    const X = u => f(u * L), Y = t => f(top + t * D), dk = dunkelWert < 60, wm = dk && hexRgb(body)[0] - hexRgb(body)[2] > 12, ws = dunkelWert > 200, sc = dk ? '#000000' : ws ? mix(body, '#2b2240', .3) : schatten, lc = wm ? mix(body, '#e0b48c', .5) : dk ? '#8d97b0' : licht, rd = v => Math.round(v * HF * 1000) / 1000;
+    const zug = a => glatt(a.map(e => P(e[0] * L, top + e[1] * D)), false), st = (d, c, b, o, tr) => '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="' + b + '" stroke-linecap="round" opacity="' + rd(o) + '"' + (tr ? ' transform="translate(' + tr + ')"' : '') + '/>';
+    let we = '', su = '', ln = ''; const furche = (d, o, dx, dy) => { we += st(d, sc, 2.6, o * (wm ? .8 : dk ? 1.3 : .75), f(dx * .8) + ',' + f(dy * .8)) + st(d, lc, 2.6, o * (dk ? .34 : ws ? 0 : .75), f(-dx * 1.6) + ',' + f(-dy * 1.6)); ln += (dk ? st(d, lc, .6, o * .1) : '') + inkFein(d, 1, 'opacity="' + rd(o) + '"'); };
+    const wb = (u, t, rx, ry, rot, c, o) => { su += '<ellipse cx="' + X(u) + '" cy="' + Y(t) + '" rx="' + f(rx * L) + '" ry="' + f(ry * D) + '" transform="rotate(' + rot + ' ' + X(u) + ' ' + Y(t) + ')" fill="' + c + '" opacity="' + rd(o * (c === sc ? ws ? .45 : dk ? .75 : 1 : dk ? .4 : 1)) + '"/>'; };
+    const kru = zug([[.835, .03], [.878, .11], [.904, .22], [.912, .33], [.9, .46], [.876, .59], [.853, .71]]), hose = zug([[.925, .09], [.962, .18], [.99, .3], [.996, .42], [.978, .53], [.935, .65], [.88, .76]]), hose2 = zug([[.974, .6], [.95, .73], [.915, .85]]), hueft = zug([[.742, .26], [.757, .34], [.778, .42], [.806, .5]]);
+    const us1 = 'M' + f(hx + .02 * w) + ',' + f(-.87 * Lg) + 'Q' + f(hx + .32 * w) + ',' + f(-.74 * Lg) + ' ' + f(hx + .55 * w) + ',' + f(-.61 * Lg), us2 = 'M' + f(hx + .3 * w) + ',' + f(-.9 * Lg) + 'Q' + f(hx + .98 * w) + ',' + f(-.79 * Lg) + ' ' + f(hx + .82 * w) + ',' + f(-.63 * Lg);
+    if (HHZ < 0) {   /* schwach: Kruppenmuskel und Hinterbacke eingesunken, Hüfthöcker und Sitzbein stehen vor */
+      wb(.835, .3, .05, .22, -32, sc, .5); wb(.915, .52, .034, .24, 12, sc, .42); wb(.715, .1, .024, .05, 50, lc, .85); wb(.965, .27, .022, .08, -20, lc, .8);
+      ln += inkFein(zug([[.692, .15], [.7, .1], [.722, .085], [.745, .11]]), 1, 'opacity="' + rd(.5) + '"') + inkFein(zug([[.965, .3], [.95, .48], [.915, .64], [.875, .77]]), 1, 'opacity="' + rd(.3) + '"');
+    } else if (HHZ === 0) {   /* im Aufbau: beide Hauptrinnen nur angedeutet */
+      wb(.8, .13, .085, .08, 8, lc, .3); wb(.94, .36, .026, .2, -6, lc, .22); furche(kru, .2, 1, .1); furche(hose, .2, 1, .3);
+    } else {   /* kräftig: runde Kruppe, volle Hinterbacke, deutliche Rinnen, Muskelbäuche am Unterschenkel */
+      wb(.8, .13, .1, .1, 8, lc, .5); wb(.945, .34, .03, .24, -7, lc, .46); wb(.9, .74, .035, .1, 20, lc, .3); wb(.8, .64, .03, .16, -6, lc, .3);
+      furche(kru, .46, 1.1, .1); furche(hose, .46, 1, .4); furche(hose2, .26, .9, .4); furche(hueft, .24, .8, -.4); furche(us1, .28, .6, .1); furche(us2, .3, .6, .1);
+    }
+    g += '<filter id="hma-' + uid + '" color-interpolation-filters="sRGB" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="1.3"/></filter><filter id="hmb-' + uid + '" color-interpolation-filters="sRGB" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3"/></filter><g clip-path="url(#cl-' + uid + ')">' + wsG + '<g filter="url(#hmb-' + uid + ')">' + su + '</g><g filter="url(#hma-' + uid + ')">' + we + '</g>' + wsZ + ln + '</g>';
+  }
+  if (!liegt && FZ) {
+    const li = (d, sw, o) => inkFein(d, sw, 'opacity="' + o + '"'), hell = (d, sw, o) => '<path d="' + d + '" fill="none" stroke="' + licht + '" stroke-width="' + sw + '" stroke-linecap="round" opacity="' + o + '" vector-effect="non-scaling-stroke"/>';
+    const X = u => f(u * L), Y = t => f(top + t * D), fl = (u, t, rx, ry, rot, c, o) => '<ellipse cx="' + X(u) + '" cy="' + Y(t) + '" rx="' + f(rx * L) + '" ry="' + f(ry * D) + '" transform="rotate(' + rot + ' ' + X(u) + ' ' + Y(t) + ')" fill="' + c + '" opacity="' + o + '"/>';
+    let z = '<defs><filter id="fzb-' + uid + '" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="2.6"/></filter></defs>';
+    if (fzM) { const m = fzM - 1;
+const n = [4, 7, 9, 11][m], u0 = [.41, .325, .275, .25][m], st = [.036, .036, .0335, .0295][m], y0 = [.36, .27, .21, .17][m], y1 = [.56, .69, .78, .86][m], tief = dunkelWert < 60 ? '#000000' : mix(body, '#1a0a04', dunkelWert > 200 ? .5 : .62), kante = '#8d97b0', jt = [0, .035, -.02, .025, -.035, .015, .03, -.025, .01, -.03, .02];
+      const sch = dunkelWert < 60 ? '#000000' : dunkelWert > 200 ? mix(body, '#2b2240', .3) : schatten;
+      z += '<filter id="fzr-' + uid + '" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation=".38"/></filter>';
+      z += '<g filter="url(#fzb-' + uid + ')">' + fl(m ? .655 : .69, .5, .035 + m * .006, .16 + m * .03, 12, sch, [.18, .3, .4, .5][m]) + (m ? fl(.86, .4, .045, .15 + m * .02, -20, sch, [0, .18, .3, .42][m]) + fl(.225, .3, .02, .18, 8, sch, [0, .2, .32, .44][m]) + '<path d="M' + rumpf.slice(1, 5).map(p => f(p.x) + ',' + f(p.y + 4.5)).join('L') + '" fill="none" stroke="' + sch + '" stroke-width="3" opacity="' + [0, .3, .42, .55][m] + '"/>' : '') + '</g>';
+      const sichel = (x, a, b, sl, wd, c, o) => { const h = b - a; return '<path d="M' + X(x) + ',' + Y(a) + 'C' + X(x + sl * .45) + ',' + Y(a + h * .3) + ' ' + X(x + sl) + ',' + Y(a + h * .62) + ' ' + X(x + sl * .92) + ',' + Y(b) + 'C' + X(x + sl + wd * 1.3) + ',' + Y(a + h * .64) + ' ' + X(x + sl * .45 + wd * 1.3) + ',' + Y(a + h * .28) + ' ' + X(x) + ',' + Y(a) + 'Z" fill="' + c + '" opacity="' + o + '"/>'; };
+      let rp = ''; for (let i = 0; i < n; i++) { const v = i / (n - 1), x = u0 + i * st, a = y0 + .05 * v + jt[i] * (m ? .5 : .1), b = y1 - [.06, .2, .27, .32][m] * v * v - .08 * (1 - v) * (1 - v) + jt[i] * (m ? 1 : .3), sl = .05 + .022 * v;
+        rp += sichel(x, a, b, sl, [.006, .0085, .0105, .0125][m], tief, dunkelWert < 60 ? .8 : [.42, .55, .7, .85][m]) + (m || dunkelWert < 60 ? sichel(x + st * .5, a + .03, b - .04, sl, .009, dunkelWert < 60 ? kante : licht, dunkelWert < 60 ? [.22, .34, .42, .5][m] : [0, .3, .42, .5][m]) : ''); }
+      z += '<g filter="url(#fzr-' + uid + ')">' + rp + '</g>';
+      const kn = (d, sw, o) => li(d, sw, o) + (dunkelWert < 60 ? '<g transform="translate(' + f(.007 * L) + ',.7)">' + '<path d="' + d + '" fill="none" stroke="' + kante + '" stroke-width="' + (sw + .3) + '" stroke-linecap="round" opacity="' + f(o * .5) + '" vector-effect="non-scaling-stroke"/></g>' : '');
+      if (m) { z += '<g filter="url(#fzb-' + uid + ')">' + fl(.632, .3, .026, .1, 14, sch, [0, .3, .46, .6][m]) + '</g>' + kn('M' + X(.664) + ',' + Y(.25) + 'C' + X(.668) + ',' + Y(.46) + ' ' + X(.63) + ',' + Y(.68) + ' ' + X(.53) + ',' + Y(.8), .9 + m * .08, [0, .2, .34, .46][m]); }
+      if (m) { z += '<g filter="url(#fzb-' + uid + ')">' + fl(.3, .15, .035, .075, 25, sch, [0, .4, .62, .8][m]) + fl(.24, .2, .03, .05, 0, sch, [0, .16, .28, .38][m]) + fl(.25, .035, .024, .03, 12, licht, [0, .2, .3, .4][m]) + '</g>' + kn('M' + X(.232) + ',' + Y(.085) + 'Q' + X(.262) + ',' + Y(.05) + ' ' + X(.292) + ',' + Y(.125), 1 + m * .1, [0, .24, .42, .6][m]);
+        if (m > 1) z += kn('M' + X(.17) + ',' + Y(.12) + 'Q' + X(.125) + ',' + Y(.29) + ' ' + X(.055) + ',' + Y(.45), 1 + m * .15, [0, 0, .42, .62][m]);
+        z += kn("M" + X(.675) + "," + Y(.125) + "q" + f(.03 * L) + "," + f(-.045 * D) + " " + f(.065 * L) + "," + f(.02 * D), 1 + m * .2, [0, .34, .62, .85][m]);
+        z += kn("M" + X(.95) + "," + Y(.2) + "q" + f(-.03 * L) + "," + f(.12 * D) + " " + f(-.01 * L) + "," + f(.28 * D), 1 + m * .15, [0, .24, .48, .68][m]);
+        z += kn("M" + X(.09) + "," + Y(.2) + "Q" + X(.03) + "," + Y(.4) + " " + X(.005) + "," + Y(.55), 1 + m * .15, [0, .25, .5, .68][m]); }
+      z = '<g clip-path="url(#cr-' + uid + ')">' + z + '</g>';
+      if (m) { const A = mid(mid(T, Cn), mid(Pn, Wn)), B = add(Cn, P(.09 * L, -.02 * D)); z += '<g clip-path="url(#cl-' + uid + ')">' + li("M" + f(A.x - 1) + "," + f(A.y) + "Q" + f((A.x + B.x) / 2 + 1) + "," + f((A.y + B.y) / 2 - 1) + " " + f(B.x) + "," + f(B.y), 1 + m * .15, [0, .22, .45, .65][m]) + '</g>'; }
+    }
+    if (fzD) { const m = fzD - 1, o = [.06, .1, .15, .2][m];
+      const wp = [0, .3, .46, .62][m] * (dunkelWert < 60 ? .55 : 1); if (m) z += '<filter id="fzw-' + uid + '" x="-60%" y="-90%" width="220%" height="280%"><feGaussianBlur stdDeviation="3.6"/></filter><g filter="url(#fzw-' + uid + ')">' + fl(.325, .1, .085, .045, 7, licht, wp) + '<path d="M' + X(.245) + ',' + Y(.2) + 'Q' + X(.33) + ',' + Y(.255) + ' ' + X(.44) + ',' + Y(.2) + '" fill="none" stroke="' + (dunkelWert < 60 ? '#000000' : dunkelWert > 200 ? mix(body, '#2b2240', .25) : schatten) + '" stroke-width="3.2" stroke-linecap="round" opacity="' + f(wp * (dunkelWert > 200 ? 1 : 1.25)) + '"/></g>';
+      z += '<g filter="url(#fzb-' + uid + ')">' + fl(.27, .36, .045, .14, 8, licht, o) + fl(.86, .16, .07, .07, 14, licht, o) + fl(.5, .72, .16, .11, 0, licht, o * .5) + '</g>';
+      if (m) z += li("M" + X(.248) + "," + Y(.27) + "q" + f(.028 * L) + "," + f(.1 * D) + " " + f(.004 * L) + "," + f(.22 * D), .9, [0, .2, .28, .36][m]);
+      if (m > 1) z += li("M" + X(.885) + "," + Y(.12) + "q" + f(.035 * L) + "," + f(-.005 * D) + " " + f(.052 * L) + "," + f(.065 * D), .9, m === 3 ? .34 : .24);
+      if (m === 3) z += li("M" + X(.62) + "," + Y(.9) + "q" + f(.04 * L) + "," + f(-.03 * D) + " " + f(.06 * L) + "," + f(-.12 * D), .9, .28);
+      z = '<g clip-path="url(#cr-' + uid + ')">' + z + '</g>';
+      if (m) { const steh = mstil === "fjord", c = (t, k) => add(kamm(t), mul(nOut, -(steh ? .05 : .1) * H * k)), bg = k => { const a1 = c(.2, k), b1 = c(.78, k), c1 = add(mid(a1, b1), mul(nOut, crest * H * .4)); return "M" + f(a1.x) + "," + f(a1.y) + "Q" + f(c1.x) + "," + f(c1.y) + " " + f(b1.x) + "," + f(b1.y); };
+        const wz = (d, c, sw, o) => '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="' + sw + '" stroke-linecap="round" opacity="' + o + '"/>'; z += '<g clip-path="url(#cl-' + uid + ')"><g filter="url(#fzb-' + uid + ')">' + wz(bg(1.45), dunkelWert > 200 ? mix(body, '#2b2240', .22) : schatten, 3.2, [0, .22, .4, .6][m]) + wz(bg(.85), licht, 3, [0, .15, .28, .42][m]) + '</g></g>'; }
+    }
+    if (wsAn) { g += '<mask id="wsi-' + uid + '" maskUnits="userSpaceOnUse" ' + bx + '><rect ' + bx + ' fill="#fff"/><g mask="url(#wsm-' + uid + ')"><rect ' + bx + ' fill="#000"/></g></mask><filter id="wsg-' + uid + '" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/></filter><g mask="url(#wsi-' + uid + ')"><g filter="url(#wsg-' + uid + ')" opacity="' + (fzM > 1 ? dunkelWert < 60 ? .34 : .5 : .12) + '">' + z + '</g></g>'; }
+    g += wsG + z + wsZ;
+  }
   if (!liegt && typ === "duenn") {
     g += `<g clip-path="url(#cr-${uid})">`;   // Rippen nur innerhalb des Körpers
     for (let i = 0; i < 6; i++) {
@@ -1537,7 +1629,7 @@ function zeichnePferd(rasseId, farbId, opt = {}) {
     g += fu(`M${f(Hu.x + 3)},${f(Hu.y)}Q${f(mid(Hu, Cn).x + 8)},${f(mid(Hu, Cn).y - 6)} ${f(0.05 * L)},${f(top + 0.28 * D)}`, ".35");
     g += `</g>`;
   }
-  if (!liegt && HHZ != null && typ !== "sportlich") {
+  if (!liegt && HHZ != null && typ !== "sportlich" && !FZ) {
     const hell = mix(body, "#ffffff", dunkelWert < 60 ? 0.24 : 0.3), tief = mix(body, "#1b1020", 0.45), zart = dunkelWert > 205 ? .4 : 1; let mu = "";
     const fl = (x, y, rx, ry, rot, c, o) => { mu += `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(rx)}" ry="${f(ry)}" transform="rotate(${f(rot)} ${f(x)} ${f(y)})" fill="${c}" opacity="${(+o).toFixed(2)}"/>`; };
     let li = ""; const fu = (d, o, b = 1) => { li += inkFein(d, b, `opacity="${o}"`); };
@@ -1570,7 +1662,7 @@ function zeichnePferd(rasseId, farbId, opt = {}) {
   // kurze Fellstriche wie bei einer Tuschezeichnung
   const strich = (p, dx, dy) => inkFein(`M${f(p.x)},${f(p.y)}l${f(dx)},${f(dy)}`, 1, 'opacity=".45"');
   g += strich(P(-0.05 * H, top + 0.62 * D), 1.5, 2.5) + strich(P(-0.03 * H, top + 0.72 * D), 1.5, 2.2) + strich(P(-0.045 * H, top + 0.52 * D), 1.8, 2);
-  g += strich(P(0.36 * L, bottom - 1), 1.2, -2.2) + strich(P(0.42 * L, bottom - 1), 1, -2) + strich(P(0.72 * L, bottom - 0.12 * D), -0.5, -2.4);
+  g += strich(P(0.36 * L, bottom - 1 - (fzM > 1 ? fzM * .014 * D : 0)), 1.2, -2.2) + strich(P(0.42 * L, bottom - 1 - (fzM > 1 ? fzM * .026 * D : 0)), 1, -2) + strich(P((fzM > 1 || MU ? .76 : .72) * L, bottom - 0.12 * D), -0.5, -2.4);
   g += `<g clip-path="url(#cr-${uid})">` + strich(add(mid(T, Cn), mul(nOut, -2)), 2, 1.5) + strich(add(mid(T, Cn), add(mul(nOut, -2), P(1, 4))), 2, 1.2) + `</g>`;
   // Hufe vorn
   g += `<g stroke="${INK}" stroke-width="1.8" stroke-linejoin="round" vector-effect="non-scaling-stroke">` +
@@ -1588,12 +1680,22 @@ function zeichnePferd(rasseId, farbId, opt = {}) {
   const WSP = splFeld ? "#fbfaf6" : "#f4f2ec";   /* Splash-Weiß = Körperweiß (Dome 11.12.2026) */
   const splSt = splSchw != null ? splSchw : splWelche ? splWelche.reduce((s, k) => s + (k === "a" ? .65 : 0), 0) / splWelche.length : -1;
   if (splSt === 0) tailCol = WSP;
+  const fellHinten = !opt.hinten ? null : { defs: g.slice(0, felF), fern: g.slice(felF, felFz) + "</g>", nah: felNz, L, H, D, top, bottom, Lg, hx, hx2, w: opt.fz > 5 ? w / TYP.legT : w, croupY, hh, body, hq: opt.fz > 5 ? hq / TYP.hq : hq, spl: C.pattern === 'splash', wb: ['tobiano','tovero','leopard','fewspot'].includes(C.pattern), dunkelWert, muster: !!(C.pattern || wsAn), huf: [hufFill(BA.hn), hufFill(BA.hf, true)], tail: { col: tailCol, wsp: WSP, spl: splSt, weiss: schweifWeiss, kern: dunKern, frost, tv, tl, Y, rabi: opt.rabi, duenn: lpDuenn }, streif: C.stripe && !ganzWeiss ? C.stripe : null, seed: opt.seed || rasseId };
   const tailStr = (o, sc) => `M${f(X + 1 + 3 * s + o)},${f(Y + 8 - 10 * s)}C${f(X + 4 + 8 * s + tv * 2 + o)},${f(Y + 0.35 * tl)} ${f(X + 3 + 6 * s + tv * 3 + o)},${f(Y + 0.7 * tl)} ${f(X + 2 + 5 * s + tv * 2 + o * 0.6)},${f(Y + tl * sc)}`;
+  /* FJS2 (24.12.2026, Vorlage Bild 7): Fjord-Schweif nach Pflege (opt.schweifPfl 0 gepflegt … 3 stark abgebrochen). Die weißen Außenhaare brechen von unten ab, darunter bleibt die dunkle Mitte sichtbar; am Ansatz bleibt immer Weiß. Gelbfalbe ohne dunkle Haare: das Ende wird nur matter */
+  let fjEnde = "";
+  if (dunKern && opt.schweifPfl > 0) {
+    const st = Math.min(3, Math.round(opt.schweifPfl)), hell = hexRgb(dunKern).reduce((x, y) => x + y) / 3 > 135, col = hell ? mix(dunKern, dunHell, .55) : dunKern, ab = 1 - [0, .2, .45, .65][st], rs = zufall((opt.seed || rasseId) + "-fjschweif"), n = 11, bx = X + 2 + 6 * s + tv * 2, b0 = bx - 9 - 3 * tv, b1 = bx + 12 + 4 * tv;
+    let d = `M${f(b0)},${f(Y + tl * 1.2)}`;
+    for (let i = 0; i <= n * 2; i++) { const x = b0 + (b1 - b0) * i / (n * 2), y = i % 2 ? ab - .05 - rs() * .13 : ab + .03 + rs() * .09; d += `L${f(x)},${f(Y + tl * y)}`; }   /* gezackte Kante: das Weiß läuft in Strähnen aus */
+    fjEnde = `<path class="fj-ende" d="${d}L${f(b1)},${f(Y + tl * 1.2)}Z" fill="${col}"/>`;
+    for (let i = 0; i < 5 - st; i++) fjEnde += `<path d="${tailStr(-4 + rs() * (10 + tv * 2), Math.min(.98, ab + .1 + rs() * .16))}" fill="none" stroke="${dunHell}" stroke-width="${f(.7 + rs() * .5)}" stroke-linecap="round"/>`;   /* einzelne lange weiße Haare */
+  }
   if (lpDuenn) g += `<g transform="translate(${f(X)} 0) scale(.62 1) translate(${f(-X)} 0)">`;   // dünner Leopard-Schweif: schmaler
   g += `<g class="schweif"><animateTransform attributeName="transform" type="rotate" values="0 ${f(X)} ${f(Y)};5 ${f(X)} ${f(Y)};-2 ${f(X)} ${f(Y)};0 ${f(X)} ${f(Y)}" dur="3.4s" repeatCount="indefinite"/>` +
     silG("sgt-" + uid) + `<path d="${schweifD}" fill="${C.silW && tailCol === mane ? "url(#sgt-" + uid + ")" : tailCol}" stroke="${INK}" stroke-width="2.4" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>` + silMixSVG(schweifD, "smt-" + uid, -8) +
     (splSt > 0 ? `<clipPath id="spt-${uid}"><path d="${schweifD}"/></clipPath><g clip-path="url(#spt-${uid})"><path d="M${f(X - 40)},${f(Y + tl * splSt)}C${f(X - 10)},${f(Y + tl * (splSt - .06))} ${f(X + 10)},${f(Y + tl * (splSt + .06))} ${f(X + 40)},${f(Y + tl * splSt)}L${f(X + 40)},${f(Y + tl * 2)}L${f(X - 40)},${f(Y + tl * 2)}Z" fill="${WSP}"/></g><path d="${schweifD}" fill="none" stroke="${INK}" stroke-width="2.4" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>` : "") +
-    (dunKern ? `<clipPath id="sw-${uid}"><path d="${schweifD}"/></clipPath><g clip-path="url(#sw-${uid})"><path d="${tailStr(-0.6 + 0.4 * tv, 1.05)}" fill="none" stroke="${dunKern}" stroke-width="${f(2.4 + 2.6 * tv)}" stroke-linecap="round"/></g>` +
+    (dunKern ? `<clipPath id="sw-${uid}"><path d="${schweifD}"/></clipPath><g clip-path="url(#sw-${uid})"><path d="${tailStr(-0.6 + 0.4 * tv, 1.05)}" fill="none" stroke="${dunKern}" stroke-width="${f(2.4 + 2.6 * tv)}" stroke-linecap="round"/>${fjEnde}</g>` +
       `<path d="${schweifD}" fill="none" stroke="${INK}" stroke-width="2.4" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>` : "") +
     (schweifWeiss > 0 || opt.rabi != null ? (() => {   // v440: weiße Strähnen im Schweif (Schecken mit viel Weiß) bzw. heller Schweifansatz (Rabicano, „Stinktierschwanz“)
       const n = 9; let h = "";
@@ -1764,19 +1866,19 @@ function zeichnePferd(rasseId, farbId, opt = {}) {
   // Einzelteile für Zeichenvorlagen (Krita/Inkscape)
   if (opt.zonen && !liegt) {   // Darstellung der Min/Max-Zonen (Dome 30.10., Varnish-Roan-Blatt): Körper blau, Kopf und untere Beine grün – nur zum Zeigen
     g += `<defs><clipPath id="zb-${uid}"><rect x="-100" y="${f(-0.42 * Lg)}" width="${f(L + 200)}" height="${f(0.5 * Lg + 5)}"/></clipPath><clipPath id="zu-${uid}"><path d="${glatt(vorderN)}"/><path d="${glatt(hinterN)}"/><path d="${glatt(vorderF)}"/><path d="${glatt(hinterF)}"/></clipPath></defs>` +
-      `<path d="${halsD}" fill="#3aa6e0" opacity=".45"/><path d="${glatt(rumpf)}" fill="#3aa6e0" opacity=".45"/><path d="${glatt(kopf)}" fill="#3cb043" opacity=".55"/><g clip-path="url(#zu-${uid})"><g clip-path="url(#zb-${uid})"><rect ${bx} fill="#3cb043" opacity=".55"/></g></g>`;
+      `<path d="${halsD}" fill="#3aa6e0" opacity=".45"/><path d="${glatt(rumpfZ)}" fill="#3aa6e0" opacity=".45"/><path d="${glatt(kopf)}" fill="#3cb043" opacity=".55"/><g clip-path="url(#zu-${uid})"><g clip-path="url(#zb-${uid})"><rect ${bx} fill="#3cb043" opacity=".55"/></g></g>`;
   }
   if (opt.skelett && typeof SKELETT !== "undefined" && !liegt) {   // Dome 30.10.: Skelett über das Pferd gelegt (zur Prüfung / später Röntgenbild)
     const Zs = { genick: Pll, nase: hp(1.0, 0.1), halsbasis: P((Wn.x + Cn.x) / 2, (Wn.y + Cn.y) / 2), brustvorn: P(-0.05 * H, top + 0.45 * D), kruppeEnde: P(L, croupY + 4), widerrist: Wn, bauch: P(0.55 * L, bottom), ellbogen: P(0.16 * L, bottom - 0.08 * D), vorderbein: P(0.16 * L, 0), boden: P(0.5 * L, 0), huefte: P(0.82 * L, top + 0.35 * D), hinterbein: P(0.83 * L, 0) };
     g += skelettSVG(Zs, SKELETT, uid, opt.skelett);
   }
   if (opt.teile) return { svg: `<g transform="translate(0,${f(dLiegen)})">${g}</g>`, box: { minX, maxX, minY: minY + dLiegen }, dy: dLiegen, liegt,
-    teile: liegt ? { hals: halsD, rumpf: glatt(rumpf), hinterbein: glatt(hinterLiegend), vorderbein: glatt(vorderLiegend), vorderbeinUnten: eckig(vorderLiegendUnten), maehne: maehneD, schweif: schweifD, kopf: glatt(kopf) }
-      : { hals: halsD, rumpf: glatt(rumpf), vorderbeinNah: glatt(vorderN), vorderbeinFern: glatt(vorderF), hinterbeinNah: glatt(hinterN), hinterbeinFern: glatt(hinterF),
+    teile: liegt ? { hals: halsD, rumpf: glatt(rumpfZ), hinterbein: glatt(hinterLiegend), vorderbein: glatt(vorderLiegend), vorderbeinUnten: eckig(vorderLiegendUnten), maehne: maehneD, schweif: schweifD, kopf: glatt(kopf) }
+      : { hals: halsD, rumpf: glatt(rumpfZ), vorderbeinNah: glatt(vorderN), vorderbeinFern: glatt(vorderF), hinterbeinNah: glatt(hinterN), hinterbeinFern: glatt(hinterF),
         hufVornNah: eckig(huf(fx)), hufVornFern: eckig(huf(fx2)), hufHintenNah: eckig(huf(hx)), hufHintenFern: eckig(huf(hx2)), maehne: maehneD, schweif: schweifD, kopf: glatt(kopf) },
     punkte: { widerrist: Wn, brust: Cn, genick: Pn, kehle: T, nase: hp(0.95, -0.01) }, kopfMatrix: ekMatrix, L, H, D, top, bottom, fellBrand };
   if (opt.punkte) return { svg: `<g>${g}</g>`, box: { minX, maxX, minY }, kopf: glatt(kopf), stirn: hp(0.2, -0.06), nase: hp(0.95, -0.01), genick: hp(-0.03, -0.03), maul: hp(1.0, 0.22 * m), auge, er };
-  return { svg: `<g transform="translate(0,${f(dLiegen)})">${g}</g>`, box: { minX, maxX, minY: minY + dLiegen }, splBein };
+  return { svg: `<g transform="translate(0,${f(dLiegen)})">${g}</g>`, box: { minX, maxX, minY: minY + dLiegen }, splBein, ...(fellHinten ? { fell: fellHinten } : {}) };
 }
 
 // =====================================================================
@@ -2245,4 +2347,70 @@ function pferdeName(g, rasse, art = "hobby", r = Math.random) {
   if (Z.von && r() < 0.6) return Z.von.length && (ZUCHT_GRUPPE[rasse] === "isi") ? `${basis} frá ${pick(Z.von)}` : ZUCHT_GRUPPE[rasse] === "welsh" ? `${pick(Z.von)} ${basis}` : `${basis} ${pick(Z.von)}`;
   if (Z.vorH && r() < 0.4) return `${pick(mann ? Z.vorH : Z.vorS)} ${basis}`;
   return basis;
+}
+
+/* ---------- Pferd von hinten (FZS, Dome 24.12.2026, Zeichnung abgenommen; Vorlage notizen/vorbilder/futterzustand/einbau/hinten.js) ---------- */
+const hintenF = (fz, E, mu = 1, E2 = E) => {   /* E2 = gleiches Pferd mit dem Abzeichen des rechten Hinterbeins am nahen Bein (Splash: fernes Bein der Vorlage) */
+  const br = 1 + (E.D - 45) * .004 + (E.w - 7.2) * .015 + (E.hq - 1) * .7, bl = E.Lg / 51, T = E.tail, bo = 65 + 55 * bl, F = { body: E.body, mane: T.col, bein: 1 + (E.w / 7.2 - 1) * 1.15, schweif: (T.duenn ? .62 : 1) * (4.2 + 1.5 * T.tv) };
+  const hh = Math.min(mu, fz === 3 ? 1 : 2), HF = [0, 0, .55, 1, 1, .8, .3, 0, 0][fz - 1], MU = [-1, .25, 1][hh] * HF;
+  const A = { 1: [2.4, 7.4, 10.8, 10.8, 17, 12.6, 19, 18, 16.4, 27, 16.2, 45, 11.8, 63], 3: [2.3, 4.6, 11.4, 7.2, 18.6, 10.2, 21, 16.6, 20.2, 28, 20.8, 45, 14, 64], 5: [2.2, 2.6, 12, 4, 19.8, 8, 23.6, 16, 25, 28, 24, 46, 16, 65], 7: [2.6, 2.2, 12, 3, 20.2, 7.4, 24.4, 15.6, 26, 27, 24.6, 46, 16.3, 65.2], 9: [3.6, 1.7, 12, 1.9, 20.9, 6.6, 26, 14.6, 27.7, 26.5, 25.4, 46, 16.7, 65.5] };
+  const a = A[fz] || A[fz - 1].map((v, i) => (v + A[fz + 1][i]) / 2), [s0, s1, hx1, hy1, hx2, hy2, hx3, hy3, fx, fy, tx, ty, gx, gy] = a.map((v, i) => i > 3 && i % 2 === 0 ? v * (1 + MU * (MU < 0 ? .075 : .045)) : i === 3 || i === 5 ? v - MU * (MU < 0 ? 1.1 : .7) : v), sb = (x, y) => P(x * br, y), by = y => 65 + (y - 65) * bl;
+  const lb = F.bein || 1, lgx = x => (8.5 + (lb - 1) * 1.2 + (x - 8.2) * lb) * br, lg = (x, y) => P(lgx(x), by(y));
+  const re = [sb(5, s1), sb(hx1, hy1), sb(hx2, hy2), sb(hx3, hy3), sb(fx, fy), sb(tx, ty), sb(gx + (lb - 1) * 3, gy), lg(12.6, 79), lg(12.8, 86), lg(10.4, 94), lg(10.6, 106), lg(12.2, 111), lg(11.2, 115)];
+  const kr = { 1: 47, 2: 50, 3: 53, 4: 56, 5: 59, 6: 62, 7: 66, 8: 71, 9: 77 }[fz], ix = [8, 7, 6, 5, 4, 3.4, 2.6, 1.8, 1.1][fz - 1] * br;
+  const inn = [lg(5.2, 115), lg(4.6, 111), lg(5.8, 105), lg(5.6, 94), lg(5.4, 82), P(Math.max(ix, 4 * br), by(75)), P(ix * .75, kr)];
+  const sp = p => P(-p.x, p.y), pts = [P(0, s0), ...re, ...inn, P(0, kr - 1.5), ...inn.slice().reverse().map(sp), ...re.slice().reverse().map(sp)];
+  const d = glatt(pts), id = "h" + Math.random().toString(36).slice(2), INK = "#090609", hell = hexRgb(F.body).reduce((x, y) => x + y) / 3, sch = E.muster ? "#aeaaa7" : hell < 60 ? "#000000" : mix(F.body, "#000000", .32), li = mix(F.body, hell < 60 ? "#8a9bc0" : "#ffffff", .35);
+  const st = (q, o, w = 1.5) => [q, q.replace(/(-?[\d.]+),(-?[\d.]+)/g, (_, x, y) => `${-x},${y}`)].map(e => `<path d="${e}" fill="none" stroke="${hell < 60 ? "#7d869c" : INK}" stroke-width="${w}" stroke-linecap="round" opacity="${o}" vector-effect="non-scaling-stroke"/>`).join("");
+  const el = (x, y, rx, ry, c, o) => [x, -x].map(v => `<ellipse cx="${v * br}" cy="${y}" rx="${rx * br}" ry="${ry}" fill="${c}" opacity="${o}"/>`).join("");
+  const sy = (bo - s0) / -E.croupY, my = y => bo + y * sy, xs = E.L + .015 * E.H, kx = br * 25 / (.27 * E.L), hell0 = hell;
+  /* Rumpf: die Seitenansicht von der Hüfte bis zum Schweif wird auf die halbe Breite gelegt, rechts gespiegelt; Beine: jedes Hinterbein aus der Seitenansicht (nah = links, fern = rechts) */
+  const bk = 5.4 * br * F.bein / (.52 * E.w), spl = E.spl, rL = "matrix(" + [kx, 0, 0, sy, -xs * kx, bo] + ")", rR = "matrix(" + [-kx, 0, 0, sy, xs * kx, bo] + ")", bL = "matrix(" + [bk, 0, 0, sy, -lgx(8.6) - (E.hx - .04 * E.w) * bk, bo] + ")", bR = "matrix(" + [-bk, 0, 0, sy, lgx(8.6) + ((spl ? E.hx2 : E.hx) - .04 * E.w) * bk, bo] + ")", y1 = my(-.93 * E.Lg), y2 = my(-.8 * E.Lg), ohne = s => s.replace(/stroke="[^"]*" stroke-width="3\.6"/g, 'stroke="none"'), lage = (m, x, dy) => '<g transform="' + m + '">' + (dy < 0 ? '<use href="#' + id + x + '" y="' + dy + '"/>' : (dy > 4 ? [9, 6, 3] : []).map(q => '<use href="#' + id + x + '" y="' + q + '"/>').join("") + [-9, -7.5, -6, -4.5, -3, -1.5, 3].map(q => '<use href="#' + id + x + '" x="' + q + '"/>').join("")) + '<use href="#' + id + x + '"/></g>';
+  const NS = 9, ya = my(-1.12 * E.Lg), yb = my(-.62 * E.Lg), gleit = (v, oben, unten, hx) => { let s = ""; const a0 = -v * kx, c0 = v * xs * kx, a1 = -v * bk, cU = v * (lgx(8.6) + (hx - .04 * E.w) * bk), c1 = v * (lgx(8.6) + (E.hx - .04 * E.w) * bk);
+    for (let n = 0; n <= NS + 1; n++) { const t = Math.min(1, n / NS), u = t * t * (3 - 2 * t), o = n ? ya + (yb - ya) * (n - .5) / NS : -12, h = 180 - o, k = id + 's' + (v < 0 ? 'l' : 'r') + n;
+      s += (n ? '<linearGradient id="' + k + 'g" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="' + o + '" y2="' + (o + (yb - ya) / NS) + '"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="' + k + '" maskUnits="userSpaceOnUse" x="-60" y="' + o + '" width="120" height="' + h + '"><rect x="-60" y="' + o + '" width="120" height="' + h + '" fill="url(#' + k + 'g)"/></mask><g mask="url(#' + k + ')">' : '<g>') + lage("matrix(" + [a0 + (a1 - a0) * u, 0, 0, sy, n > NS ? cU : c0 + (c1 - c0) * u, bo] + ")", n > NS ? unten : oben, n > NS ? 5 : n ? 4 : -9) + '</g>'; }
+    return s; };
+  const FELLBILD = E.defs + (E2 === E ? '' : E2.defs) + '<defs><g id="' + id + 'n">' + ohne(E.nah) + '</g><g id="' + id + 'q">' + ohne(E2.nah) + '</g><g id="' + id + 'f">' + ohne(E.fern).split('#f1eee8').join('#fbfaf6') + '</g><linearGradient id="' + id + 'v" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="' + y1 + '" y2="' + y2 + '"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="' + id + 'm" maskUnits="userSpaceOnUse" x="-60" y="-10" width="120" height="160"><rect x="-60" y="-10" width="120" height="160" fill="url(#' + id + 'v)"/></mask><clipPath id="' + id + 'l"><rect x="-60" y="-10" width="60.2" height="160"/></clipPath><clipPath id="' + id + 'r"><rect x="0" y="-10" width="60" height="160"/></clipPath></defs>'
+    + '<g clip-path="url(#' + id + 'l)">' + gleit(-1, 'n', 'n', E.hx) + '</g><g clip-path="url(#' + id + 'r)">' + gleit(1, 'q', spl ? 'f' : 'q', spl ? E.hx2 : E.hx) + '</g>'
+    + (E.streif ? '<path d="M0,' + (s0 - 1) + 'L0,' + (s0 + 9) + '" stroke="' + E.streif + '" stroke-width="3.4" stroke-linecap="round" opacity=".85"/>' : "");
+  let g = `<defs><clipPath id="${id}"><path d="${d}"/></clipPath><filter id="${id}b" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="2.6"/></filter></defs>`;
+  g += `<path d="${d}" fill="${F.body}"/><g clip-path="url(#${id})">`;
+  g += FELLBILD;
+  if (E.wb) g += [-1, 1].map(v => `<rect x="${v * lgx(8.6) - 9}" y="${by(109)}" width="18" height="${by(120) - by(109)}" fill="#f7f5f1"/>`).join("");
+  g += `<g filter="url(#${id}b)"${E.muster ? ' style="mix-blend-mode:multiply"' : ""}>`;
+  const vorS = g.length;
+  if (fz < 5) g += el(9.5, 24, 5, 11, sch, [.85, .65, .42, .18][fz - 1]) + el(4.5, 19, 2.6, 8, sch, [.95, .75, .45, .2][fz - 1]) + el(13, 52, 2.5, 8, sch, [.6, .45, .3, .12][fz - 1]);
+  if (fz > 5) g += (E.muster ? '</g><g filter="url(#' + id + 'b)">' : '') + el([13, 13.5, 14, 15][fz - 6], 19, 8, 10, li, [.07, .1, .13, .16][fz - 6] * (hell < 60 ? .6 : 1)) + `<ellipse cx="0" cy="${s0 + 1}" rx="2.6" ry="${[2.5, 3.2, 4, 5][fz - 6]}" fill="${sch}" opacity="${[.2, .3, .42, .55][fz - 6]}"/>`;
+  g += `</g>`;
+  if (fz < 4) g += st(`M${hx2 * br - 5.5},${hy2 + 4.5}Q${hx2 * br - 1},${hy2 + .5} ${hx3 * br - 3},${hy3 + 1.5}`, [.6, .42, .24][fz - 1], 1.3) + st(`M${8 * br},${34}Q${12 * br},${32} ${13 * br},${37}`, [.55, .38, .2][fz - 1], 1.3);
+  if (fz >= 5) g += st(`M${15 * br},${58}Q${17 * br},${50} ${19 * br},${43}`, .3, 1.2);
+  if (MU < 0) g += `<g filter="url(#${id}b)"${E.muster ? ' style="mix-blend-mode:multiply"' : ""}>` + el(11, 25, 5, 13, sch, (hell < 60 ? .3 : .36) * -MU) + el(17, 40, 2.6, 9, sch, .24 * -MU) + `</g>` + st(`M${(hx2 - 6) * br},${hy2 + 3.5}Q${(hx2 - 1.5) * br},${hy2} ${(hx3 - 3) * br},${hy3 + .5}`, .3 * -MU, 1.2);
+  if (MU > 0) g += `<g filter="url(#${id}b)">` + el(14.5, 25, 4.5, 11, li, (hell < 60 ? .22 : .38) * MU) + el(6.8, 34, 2.6, 13, li, (hell < 60 ? .16 : .3) * MU) + `</g>` + st(`M${8.6 * br},${s1 + 8}C${11.6 * br},${s1 + 18} ${12 * br},${40} ${9.6 * br},${55}`, .46 * MU, 1.2) + st(`M${(hx2 - 4) * br},${hy2 + 4}C${(hx3 - 3) * br},${hy3 + 5} ${(fx - 4.5) * br},${fy + 6} ${(tx - 6) * br},${ty + 6}`, .3 * MU, 1.1) + st(`M${lgx(8.6)},${by(71)}Q${lgx(9.8)},${by(77)} ${lgx(8.9)},${by(84)}`, .24 * MU, 1.1);
+  if (fz > 7) g += st(`M${6.5 * br},${s1 + 8}Q${10.5 * br},${s1 + 8} ${12.5 * br},${s1 + 12}`, fz === 9 ? .32 : .18, 1.1);
+  g += `</g><path d="${d}" fill="none" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
+  [-1, 1].forEach((v, i) => g += `<path d="M${v * lgx(5)},${by(114)}L${v * lgx(11.4)},${by(114)}L${v * lgx(12.9)},${by(120)}L${v * lgx(3.7)},${by(120)}Z" fill="${i && !spl ? E2.huf[0] : E.huf[i]}" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`);
+  const ts = s0 + (fz < 4 ? 3 : 5.5), w = F.schweif || 5.6, tb = Math.min(bo - 1.5, my(T.Y + T.tl)), l = tb - ts, sd = v => `C${v * 2.6},${ts + l * .1} ${v * w * .8},${ts + l * .22} ${v * w * .95},${ts + l * .5}C${v * w * 1.05},${ts + l * .7} ${v * w},${tb - 8} ${v * w * .92},${tb - 4}`;
+  const tD = `M-1.9,${ts}Q0,${ts - 2.6} 1.9,${ts}${sd(1)}L${w * .62},${tb - 1.5}L${w * .4},${tb - 4.5}L${w * .05},${tb}L${-w * .3},${tb - 4}L${-w * .6},${tb - .8}L${-w * .92},${tb - 4.5}C${-w},${tb - 8} ${-w * 1.05},${ts + l * .7} ${-w * .95},${ts + l * .5}C${-w * .8},${ts + l * .22} -2.6,${ts + l * .1} -1.9,${ts}Z`;
+  /* Schweif: Farben wie in der Seitenansicht (weiße Strähnen, dunkler Kern, helles Ende, Reif, Rabicano) */
+  const SCHWEIF = () => { let z = 0; for (const c of E.seed + "schweif") z = (z * 31 + c.charCodeAt(0)) >>> 0; const r = () => (z = (z * 1664525 + 1013904223) >>> 0) / 4294967296, str = (v, bis, c, b, o = 1) => '<path d="M' + v * 1.3 + ',' + ts + 'C' + v * w * .8 + ',' + (ts + l * .25) + ' ' + v * w * 1.05 + ',' + (ts + l * .6) + ' ' + v * w * .9 + ',' + (ts + l * bis) + '" fill="none" stroke="' + c + '" stroke-width="' + b + '" stroke-linecap="round" opacity="' + o + '"/>'; let h = "";
+    if (T.spl > 0) h += '<rect x="-30" y="' + (ts + l * T.spl) + '" width="60" height="200" fill="' + T.wsp + '"/>';
+    if (T.weiss > 0) for (let i = 0; i < 9; i++) { const v = -.95 + i * .2375; if (r() < T.weiss) h += str(v, 1.05, T.wsp, w * (.17 + r() * .16)); }
+    if (T.frost) for (const v of [-.8, -.35, .35, .8]) h += str(v, .34, T.frost, 1, .8);
+    if (T.rabi != null) for (const v of [-.75, -.25, .25, .75]) h += str(v, .22, T.wsp, .9, .85);
+    return h; };
+  if (T.kern) F.saum = F.mane;
+  g += `<clipPath id="${id}t"><path d="${tD}"/></clipPath><path d="${tD}" fill="${F.saum || F.mane}"/><g clip-path="url(#${id}t)">`;
+  if (F.saum) g += `<path d="M0,${ts - 3}C1.2,${ts + l * .3} ${w * .1},${ts + l * .6} 0,${tb + 4}" fill="none" stroke="${T.kern || F.mane}" stroke-width="${w * .8}"/>`;
+  const thell = hexRgb(F.mane).reduce((x, y) => x + y) / 3; g += [-.55, -.18, .24, .58].map((v, i) => `<path d="M${v * 1.6},${ts + l * [.2, .12, .16, .26][i]}Q${v * w * 1.1},${ts + l * .5} ${v * w},${tb - l * [.12, .3, .2, .34][i]}" fill="none" stroke="${thell < 60 && !F.saum ? "#6d7486" : INK}" stroke-width="1.1" stroke-linecap="round" opacity=".38" vector-effect="non-scaling-stroke"/>`).join("") + SCHWEIF() + "</g>";
+  g += `<path d="${tD}" fill="none" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
+  return g;
+};
+/* Bild von hinten: gleiche Angaben wie zeichnePferd (kopfOpt), das rechte Hinterbein kommt aus einer zweiten Zeichnung mit dessen Abzeichen. Aufwendig, darum gemerkt (höchstens 24 Bilder). */
+const HINTEN_MERK = new Map();
+function pferdVonHinten(rasse, farbe, opt) {
+  const k = rasse + "|" + farbe + "|" + JSON.stringify(opt), da = HINTEN_MERK.get(k); if (da) return da;
+  const o = { ...opt, statisch: 1, hinten: 1, fz: opt.fz || 5 }, b = o.beinAbz || {}, A = zeichnePferd(rasse, farbe, o).fell, B = zeichnePferd(rasse, farbe, { ...o, beinAbz: { ...b, hn: b.hf } }).fell;
+  const hoch = 65 + 55 * A.Lg / 51 + 6, r = { svg: hintenF(o.fz, A, o.hhS == null ? 1 : o.hhS, B), vb: "-42 -3 84 " + hoch.toFixed(1) };
+  if (HINTEN_MERK.size >= 24) HINTEN_MERK.delete(HINTEN_MERK.keys().next().value);
+  HINTEN_MERK.set(k, r); return r;
 }

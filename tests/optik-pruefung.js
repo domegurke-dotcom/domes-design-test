@@ -49,6 +49,8 @@ const GRUPPEN = {
   neuerassen: () => { const l = []; for (const r of ["westfale", "connemara", "welshpony", "welsha", "welshc"]) { for (const f of rasseById(r).farben) l.push([`${r} ${f}`, r, f, {}]); l.push([`${r} Fohlen`, r, rasseById(r).farben[1], { alterStufe: "fohlen" }]); l.push([`${r} Senior`, r, rasseById(r).farben[0], { alterStufe: "senior" }]); for (const k of (r === "welshpony" ? ["hecht"] : ["gerade", "keil1"])) l.push([`${r} Kopf ${k}`, r, rasseById(r).farben[1], { eigenKopf: k }]); }
     return l; },
   traber: () => { const l = []; for (const r of ["traber", "franztraber", "standardbred"]) { for (const f of ["brauner", "dunkelbrauner", "rappe", "fuchs"]) l.push([`${r} ${f}`, r, f, {}]); l.push([`${r} Fohlen`, r, "brauner", { alterStufe: "fohlen" }]); } return l; },   // Traber (15.11.2026)
+  // Futterzustand und Bemuskelung (24.12.2026): je Körpertyp die Stufen 1, 3, 7, 9 und die drei Muskelstufen
+  futterzustand: () => { const l = []; for (const [r, f] of [["hannoveraner", "brauner"], ["araber", "schimmel"], ["shire", "rappe"], ["shetty", "rappschecke"], ["quarter", "fuchs"]]) { for (const fz of [1, 3, 7, 9]) l.push([`${r} ${f} Futterzustand ${fz}`, r, f, { fz, mu: 0 }]); for (const mu of [0, 1, 2]) l.push([`${r} ${f} Muskeln ${mu}`, r, f, { fz: 5, mu, hhS: mu }]); } return l; },
   alter: () => { const l = []; for (const a of ["fohlen", "jaehrling", "jungpferd", "reif", "senior"]) for (const [r, f] of [["haflinger", "hellfuchs"], ["andalusier", "schimmel"], ["tekke", "dunkelbrauner"], ["tinker", "rappschecke"]])
     l.push([`${a} ${r} ${f}`, r, f, { alterStufe: a, glanz: r === "tekke" ? 1 : undefined }]); return l; },
 };

@@ -18,8 +18,8 @@ const { chromium } = require('playwright'); const path = require('path');
     R.phasen = phasen.join(''); R.phasenOk = phasen[0] === 1 && phasen[phasen.length - 1] === 3 && phasen.every((x, i) => i === 0 || x >= phasen[i - 1]);
     R.ok1 = aufbauOk(1, 'dressur') === false && aufbauOk(1, 'spazieren') && aufbauOk(2, 'ausritt') && !aufbauOk(2, 'springen') && aufbauOk(3, 'dressur') && !aufbauOk(3, 'galopptraining');
     /* Training: Bereiter trainiert in Phase 1 nur Schritt/Boden */
-    q.trainPlan = { selbst: true, liste: [] }; q.energie = 100; delete q.trainHeute; const l1 = bereiterTrainiert(q, BF); R.trainiert1 = l1.length >= 0; const geübt = (q.trainHeute && q.trainHeute.liste) || null;
-    R.gemacht = []; for (let i = 0; i < 8; i++) { q.energie = 100; delete q.trainHeute; spiel.tag = s0; q.trainPlan = { selbst: i % 2 === 0, liste: ['dressur', 'springen'] }; bereiterTrainiert(q, BF); (q.trainHeute ? q.trainHeute.liste : []).forEach(e => R.gemacht.push(typeof e === 'string' ? e : (e.k || e.u || JSON.stringify(e)))); }
+    q.trainPlan = { selbst: true, liste: [] }; q.befunde = []; /* Zufallspferd kann schon lahm sein, dann trainiert niemand */ q.energie = 100; delete q.trainHeute; const l1 = bereiterTrainiert(q, BF); R.trainiert1 = l1.length >= 0; const geübt = (q.trainHeute && q.trainHeute.liste) || null;
+    R.gemacht = []; for (let i = 0; i < 8; i++) { q.befunde = []; q.energie = 100; delete q.trainHeute; spiel.tag = s0; q.trainPlan = { selbst: i % 2 === 0, liste: ['dressur', 'springen'] }; bereiterTrainiert(q, BF); (q.trainHeute ? q.trainHeute.liste : []).forEach(e => R.gemacht.push(typeof e === 'string' ? e : (e.k || e.u || JSON.stringify(e)))); }
     R.nurLeicht = R.gemacht.length > 0 && R.gemacht.every(k => ['spazieren', 'bodenarbeit'].includes(k));
     R.phase1 = aufbauPhase(q) && aufbauPhase(q).nr === 1;
     /* Brief */

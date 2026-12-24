@@ -54,9 +54,10 @@ const DATEI = process.env.MOTOR ? path.resolve(__dirname, '..', '..', 'zuchtstal
     ok('SW5: hoher Anteil taub', t5 > .5, t5.toFixed(2));
 
     // 6 – Kopfweiß je Form: SW2 mild, SW1 mittel, SW3 viel
-    const ex = { muster: .5, weiss: .3 }, wz = f => weissZuschlag(genVon(setze(neu('paint', 'w' + f), f)), ex);
+    const ex = { muster: .5, weiss: .3 }, wz = f => { const p = neu('paint', 'w'); p.gen = JSON.parse(JSON.stringify(genVon(p))); return weissZuschlag(genVon(setze(p, f)), ex); };
     ok('Kopfweiß-Zuschlag: SW2 < SW1 < SW3', wz('SW2') < wz('SW1') && wz('SW1') < wz('SW3'), wz('SW2').toFixed(2) + ' < ' + wz('SW1').toFixed(2) + ' < ' + wz('SW3').toFixed(2));
-    ok('SW4 mild wie SW2', wz('SW4') < wz('SW1'));
+    /* immer dasselbe Grundpferd: vorher hatte jede Form eine andere Grundfarbe, und der Fuchs-Zuschlag hat den Vergleich verfälscht (24.12.2026) */
+    ok('SW4 mild wie SW2', wz('SW4') < wz('SW1') && Math.abs(wz('SW4') - wz('SW2')) < .001, wz('SW4').toFixed(3) + ' / ' + wz('SW2').toFixed(3) + ' / SW1 ' + wz('SW1').toFixed(3));
     const ohneAbz = f => { let n = 0; for (let i = 0; i < 400; i++) { const p = setze(neu('paint', 'k' + f + i), f); if (!kopfZeichen(p).abz.length) n++; } return n / 400; };
     const o1 = ohneAbz('SW1'), o2 = ohneAbz('SW2'), o3 = ohneAbz('SW3');
     ok('Kopfweiß nicht immer: milde Form SW2 öfter ohne Kopfabzeichen als SW1, SW3 am seltensten', o2 > o1 && o1 >= o3, 'ohne Kopfabzeichen SW1 ' + o1.toFixed(2) + ' · SW2 ' + o2.toFixed(2) + ' · SW3 ' + o3.toFixed(2));

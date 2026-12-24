@@ -28,7 +28,7 @@ const { chromium } = require('playwright'); const path = require('path');
     const p1 = neu({ rasse: 'hannoveraner', geschlecht: 'Stute', alter: 8, name: 'A', id: 'test-stabil' }); delete p1.bau; const b1 = JSON.stringify(bauErgaenzen(p1)); const p2 = { ...p1, bau: undefined }; delete p2.bau;
     ok('Fest und stabil: gleiche Pferde-ID ergibt gleiche Werte', JSON.stringify(bauErgaenzen(p2)) === b1 && BAU_KEYS.every(k => p1.bau[k] >= 0 && p1.bau[k] <= 100 && Number.isInteger(p1.bau[k])));
     const alt = neu({ rasse: 'friese', geschlecht: 'Stute', alter: 8, name: 'Alt' }); delete alt.bau; const kO = kopfOpt(alt);
-    ok('Altes Pferd ohne p.bau: wird beim Zeichnen/Anzeigen aufgefüllt (kopfOpt liefert bau)', !!alt.bau && kO.bau && Object.keys(kO.bau).length === 6);
+    ok('Altes Pferd ohne p.bau: wird beim Zeichnen/Anzeigen aufgefüllt (kopfOpt liefert bau)', !!alt.bau && kO.bau && Object.keys(kO.bau).length === 8 && 'typF' in kO.bau && 'ueber' in kO.bau);   /* Friese: dazu der Typ klassisch bis modern (FT, 24.12.2026) */
     const verteil = id => { let n = 0, deut = 0, stark = 0, ideal = 0; for (let i = 0; i < 600; i++) { const p = { id: 'v-' + id + i, rasse: id, name: 'x', anteile: { [id]: 100 } }; bauErgaenzen(p); const Z = bauZiel(p); BAU_KEYS.forEach(k => { const d = Math.abs(p.bau[k] - Z[k]) / BAU_S; n++; if (d < 0.7) ideal++; if (d >= 1.75) deut++; if (d >= 2.33) stark++; }); } return { ideal: ideal / n, deut: deut / n, stark: stark / n }; };
     ['hannoveraner', 'araber', 'tinker', 'quarter', 'shetty'].forEach(id => { const v = verteil(id); ok(`Verteilung ${id}: ideal (d < 0,7) ≈ 51 %, ab deutlich (d ≥ 1,75) ≈ 8 % (6 % + 2 %), stark ≈ 2 %`, nah(v.ideal, 0.51, 0.05) && nah(v.deut, 0.08, 0.02) && nah(v.stark, 0.02, 0.012), `ideal ${(v.ideal * 100).toFixed(1)} · ab deutlich ${(v.deut * 100).toFixed(1)} · stark ${(v.stark * 100).toFixed(1)}`); });
     // --- 3. Vererbung ---
@@ -62,7 +62,7 @@ const { chromium } = require('playwright'); const path = require('path');
     H.pflege.huf = spiel.tag; H.ausgekratzt = spiel.tag - 3 * tpj(); ok('Huf: zwei Jahreszeiten nicht ausgekratzt ×1,5', nah(hufIst(H), Math.min(100, hz + 30 * 1.5), 0.06));
     H.pflege.huf = spiel.tag - Math.round(1.2 * hufIntervall(H)); H.ausgekratzt = spiel.tag; ok('Huf: dazwischen ×1,0 (80)', nah(hufIst(H), 80, 0.06), String(hufIst(H)));
     // --- 5. Pferdebild ---
-    const bo = bauOpt(E); ok('bauOpt: sechs Abweichungen in σ', Object.keys(bo).sort().join() === 'fundament,halsA,halsL,kruppe,muskel,rahmen' && Object.values(bo).every(x => typeof x === 'number'));
+    const bo = bauOpt(E); ok('bauOpt: sechs Abweichungen in σ und überbaut in cm', Object.keys(bo).sort().join() === 'fundament,halsA,halsL,kruppe,muskel,rahmen,ueber' && Object.values(bo).every(x => typeof x === 'number'));
     const k0 = { len: 1, depth: .5, neck: .5, nAng: 50, legT: .09, hq: 1, crest: .06, croup: .5 };
     const kx = bauK(k0, { rahmen: 9, halsL: -9, halsA: 9, kruppe: 9, fundament: -9, muskel: 9 }), ky = bauK(k0, { rahmen: -9, halsL: 9, halsA: -9, kruppe: -9, fundament: 9, muskel: -9 });
     ok('Bild: höchstens ±15 % vom Rassenwert (ab ±3 σ)', nah(kx.len, 1.15, 0.001) && nah(ky.len, 0.85, 0.001) && nah(kx.neck, 0.425, 0.001) && nah(ky.neck, 0.575, 0.001) && nah(kx.nAng, 57.5, 0.01) && nah(kx.legT, 0.0765, 0.0001) && nah(kx.hq, 1.15, 0.001) && nah(kx.depth, .5 * 1.075, 0.001), JSON.stringify(kx));

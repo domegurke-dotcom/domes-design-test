@@ -1097,7 +1097,7 @@
     }
     if (id === "shagya") {
       if (p.gid === "babolna") return herkMit(Z22.babolna, { gebiet: "Ungarn", verband: "Staatsgestüt Bábolna", stelle: "Sattellage (beim Shagya rechts)", zeichenText: "Krone über B – Gestütsbrand von Bábolna", quelle: "Hecker, „A Bábolnai Arab Ménes“, S. 177 und Brandtafel um 1890; shagya-araber.net" });
-      if (markt && w("sha") < ANTEIL.radautz) return herkMit(Z22.radautz, { gebiet: "Rumänien", verband: "Staatsgestüt Radautz", stelle: "Sattellage", zeichenText: "Gestütsbrand von Radautz – dieses Pferd stammt aus Rumänien", quelle: "shagya-araber.net „Brandzeichen“ (Radautz ab 1816)" }, "teilweise");
+      if (markt && w("sha") < ANTEIL.radautz) return herkMit(Z22.radautz, { gebiet: "Rumänien", verband: "Staatsgestüt Radautz", stelle: "linker Hinterschenkel", zeichenText: "Gestütsbrand von Radautz – dieses Pferd stammt aus Rumänien", quelle: "shagya-araber.net „Brandzeichen“ (Radautz ab 1816)" }, "teilweise");
       return null;
     }
     if (id === "sportpferd" && UMRISS["gest|" + p.gid]) {   /* 23.12.2026: Brandzeichen der Haupt- und Landgestüte auf derselben amtlichen Tafel */

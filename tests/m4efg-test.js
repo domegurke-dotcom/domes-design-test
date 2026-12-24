@@ -20,7 +20,7 @@ const { chromium } = require('playwright'); const path = require('path'); const 
     const t = id => { const H = gHerde(id).hengste.map(h => h.gTaxe); return [Math.min(...H), Math.max(...H)]; };
     return { n: ids.length, feh, hg, kron: t('kronshof'), schw: t('schwaiganger'), hel: [2000, 3000], papen: GESTUETE.papenhorst ? 1 : 0, graditz: !!GESTUETE.graditz, westerau: GESTUETE.westerau && GESTUETE.westerau.r }; });
   ok('mindestens 58 Gestüte, alle Herden und Verkaufspferde ohne Fehler', d1.n >= 58 && !d1.feh.length, `${d1.n} · ${d1.hg} Hengste · ${d1.feh.join(' | ')}`);
-  ok('Kronshof 1.400–2.100 €, Schwaiganger 140–200 € (echte Werte)', d1.kron[0] >= 1400 && d1.kron[1] <= 2100 && d1.schw[0] >= 140 && d1.schw[1] <= 200, JSON.stringify([d1.kron, d1.schw]));
+  ok('Kronshof 1.400–2.100 €, Schwaiganger 140–200 € Haflinger, 600–1.000 € Sportpferd (seit v1151)', d1.kron[0] >= 1400 && d1.kron[1] <= 2100 && d1.schw[0] >= 140 && d1.schw[1] <= 1000, JSON.stringify([d1.kron, d1.schw]));
   ok('Fohlengeld-Hengste vorhanden (Helenenhof 3.12. gestrichen, Werte fest)', d1.hel.length && d1.hel.every(x => x >= 2000 && x <= 4500), d1.hel.join('/'));
   ok('Papenhorst entfernt (Gestüt-Tausch 21.11.), neue Gestüte Graditz/Westerau da', d1.papen === 0 && d1.graditz && d1.westerau, JSON.stringify(d1.westerau));
   // 2. Deckchance gesenkt

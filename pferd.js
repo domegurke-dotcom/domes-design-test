@@ -120,9 +120,9 @@ const RASSEN = [
     farben: ["to_brauner", "to_fuchs", "to_rappe", "brauner", "fuchs", "schimmel"],
     k: { len: .96, depth: .43, legT: .074, neck: .56, nAng: 54, crest: .035, head: .355, hAng: 52, profile: -.8, hw: .93, jw: 1.18, muz: .82, ear: .09, mane: "lang", maneLen: .13, vol: .62, fore: .52, tail: .62, tvol: .7, tset: .9, feather: 0, croup: .05, hq: 1, eye: 1.25 } },
   // Österreichischer Partbred-Araber (Partbred-AT 29.11.2026, Dome „wie in real“): ÖAZV-Zuchtprogramm Nov. 2017 – Idealmaß 154–165 cm, alle Farben auch Scheckung, mind. 25 % Araberblut
-  { id: "partbred", name: "Österreichischer Partbred-Araber", herkunft: "Österreich", h: [154, 165],
+  { id: "partbred", name: "Österreichischer Partbred-Araber", herkunft: "Österreich", h: [150, 165],
     text: "Österreichisches Reitpferd mit mindestens 25 % Araberblut: Der Österreichische Araberzuchtverband (ÖAZV) kreuzt Arabische Vollblüter, Shagya- und Anglo-Araber mit Englischem Vollblut, Sportpferden (WBFSH), Quarter, Paint und Pinto. Edel, nervenstark und rittig – für Dressur, Springen, Vielseitigkeit, Distanz oder Western. Alle Farben sind erlaubt, auch Schecken. Eine kleine Rasse: 2017 standen 28 Stuten und 5 Hengste im Zuchtbuch.",
-    farben: ["brauner", "fuchs", "dunkelbrauner", "rappe", "schimmel", "to_brauner", "to_fuchs"],
+    farben: ["brauner", "fuchs", "dunkelbrauner", "rappe", "schimmel", "palomino", "buckskin", "to_brauner", "to_fuchs", "to_rappe"],
     k: { len: 1, depth: .43, legT: .08, neck: .6, nAng: 52, crest: .035, head: .4, hAng: 53, profile: -.3, hw: .94, jw: 1.08, muz: .9, ear: .095, mane: "kurz", maneLen: .06, vol: .62, fore: .32, tail: .63, tvol: .7, tset: .55, feather: 0, croup: .28, hq: 1, eye: 1.12 } },
   // Deutscher Partbred-Araber (Arabisch Partbred – Typ Spezial, 2.12.2026, Dome „wie in real“): VZAP/ZSAA-Grundsätze Juni 2020 und ZfdP-Zuchtprogramm 15.3.2021 – Stockmaß 140–160 cm, mindestens 25 % Araberblut, alle Farben auch Schecken; Körpermaße selbst gesetzt (zwischen Österreichischem Partbred und Quarter Horse)
   { id: "partbredde", name: "Deutscher Partbred-Araber", herkunft: "Deutschland", h: [140, 160],

@@ -51,7 +51,7 @@ const { chromium } = require('playwright'); const path = require('path');
   ok('Erbkrankheiten und Veranlagungen eingetragen', r.erb.every(x => x > 0) && r.ver.every(x => x > 0), r.erb + ' | ' + r.ver);
   ok('Tabellen (Kopf, Ohr, Form, Bau, Huf, Preis, Zwilling, Selten, Schwelle, Typ)', Object.values(r.tab).every(x => x), JSON.stringify(r.tab));
   ok('jede Rasse hat ein echtes Gestüt (GESTUET_ECHT) – Partbred-DE, Scheckaraber, Partbred-AT; Ausnahme Shetty und Traber: Ponygestüt Holstein und Helenenhof sind seit Dome 3.12.2026 gestrichen (tests/g6-entscheidungen-test.js)', r.echtAlle.slice().sort().join(',') === 'shetty,traber' && r.echt === 'Gestüt Rhön', r.echtAlle.join(','));
-  if (!process.env.MOTOR) ok('Gestüt Rhön (Partbred-DE, Scheckaraber, Partbred-AT) und Lindenhof (Partbred-DE)', r.rhoen === 'rhoen|rhoen|rhoen|partbredde|partbredde,scheckaraber,partbred|5|3|true', r.rhoen);
+  if (!process.env.MOTOR) ok('Gestüt Rhön (Partbred-DE, Scheckaraber, Partbred-AT) und Lindenhof (Partbred-DE)', r.rhoen === 'rhoen|rhoen|rhoen|partbredde,araberpinto|partbredde,scheckaraber,partbred,araberpinto|5|4|false' /* 23.12.2026: Araberpinto dazu */, r.rhoen);
   ok('Zeichnung', typeof r.svg === 'number' && r.svg > 1000, r.svg);
   ok('Pferdebuch nennt die Rasse, Zuchtregel-Hinweis', r.buch && r.zr);
   ok('keine Seitenfehler', errs.length === 0, errs.slice(0, 5).join(' | '));

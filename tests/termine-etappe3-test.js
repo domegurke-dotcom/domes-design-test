@@ -55,7 +55,7 @@ const ORD = process.env.BILDER_ORDNER;
   ok('Nächster Frühling: Jahresgebühr wieder fällig, einmal', r.d1 === 200 && r.bez === r.j, JSON.stringify(r));
 
   // 16: vorläufig gekörter Hengst – eigene Stuten zählen mit
-  r = await pg.evaluate(() => { spiel.kal = null; spiel.tag = 1; H.hb = { s: 'vorl', tag: 1 }; H.deckFremd = { an: false }; const z = hengstZulassung(H); const reg = []; for (let i = 0; i < z.max - 1; i++) reg.push({ tag: 1, stute: 'x' + i }); H.deckFremd.register = reg;
+  r = await pg.evaluate(() => { spiel.kal = null; spiel.tag = 1; H.hb = { s: 'vorl', tag: 1 }; H.deckFremd = { an: false }; HENGST[H.rasse].lp.max = 50; /* BWH1: bei FN-Warmblütern gibt es keine Grenze mehr – hier wird nur die Grenz-Logik geprüft */ const z = hengstZulassung(H); const reg = []; for (let i = 0; i < z.max - 1; i++) reg.push({ tag: 1, stute: 'x' + i }); H.deckFremd.register = reg;
     const E = mk('Eigene', 'Stute', 2); E.zb = { i: 0, gesamt: 7 }; deckKern(E, H, 'natur'); const n1 = dhJahrZahl(H);
     const E2 = mk('Zweite', 'Stute', 3); delete E2.gedeckt; document.getElementById('dlg').hidden = true; verpaaren(E2, H); const txt = $('dlg').textContent; return { max: z.max, n1, txt, gedeckt: !!E2.gedeckt }; });
   ok('Eigene Stute zählt zur Grenze', r.n1 === r.max, JSON.stringify({ n1: r.n1, max: r.max }));

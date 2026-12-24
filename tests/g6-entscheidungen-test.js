@@ -34,7 +34,7 @@ const { chromium } = require('playwright'); const path = require('path');
   ok('Stutenauktion: Holsteiner und Oldenburger weg, Hannoveraner und Westfale bleiben', !d.auk[0] && !d.auk[1] && d.auk[2] && d.auk[3], JSON.stringify(d.auk));
   ok('Leberfibrose nur noch beim Noriker (Haflinger, Edelhaflinger, Araber-Haflinger weg)', !d.chf[0] && !d.chf[1] && !d.chf[2] && d.chf[3] === .03, JSON.stringify(d.chf));
   ok('Haflinger PSSM1 .18', d.pssm === .18, d.pssm);
-  ok('Shagya E .70', d.shE === .7, d.shE);
+  ok('Shagya E .62 (22.12.2026)', d.shE === .62, d.shE);
   ok('Clydesdale: Hengstregister mit DNA, keine Körnote', d.cly.sys === 'auto' && d.cly.dna === true && d.cly.note === undefined, JSON.stringify(d.cly));
   ok('Clydesdale-Hengst ohne DNA-Test nicht zugelassen', d.clyZul === false);
   ok('Barockpinto Farbliste mit Overo, Sabino, Tiger, Einfarbigen; Gene O/Sb/Lp .04', ['ov_rappe', 'sb_rappe', 'tg_rappe', 'brauner'].every(f => d.bpF.includes(f)) && d.bpG.every(x => x === .04), JSON.stringify(d.bpG));

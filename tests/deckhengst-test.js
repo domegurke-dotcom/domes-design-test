@@ -27,7 +27,7 @@ const { chromium } = require('playwright'); const path = require('path');
     ok('Leistungsprüfung frei für vorläufig gekörten Hengst', L && !hengstSperre(H, L, L.pruef[0]), L ? hengstSperre(H, L, L.pruef[0]) : 'kein Termin');
     if (L) { L.nennung.push({ pid: H.id, prid: L.pruef[0].id, geld: 0, reiter: 'profi' }); spiel.tag = L.tag; delete H.turnier; turnierMorgen(); turnierNacht(); ok('Nach Tag 1 noch auf der Station', !!H.turnier && !H.hb.lp);
       spiel.tag = L.tag + 1; turnierNacht(); ok('Nach Tag 2 Ergebnis', !H.turnier && H.hb.lp > 0, JSON.stringify(H.hb)); }
-    { const F = mk('Fristi', 'Hengst', 3); F.hb = { s: 'vorl', tag: 1 }; F.alter = 9; delete F.geb; sichereGeburt(F); hengstFristTag(); ok('Frist verpasst: gestrichen', F.hb.s === 'gestrichen', JSON.stringify(F.hb) + ' Alter ' + alterJZ(F)); }
+    { const F = mk('Fristi', 'Hengst', 3); F.rasse = 'haflinger'; F.hb = { s: 'vorl', tag: 1 }; F.alter = 9; delete F.geb; sichereGeburt(F); hengstFristTag(); ok('Frist verpasst: gestrichen', F.hb.s === 'gestrichen', JSON.stringify(F.hb) + ' Alter ' + alterJZ(F)); }
     // Deckhengst: Angebot, Anfrage, Zusage, Decktermin
     H.hb = { s: 'end', tag: 1 }; spiel.kal = null; spiel.tag = 1; zeigeTag();
     deckhengstDialog(H, null); const an = $('dhAn'); ok('Fenster Deckhengst mit Schalter', !!an); an.checked = true; an.onchange(); ok('Angeboten', H.deckFremd.an === true);

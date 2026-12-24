@@ -61,7 +61,7 @@ const { chromium } = require('playwright'); const path = require('path');
   ok('Hauptprämie: 4 bzw. 5 S-Pferde reichen nicht, 6 + Röntgen ja, Röntgen mit Risiko nein', r.h5[1] === false && r.h6[1] === false && r.hRoe3[1] === true && r.hRoe3[2] === false && r.hOk === true, JSON.stringify([r.h5, r.h6, r.hRoe3, r.hOk]));
   ok('Hauptprämie: Quereinstieg über S-Erfolg der Nachkommen', r.hQuer === true);
   ok('Hauptprämie als Titel, Faktor 1,2', /Westfälische Hauptprämie/.test(r.titelH || '') && r.wertH >= 1.2, r.titelH + ' ' + r.wertH);
-  ok('Hannoveraner behält nur Leistungsstute', JSON.stringify(r.hannEhre) === '["leist"]', JSON.stringify(r.hannEhre));
+  ok('Hannoveraner: Leistungsstute und FN-Leistungsstutbuch (BWH3)', JSON.stringify(r.hannEhre) === '["leist","ls"]', JSON.stringify(r.hannEhre));
   // Klick-Test
   await pg.evaluate(() => {
     const e = neuesPferd({ rasse: 'westfale', geschlecht: 'Stute', alter: 12, name: 'Klickstute' }); window.__e = e; e.anteile = { westfale: 100 }; e.werte = e.werte || erzeugeWerte(e); e.pflege = e.pflege || erzeugePflege(e); e.papiere = true;

@@ -34,7 +34,7 @@ const { chromium } = require('playwright'); const path = require('path');
   console.log(JSON.stringify(r));
   ['scheckaraber', 'partbredde'].forEach(ra => { const h = r['h_' + ra]; ok(ra + ': Hengst Titel Leistungs-/Elitehengst', h.n.includes('leist') && h.n.includes('elite'), JSON.stringify(h)); ok(ra + ': Elitehengst erst ab 10 Fohlen', !h.e9 && h.e12, ''); });
   ok('araber (Vollblut): Elitehengst erst ab 20 Fohlen', !r.h_araber.e12 && r.h_araber.e25, JSON.stringify(r.h_araber));
-  ok('Partbred AT: keine Hengst-Titel', r.h_partbred.n.length === 0, JSON.stringify(r.h_partbred));
+  ok('Partbred AT: nur Prämienhengst (ÖAZV, seit v1152)', r.h_partbred.n.join() === 'praem', JSON.stringify(r.h_partbred));
   ['scheckaraber', 'partbredde'].forEach(ra => { const s = r['s_' + ra]; ok(ra + ': Elitestute nur mit Punkteindex 100', s.n.includes('elite') && !s.e2 && s.e8, JSON.stringify(s)); });
   ok('Partbred AT: keine Stutentitel', r.s_partbred.n.length === 0, JSON.stringify(r.s_partbred));
   ok('Veredler partbred: ohne scheckaraber, mit araber; partbredde weiter mit', !r.ver[0] && r.ver[1] && r.ver[2], JSON.stringify(r.ver));

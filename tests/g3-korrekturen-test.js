@@ -22,10 +22,10 @@ const { chromium } = require('playwright'); const path = require('path');
   ok('Quarter übrige Gene unverändert (SW1 .017, O .002, Cr .07, D .08, Rn .04)', d.q[2] === .017 && d.q[3] === .002 && d.q[4] === .07 && d.q[5] === .08 && d.q[6] === .04, d.q.join('/'));
   ok('Quarter SW2 .0083, SW3 .00036; Paint SW2 .0078 (FG1 Avila)', d.sw[0] === .0083 && d.sw[1] === .00036 && d.paintSw === .0078, d.sw.join('/') + ' paint ' + d.paintSw);
   ok('Westfale Auktionsquote .79', d.auk[0] === .79, d.auk[0]);
-  ok('KWPN E .65, Braune (Genotyp) ≥ 78 %', d.kE === .65 && d.kBraun >= .78, d.kE + ' / ' + (d.kBraun * 100).toFixed(1) + ' %');
-  ok('Westfale E unverändert .55', d.wE === .55, d.wE);
+  ok('KWPN E .56 (SIRE, Dome 22.12.2026), Braune (Genotyp) ≥ 65 %', d.kE === .56 && d.kBraun >= .65, d.kE + ' / ' + (d.kBraun * 100).toFixed(1) + ' %');
+  ok('Westfale E .53 (SIRE, 22.12.2026)', d.wE === .53, d.wE);
   ok('Hannoveraner leichtfuttrig, Oldenburger nicht', d.hLeicht === true && d.oLeicht === false);
-  ok('Hannoveraner HLP-Text neu (50 Tage / Kurzveranlagungstest), kein „14 oder 50“', /Kurzveranlagungstest/.test(d.hLP) && !/14 oder 50/.test(d.hLP), d.hLP);
+  ok('Hannoveraner HLP-Text neu (50-Tage-Test oder Leistungspunkte, BWH 23.12.2026), kein „14 oder 50“', /50-Tage-Test oder Leistungspunkte/.test(typeof d.hLP === 'string' ? d.hLP : JSON.stringify(d.hLP)) && !/14 oder 50/.test(d.hLP), d.hLP);
   ok('Holsteiner: Selle Français als Veredler (VEREDELUNG, Verband, Hinweis)', d.holV && d.holVerb && d.holHinw, [d.holV, d.holVerb, d.holHinw].join('/'));
   // Spiel starten: Hannoveraner-Stute bekommt Futterbedarf mit -15 %, Quarter-Fohlen werden erzeugt
   await pg.click('#smNeu'); await pg.fill('#chName', 'T'); await pg.click('#chLos'); await pg.waitForTimeout(250); await pg.click('#dlgKnoepfe button');

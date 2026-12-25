@@ -1,6 +1,6 @@
 // Welsh umschreiben (26.11.2026, seit der Änderung per Brief vom Zuchtverband mit „Umschreiben“ / „So lassen“): A -> B (über 122 cm), C -> D (über 137 cm), D -> C (unter 137 cm, frühestens mit 7 Jahren); nur auf Antrag, unwiderruflich
 // Quelle: Zuchtprogramm Welsh Ponys und Cobs, Rheinisches Pferdestammbuch (Stand 02/2025), Abschnitt 5
-// Start: $env:NODE_PATH = "C:\Users\Admin\werkzeug-node\pw\node_modules"; node tests/welsh-umschreiben-test.js   ·   MOTOR=1 prüft den Motor
+// Start: $env:NODE_PATH = "<werkzeug-node>\pw\node_modules"; node tests/welsh-umschreiben-test.js   ·   MOTOR=1 prüft den Motor
 const { chromium } = require('playwright'); const path = require('path');
 (async () => {
   const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 1366, height: 768 } }); const errs = []; pg.on('pageerror', e => errs.push(e.message));

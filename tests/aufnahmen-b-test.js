@@ -1,5 +1,5 @@
 // Aufnahmen 6/7/8 (Dome 30.11.2026), Etappe B: Schmerzmittel bei Arthrose nur bei Bedarf, Bereiter springt nicht, Tierarzt-Plan mit Häkchen, „So verläuft es“ als i, Befund einklappbar.
-// Start: NODE_PATH=C:/Users/Admin/werkzeug-node/pw/node_modules node tests/aufnahmen-b-test.js [BxH] [Bilderordner]   ·   MOTOR=1 prüft den Motor
+// Start: NODE_PATH=<werkzeug-node>/pw/node_modules node tests/aufnahmen-b-test.js [BxH] [Bilderordner]   ·   MOTOR=1 prüft den Motor
 const { chromium } = require('playwright'); const path = require('path');
 const [W, H] = (process.argv[2] || '390x844').split('x').map(Number), BILD = process.argv[3] || null;
 const datei = process.env.MOTOR ? path.resolve(__dirname, '..', '..', 'zuchtstall-app', 'motor', 'index.html') : path.resolve(__dirname, '..', 'index.html');

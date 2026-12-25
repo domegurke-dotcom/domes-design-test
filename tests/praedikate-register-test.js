@@ -1,5 +1,5 @@
 // Friesen-Prädikate (Ster, Kroon, Model, Preferent) und Register Appaloosa (# / N) und Paint (Regular / Solid Paint-Bred) – 28.11.2026
-// Start: $env:NODE_PATH = "C:\Users\Admin\werkzeug-node\pw\node_modules"; node tests/praedikate-register-test.js [Bilder-Ordner]   ·   MOTOR=1 prüft den Motor
+// Start: $env:NODE_PATH = "<werkzeug-node>\pw\node_modules"; node tests/praedikate-register-test.js [Bilder-Ordner]   ·   MOTOR=1 prüft den Motor
 const { chromium } = require('playwright'); const path = require('path'); const fs = require('fs');
 (async () => {
   const BILD = process.argv[2]; if (BILD) fs.mkdirSync(BILD, { recursive: true });

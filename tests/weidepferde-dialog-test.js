@@ -1,5 +1,5 @@
 // 1.12.2026 (E2 klein, Dome): Weiden-Dialog im 2D zeigt die Pferde auf der Weide mit Knopf „Holen“ (wie das Fenster Weidepferde der App); echter Klick.
-// Start: NODE_PATH=C:/Users/Admin/werkzeug-node/pw/node_modules node tests/weidepferde-dialog-test.js
+// Start: NODE_PATH=<werkzeug-node>/pw/node_modules node tests/weidepferde-dialog-test.js
 const { chromium } = require('playwright'); const path = require('path');
 (async () => {
   const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 1366, height: 768 } }); const errs = []; pg.on('pageerror', e => errs.push(e.message));

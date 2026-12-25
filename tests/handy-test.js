@@ -1,5 +1,5 @@
 // 2.12.2026 (W1, Dome): Handy mit Apps im 2D – Symbol in der Kopfzeile, 11 Apps, Sammel-Apps mit Zurück, jede App öffnet ihr 2D-Fenster; echte Klicks.
-// Start: NODE_PATH=C:/Users/Admin/werkzeug-node/pw/node_modules node tests/handy-test.js   (BILDER=<Ordner> für Screenshots, VIEW=390x844)
+// Start: NODE_PATH=<werkzeug-node>/pw/node_modules node tests/handy-test.js   (BILDER=<Ordner> für Screenshots, VIEW=390x844)
 const { chromium } = require('playwright'); const path = require('path');
 (async () => {
   const [vw, vh] = (process.env.VIEW || '1366x768').split('x').map(Number);

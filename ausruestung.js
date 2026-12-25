@@ -4,46 +4,46 @@
 const AR_KL = ["einfach", "gut", "Spitze"];
 /* Neue Sättel (z. B. Barrel, Roping) nur hier eintragen. gr = Gruppe, genau = passt genau für diese Disziplinen, m = erfundene Modelle je Klasse */
 const AR_SATTEL = {
-  vielseitigkeit: { n: "Vielseitigkeitssattel", gr: "englisch", genau: [], preis: [500, 2000, 4000], fuer: "Freizeit, Klasse E und A", m: ["Hofgut Start", "Birkfeld Allround", "Auenstein Meister"] },
-  dressur: { n: "Dressursattel", gr: "englisch", genau: ["dressur", "vielseitigkeit"], preis: [500, 2000, 4000], fuer: "Dressur, Vielseitigkeit (Teil Dressur)", m: ["Hofgut Piaffe", "Birkfeld Dressur", "Auenstein Grandioso"] },
-  springen: { n: "Springsattel", gr: "englisch", genau: ["springen", "vielseitigkeit"], preis: [500, 2000, 4000], fuer: "Springen, Vielseitigkeit (Teil Springen)", m: ["Hofgut Oxer", "Birkfeld Parcours", "Auenstein Derby"] },
-  gelaende: { n: "Geländesattel", gr: "englisch", genau: ["vielseitigkeit"], preis: [500, 2000, 4000], fuer: "Vielseitigkeit (Teil Gelände)", m: ["Hofgut Wall", "Birkfeld Cross", "Auenstein Querfeld"] },
-  barock: { n: "Barocksattel", gr: "englisch", genau: [], preis: [500, 2000, 4000], g: 1, fuer: "Freizeit", m: ["Hofgut Barock", "Birkfeld Reitkunst", "Auenstein Hofreitschule"] },
-  wanderreit: { n: "Wanderreitsattel", gr: "freizeit", genau: [], preis: [500, 2000, 4000], g: 1, fuer: "Ausritt, kein englisches Turnier", m: ["Fernweg Pfad", "Fernweg Etappe", "Fernweg Horizont"] },
-  reining: { n: "Reiningsattel", gr: "western", genau: ["reining"], preis: [900, 2200, 6500], fuer: "Reining", m: ["Dry Creek Basic", "Dry Creek Slider", "Silver Mesa Spin"] },
-  cutting: { n: "Cuttingsattel", gr: "western", genau: ["cutting"], preis: [900, 2200, 6500], fuer: "Cutting", m: ["Dry Creek Ranch", "Dry Creek Cutter", "Silver Mesa Herd"] },
-  barrel: { n: "Barrelsattel", gr: "western", genau: ["barrel"], preis: [800, 1500, 2500], fuer: "Barrel Race", m: ["Dry Creek Turn", "Dry Creek Sprint", "Silver Mesa Clover"] },
-  roping: { n: "Ropingsattel", gr: "western", genau: ["roping"], preis: [900, 2200, 6500], g: 1, fuer: "Roping-Training", m: ["Dry Creek Loop", "Dry Creek Heeler", "Silver Mesa Lariat"] },
-  pleasure: { n: "Pleasuresattel", gr: "western", genau: ["pleasure", "trail"], preis: [900, 2200, 6500], fuer: "Pleasure, Trail", m: ["Dry Creek Rail", "Dry Creek Show", "Silver Mesa Classic"] },
-  gang: { n: "Gangpferdesattel", gr: "gang", genau: ["toelt", "passrennen", "runwalk", "fox"], preis: [2100, 3000, 4200], fuer: "Tölt, Running Walk, Foxtrott, Pass", m: ["Nordlicht Skref", "Nordlicht Tölt", "Nordlicht Feif"] },
-  distanz: { n: "Distanzsattel", gr: "distanz", genau: ["distanz"], preis: [900, 1300, 2500], g: 1, fuer: "Distanz", m: ["Fernweg 40", "Fernweg 80", "Fernweg 160"] },
+  vielseitigkeit: { n: "Vielseitigkeitssattel", gr: "englisch", genau: [], preis: [500, 2000, 3500], fuer: "Freizeit, Klasse E und A", m: ["Hofgut Start", "Birkfeld Allround", "Auenstein Meister"] },
+  dressur: { n: "Dressursattel", gr: "englisch", genau: ["dressur", "vielseitigkeit"], preis: [500, 2000, 4500], fuer: "Dressur, Vielseitigkeit (Teil Dressur)", m: ["Hofgut Piaffe", "Birkfeld Dressur", "Auenstein Grandioso"] },
+  springen: { n: "Springsattel", gr: "englisch", genau: ["springen", "vielseitigkeit"], preis: [500, 2300, 4300], fuer: "Springen, Vielseitigkeit (Teil Springen)", m: ["Hofgut Oxer", "Birkfeld Parcours", "Auenstein Derby"] },
+  gelaende: { n: "Geländesattel", gr: "englisch", genau: ["vielseitigkeit"], preis: [1900, 2700, 4000], fuer: "Vielseitigkeit (Teil Gelände)", m: ["Hofgut Wall", "Birkfeld Cross", "Auenstein Querfeld"] },
+  barock: { n: "Barocksattel", gr: "englisch", genau: [], preis: [600, 2000, 4000], g: 1, fuer: "Freizeit", m: ["Hofgut Barock", "Birkfeld Reitkunst", "Auenstein Hofreitschule"] },
+  wanderreit: { n: "Wanderreitsattel", gr: "freizeit", genau: [], preis: [500, 2000, 3700], g: 1, fuer: "Ausritt, kein englisches Turnier", m: ["Fernweg Pfad", "Fernweg Etappe", "Fernweg Horizont"] },
+  reining: { n: "Reiningsattel", gr: "western", genau: ["reining"], preis: [600, 2000, 6000], fuer: "Reining", m: ["Dry Creek Basic", "Dry Creek Slider", "Silver Mesa Spin"] },
+  cutting: { n: "Cuttingsattel", gr: "western", genau: ["cutting"], preis: [2000, 2600, 6500], fuer: "Cutting", m: ["Dry Creek Ranch", "Dry Creek Cutter", "Silver Mesa Herd"] },
+  barrel: { n: "Barrelsattel", gr: "western", genau: ["barrel"], preis: [950, 1700, 3000], fuer: "Barrel Race", m: ["Dry Creek Turn", "Dry Creek Sprint", "Silver Mesa Clover"] },
+  roping: { n: "Ropingsattel", gr: "western", genau: ["roping"], preis: [900, 2300, 4800], g: 1, fuer: "Roping-Training", m: ["Dry Creek Loop", "Dry Creek Heeler", "Silver Mesa Lariat"] },
+  pleasure: { n: "Pleasuresattel", gr: "western", genau: ["pleasure", "trail"], preis: [650, 2000, 6000], fuer: "Pleasure, Trail", m: ["Dry Creek Rail", "Dry Creek Show", "Silver Mesa Classic"] },
+  gang: { n: "Gangpferdesattel", gr: "gang", genau: ["toelt", "passrennen", "runwalk", "fox"], preis: [850, 2700, 4200], fuer: "Tölt, Running Walk, Foxtrott, Pass", m: ["Nordlicht Skref", "Nordlicht Tölt", "Nordlicht Feif"] },
+  distanz: { n: "Distanzsattel", gr: "distanz", genau: ["distanz"], preis: [500, 1600, 3500], g: 1, fuer: "Distanz", m: ["Fernweg 40", "Fernweg 80", "Fernweg 160"] },
   renn: { n: "Renn-Trainingssattel", gr: "renn", genau: [], preis: [300, 400, 600], g: 1, fuer: "Galopptraining", m: ["Morgenlot Leicht", "Morgenlot Arbeit", "Morgenlot Pro"] }
 };
 /* wer: "pferd" = gehört einem Pferd, "hof" = ein Satz für alle, "gr" = gehört dem Hof, aber nur in der passenden Größe */
 const AR_TEIL = {
-  trense: { n: "Trense", ico: "🐴", gruppe: "Reiten", wer: "pferd", preis: [60, 130, 300], info: "Pflicht beim Reiten." },
-  schabracke: { n: "Schabracke", ico: "🟦", gruppe: "Reiten", wer: "gr", preis: [30, 60, 115], info: "Unterlage für den Sattel, nur fürs Aussehen." },
-  martingal: { n: "Martingal", ico: "➰", gruppe: "Reiten", wer: "gr", preis: [25, 50, 90], g: 1, info: "Hilft beim Springen und im Gelände ein wenig." },
-  abschwitz: { n: "Abschwitzdecke", ico: "🧣", gruppe: "Decken", wer: "gr", preis: [35, 70, 165], info: "Trocknet nasse und verschwitzte Pferde im Herbst und Winter." },
-  regen: { n: "Regendecke", ico: "🌧️", gruppe: "Decken", wer: "gr", preis: [60, 135, 225], info: "Schützt draußen bei Regen." },
-  winter: { n: "Winterdecke", ico: "❄️", gruppe: "Decken", wer: "gr", preis: [80, 190, 290], info: "Für alte, kranke oder dünne Pferde im Winter." },
-  fliegendecke: { n: "Fliegendecke", ico: "🪰", gruppe: "Sommer", wer: "gr", preis: [30, 70, 120], g: 1, info: "Angenehmer auf der Sommerweide." },
-  fliegenmaske: { n: "Fliegenmaske", ico: "🕶️", gruppe: "Sommer", wer: "gr", preis: [10, 25, 45], g: 1, info: "Weniger Augenentzündungen im Sommer." },
-  ekzem: { n: "Ekzemerdecke", ico: "🦟", gruppe: "Sommer", wer: "gr", preis: [80, 120, 180], g: 1, info: "Nur für Pferde mit Sommerekzem." },
-  fressbremse: { n: "Fressbremse", ico: "🌿", gruppe: "Sommer", wer: "gr", preis: [25, 50, 90], g: 1, info: "Dicke Pferde fressen auf der Weide etwa 30 % weniger Gras." },
-  gamaschen: { n: "Gamaschen", ico: "🦵", gruppe: "Beine", wer: "gr", preis: [20, 50, 150], info: "Etwas weniger kleine Wunden beim Springen und im Gelände. Die Sehnen schützen sie nicht. In der Dressurprüfung verboten." },
-  bandagen: { n: "Bandagen (4 Stück)", ico: "🩹", gruppe: "Beine", wer: "hof", preis: [22, 35, 55], info: "Nur Schutz vor Streifwunden. In der Dressurprüfung verboten." },
-  hufglocken: { n: "Hufglocken", ico: "🔔", gruppe: "Beine", wer: "gr", preis: [13, 30, 60], info: "Weniger verlorene Eisen. Trägt ein Pferd sie immer, kann es sich leicht wund scheuern." },
-  transport: { n: "Transportgamaschen", ico: "🚚", gruppe: "Beine", wer: "gr", preis: [70, 100, 145], info: "Weniger Verletzungen im Anhänger." },
-  kappzaum: { n: "Kappzaum", ico: "🎗️", gruppe: "Longe und Boden", wer: "gr", preis: [20, 60, 120], info: "Longieren klappt etwas besser." },
-  knotenhalfter: { n: "Knotenhalfter", ico: "🪢", gruppe: "Longe und Boden", wer: "gr", preis: [12, 20, 35], g: 1, info: "Bodenarbeit klappt etwas besser. Nie damit anbinden oder longieren." },
-  longe: { n: "Longe", ico: "🌀", gruppe: "Longe und Boden", wer: "hof", preis: [12, 16, 27], info: "Longieren klappt etwas besser." },
-  longiergurt: { n: "Longiergurt", ico: "⭕", gruppe: "Longe und Boden", wer: "gr", preis: [30, 60, 125], info: "Longieren klappt etwas besser." },
-  doppellonge: { n: "Doppellonge", ico: "♾️", gruppe: "Longe und Boden", wer: "hof", preis: [25, 45, 60], info: "Arbeit an der Doppellonge klappt etwas besser." },
-  ausbinder: { n: "Ausbinder und Dreieckszügel", ico: "📐", gruppe: "Longe und Boden", wer: "gr", preis: [20, 35, 60], g: 1, info: "Fürs Longieren. Nicht im Gelände oder beim Springen." }
+  trense: { n: "Trense", ico: "🐴", gruppe: "Reiten", wer: "pferd", preis: [40, 90, 220], info: "Pflicht beim Reiten." },
+  schabracke: { n: "Schabracke", ico: "🟦", gruppe: "Reiten", wer: "gr", preis: [30, 55, 100], info: "Unterlage für den Sattel, nur fürs Aussehen." },
+  martingal: { n: "Martingal", ico: "➰", gruppe: "Reiten", wer: "gr", preis: [20, 50, 110], g: 1, info: "Hilft beim Springen und im Gelände ein wenig." },
+  abschwitz: { n: "Abschwitzdecke", ico: "🧣", gruppe: "Decken", wer: "gr", preis: [30, 70, 140], info: "Trocknet nasse und verschwitzte Pferde im Herbst und Winter." },
+  regen: { n: "Regendecke", ico: "🌧️", gruppe: "Decken", wer: "gr", preis: [65, 120, 200], info: "Schützt draußen bei Regen." },
+  winter: { n: "Winterdecke", ico: "❄️", gruppe: "Decken", wer: "gr", preis: [85, 160, 240], info: "Für alte, kranke oder dünne Pferde im Winter." },
+  fliegendecke: { n: "Fliegendecke", ico: "🪰", gruppe: "Sommer", wer: "gr", preis: [30, 65, 140], g: 1, info: "Angenehmer auf der Sommerweide." },
+  fliegenmaske: { n: "Fliegenmaske", ico: "🕶️", gruppe: "Sommer", wer: "gr", preis: [15, 25, 45], g: 1, info: "Weniger Augenentzündungen im Sommer." },
+  ekzem: { n: "Ekzemerdecke", ico: "🦟", gruppe: "Sommer", wer: "gr", preis: [60, 100, 180], g: 1, info: "Nur für Pferde mit Sommerekzem." },
+  fressbremse: { n: "Fressbremse", ico: "🌿", gruppe: "Sommer", wer: "gr", preis: [20, 30, 60], g: 1, info: "Dicke Pferde fressen auf der Weide etwa 30 % weniger Gras." },
+  gamaschen: { n: "Gamaschen", ico: "🦵", gruppe: "Beine", wer: "gr", preis: [20, 45, 100], info: "Etwas weniger kleine Wunden beim Springen und im Gelände. Die Sehnen schützen sie nicht. In der Dressurprüfung verboten." },
+  bandagen: { n: "Bandagen (4 Stück)", ico: "🩹", gruppe: "Beine", wer: "hof", preis: [20, 30, 45], info: "Nur Schutz vor Streifwunden. In der Dressurprüfung verboten." },
+  hufglocken: { n: "Hufglocken", ico: "🔔", gruppe: "Beine", wer: "gr", preis: [10, 25, 55], info: "Weniger verlorene Eisen. Trägt ein Pferd sie immer, kann es sich leicht wund scheuern." },
+  transport: { n: "Transportgamaschen", ico: "🚚", gruppe: "Beine", wer: "gr", preis: [55, 90, 140], info: "Weniger Verletzungen im Anhänger." },
+  kappzaum: { n: "Kappzaum", ico: "🎗️", gruppe: "Longe und Boden", wer: "gr", preis: [25, 70, 120], info: "Longieren klappt etwas besser." },
+  knotenhalfter: { n: "Knotenhalfter", ico: "🪢", gruppe: "Longe und Boden", wer: "gr", preis: [7, 15, 28], g: 1, info: "Bodenarbeit klappt etwas besser. Nie damit anbinden oder longieren." },
+  longe: { n: "Longe", ico: "🌀", gruppe: "Longe und Boden", wer: "hof", preis: [12, 16, 25], info: "Longieren klappt etwas besser." },
+  longiergurt: { n: "Longiergurt", ico: "⭕", gruppe: "Longe und Boden", wer: "gr", preis: [38, 55, 100], info: "Longieren klappt etwas besser." },
+  doppellonge: { n: "Doppellonge", ico: "♾️", gruppe: "Longe und Boden", wer: "hof", preis: [25, 35, 50], info: "Arbeit an der Doppellonge klappt etwas besser." },
+  ausbinder: { n: "Ausbinder und Dreieckszügel", ico: "📐", gruppe: "Longe und Boden", wer: "gr", preis: [16, 28, 40], g: 1, info: "Fürs Longieren. Nicht im Gelände oder beim Springen." }
 };
 /* Nur als Turnierpreis, nicht im Laden */
-AR_TEIL.halfter = { n: "Halfter", ico: "🟦", gruppe: "Reiten", wer: "gr", preis: [15, 25, 40], preisNur: 1, info: "Turnierpreis. Du kannst es behalten oder verkaufen." };
+AR_TEIL.halfter = { n: "Halfter", ico: "🟦", gruppe: "Reiten", wer: "gr", preis: [10, 25, 42], preisNur: 1, info: "Turnierpreis. Du kannst es behalten oder verkaufen." };
 const AR_GR = ["Shetty", "Pony", "Cob", "Full", "Extra Full"], AR_GR_AB = [0, 112, 138, 156, 170];
 const AR_HALT = { sattel: [8, 15, 22], teil: [3, 5, 8] }, AR_RUECK = [0.4, 0.5, 0.6];   /* Haltbarkeit in Jahren, Verkaufswert bei sehr gutem Zustand */
 
@@ -123,8 +123,9 @@ function arBild(k, kl, o) {
 
 /* ---------- A2 Reitsportgeschäft ---------- */
 const arNr = n => Math.max(0, Math.min(2, Math.floor(+n) || 0));
-const arPreis = x => (x.s ? AR_SATTEL[x.s] : AR_TEIL[x.k]).preis[x.kl];
-const arWert = x => Math.max(0, Math.round(arPreis(x) * AR_RUECK[x.kl] * (x.zu == null ? 100 : x.zu) / 100 / 5) * 5);
+const arPreis = x => x.mass ? AR_SATTLER.mass[AR_SATTEL[x.s].gr === "western" ? "western" : "preis"] : (x.s ? AR_SATTEL[x.s] : AR_TEIL[x.k]).preis[x.kl];
+/* Aufgefrischte Punkte (x.auf) zählen beim Verkauf nicht, ein gebrochener Baum ist wertlos */
+const arWert = x => x.baum ? 0 : Math.max(0, Math.round(arPreis(x) * (x.mass ? AR_SATTLER.mass.wert : AR_RUECK[x.kl]) * Math.max(0, (x.zu == null ? 100 : x.zu) - (x.auf || 0)) / 100 / 5) * 5);
 const arFehlt = t => ({ ok: false, fehler: t });
 const arZahlbar = n => spiel.admin || geldFrei() >= n;
 const arEigene = () => spiel.boxen.filter(b => b.pferd && !b.tot && !b.pferd.einsteller).map(b => b.pferd);
@@ -135,9 +136,10 @@ function arGebraucht() {
   const jz = jzJetzt(), G = spiel.arGeb && spiel.arGeb.jz === jz ? spiel.arGeb : (spiel.arGeb = { jz, weg: [] }), r = zufall("reitsport-" + (spiel.spielId || "") + "-" + jz), S = Object.keys(AR_SATTEL), out = [];
   for (let i = 0; i < 5; i++) { const s = S[Math.floor(r() * S.length)], kl = r() < .5 ? 0 : r() < .7 ? 1 : 2, zu = 50 + Math.floor(r() * 41), x = { s, kl, zu };
     out.push({ ...x, id: "g" + i, preis: Math.round(arPreis(x) * Math.min(.6, Math.max(.4 + r() * .2, AR_RUECK[kl] * zu / 100 * 1.08)) / 10) * 10 }); }
+  out.forEach(x => { const w = r(); x.gr = w < .08 ? 0 : w < .28 ? 1 : w < .53 ? 2 : w < .85 ? 3 : 4; });   /* Größe erst nach allen anderen Würfen: laufende Angebote bleiben gleich */
   return out.filter(x => !G.weg.includes(x.id));
 }
-function arZeile(x, p) { const A = x.s ? AR_SATTEL[x.s] : AR_TEIL[x.k]; return { id: x.id, s: x.s || null, k: x.k || null, n: A.n, kl: x.kl, klN: AR_KL[x.kl], m: x.s ? A.m[x.kl] : "", gr: x.gr == null ? null : x.gr, grN: x.gr == null ? "" : AR_GR[x.gr], zu: Math.round(x.zu), zuTxt: arZuTxt(x.zu), wert: arWert(x), pid: p ? p.id : null, wem: p ? p.name : "", pass: x.s ? !!x.pass : null, bild: arBild(x.s || x.k, x.kl) }; }
+function arZeile(x, p) { const A = x.s ? AR_SATTEL[x.s] : AR_TEIL[x.k]; return { id: x.id, s: x.s || null, k: x.k || null, n: x.mass ? "Maßsattel (" + A.n + ")" : A.n, kl: x.kl, klN: x.mass ? "nach Maß" : AR_KL[x.kl], m: x.s ? x.mass ? "vom Sattler gebaut" : A.m[x.kl] : "", weg: x.werk ? "beim Sattler" : "", kaputt: !!x.baum, gr: x.gr == null ? null : x.gr, grN: x.gr == null ? "" : AR_GR[x.gr], zu: Math.round(x.zu), zuTxt: x.baum ? "Sattelbaum gebrochen" : arZuTxt(x.zu), wert: arWert(x), pid: p ? p.id : null, wem: p ? p.name : "", pass: x.s ? !!x.pass : null, bild: arBild(x.s || x.k, x.kl) }; }
 const arTrense = p => p.ausr && p.ausr.trense ? { id: "tr" + p.id, k: "trense", ...p.ausr.trense } : null;
 function arBestand() {
   const L = arHof().liste.map(x => arZeile(x));
@@ -145,7 +147,7 @@ function arBestand() {
   return L;
 }
 function arLaden() {
-  return { geld: spiel.admin ? null : Math.round(spiel.geld || 0), kl: AR_KL, groessen: AR_GR, sattler: A17.sattler,
+  return { geld: spiel.admin ? null : Math.round(spiel.geld || 0), kl: AR_KL, groessen: AR_GR, sattler: AR_SATTLER.weite, sattlerPad: AR_SATTLER.pad, anfahrt: AR_SATTLER.anfahrt,
     pferde: arEigene().map(p => ({ id: p.id, name: p.name, gr: arGr(p), haupt: arHauptSattel(p), bild: kopfBild(p), saettel: arPferd(p).saettel.map(x => x.s), trense: !!p.ausr.trense })),
     saettel: Object.entries(AR_SATTEL).map(([k, S]) => ({ k, n: S.n, gr: S.gr, fuer: S.fuer, preis: S.preis, m: S.m, bild: [0, 1, 2].map(i => arBild(k, i)) })),
     gut: arHof().gut || 0, teile: Object.entries(AR_TEIL).filter(([, T]) => !T.preisNur).map(([k, T]) => ({ k, n: T.n, gruppe: T.gruppe, wer: T.wer, info: T.info, preis: T.preis, bild: [0, 1, 2].map(i => arBild(k, i)) })),
@@ -161,8 +163,8 @@ function arKauf(art, k, kl, ziel) {
     return { ok: true, text: `${S.n} „${S.m[kl]}“ gekauft und für ${p.name} angepasst.` };
   }
   if (art === "gebraucht") {
-    const x = arGebraucht().find(g => g.id === k), p = arFinde(ziel); if (!x) return arFehlt("Dieser Sattel ist schon weg."); if (!p) return arFehlt("Wähle zuerst ein Pferd.");
-    if (!arZahlbar(x.preis - (arHof().gut || 0))) return arFehlt("Dafür reicht das Geld nicht."); arPferd(p).saettel.push(arNeuSattel(x.s, x.kl, x.zu)); spiel.arGeb.weg.push(x.id); zahle(x.preis, `${AR_SATTEL[x.s].n} gebraucht für ${p.name}`);
+    const x = arGebraucht().find(g => g.id === k), p = arFinde(ziel); if (!x) return arFehlt("Dieser Sattel ist schon weg."); if (!p) return arFehlt("Wähle zuerst ein Pferd."); if (Math.abs(x.gr - arGr(p)) >= 2) return arFehlt(`Der Sattel hat Größe ${AR_GR[x.gr]}, ${p.name} braucht ${AR_GR[arGr(p)]}. Das kann auch ein Sattler nicht ändern.`);
+    if (!arZahlbar(x.preis - (arHof().gut || 0))) return arFehlt("Dafür reicht das Geld nicht."); arPferd(p).saettel.push({ ...arNeuSattel(x.s, x.kl, x.zu), gr: x.gr }); spiel.arGeb.weg.push(x.id); zahle(x.preis, `${AR_SATTEL[x.s].n} gebraucht für ${p.name}`);
     return { ok: true, text: `${AR_SATTEL[x.s].n} gekauft. Ein Sattler muss ihn noch an ${p.name} anpassen.` };
   }
   const T = AR_TEIL[k]; if (art !== "teil" || !T || T.preisNur) return arFehlt("Das gibt es hier nicht."); if (!arZahlbar(T.preis[kl] - (arHof().gut || 0))) return arFehlt("Dafür reicht das Geld nicht.");
@@ -177,15 +179,17 @@ function arNimm(id) {
   return null;
 }
 function arVerkauf(id) {
-  if (spiel.ansehen) return arFehlt("Du siehst dir das Spiel nur an."); const N = arNimm(id); if (!N) return arFehlt("Das ist nicht mehr da."); const w = arWert(N.x), t = arName(N.x); N.raus(); buchen(w, "Reitsport: " + t + " verkauft"); prot("Ausrüstung verkauft", { x: t, b: w }); speichern();
+  if (spiel.ansehen) return arFehlt("Du siehst dir das Spiel nur an."); const N = arNimm(id); if (!N) return arFehlt("Das ist nicht mehr da."); if (N.x.werk) return arFehlt("Der Sattel ist gerade beim Sattler."); const w = arWert(N.x), t = arName(N.x); N.raus(); if (N.x.baum) { prot("Ausrüstung weggeworfen", { x: t }); speichern(); return { ok: true, text: `${t} weggeworfen.` }; } buchen(w, "Reitsport: " + t + " verkauft"); prot("Ausrüstung verkauft", { x: t, b: w }); speichern();
   return { ok: true, text: `${t} für ${fmt(w)} verkauft.` };
 }
 /* Sattel oder Trense einem Pferd geben (pid) oder in den Hofbestand legen (ohne pid). Ein Sattel vom anderen Pferd muss neu angepasst werden. */
+/* Sattel kommt vom Pferd: seine Größe bleibt am Sattel, die Anpassung ist weg */
+function arGrMerken(x, p) { if (p && x.pass) x.gr = arGr(p); delete x.pass; delete x.pad; }
 function arGeben(id, pid) {
-  if (spiel.ansehen) return arFehlt("Du siehst dir das Spiel nur an."); const N = arNimm(id), p = pid ? arFinde(pid) : null; if (!N || (pid && !p)) return arFehlt("Das ist nicht mehr da."); if (!N.x.s && N.x.k !== "trense") return arFehlt("Das gehört dem ganzen Hof."); if (N.p === p) return arFehlt("Das ist schon so.");
+  if (spiel.ansehen) return arFehlt("Du siehst dir das Spiel nur an."); const N = arNimm(id), p = pid ? arFinde(pid) : null; if (!N || (pid && !p)) return arFehlt("Das ist nicht mehr da."); if (!N.x.s && N.x.k !== "trense") return arFehlt("Das gehört dem ganzen Hof."); if (N.p === p) return arFehlt("Das ist schon so."); if (N.x.werk) return arFehlt("Der Sattel ist gerade beim Sattler.");
   const t = arName(N.x);
-  if (N.x.s) { N.raus(); delete N.x.pass; (p ? arPferd(p).saettel : arHof().liste).push(N.x); }
-  else { if (p && N.x.gr != null && N.x.gr !== arGr(p)) return arFehlt(`Die Trense hat Größe ${AR_GR[N.x.gr]}, ${p.name} braucht ${AR_GR[arGr(p)]}.`); N.raus(); if (p) { const A = arPferd(p); if (A.trense) arHof().liste.push({ id: arId(), k: "trense", gr: arGr(p), ...A.trense }); A.trense = { kl: N.x.kl, zu: N.x.zu }; } else arHof().liste.push(N.x); }
+  if (N.x.s) { N.raus(); arGrMerken(N.x, N.p); (p ? arPferd(p).saettel : arHof().liste).push(N.x); }
+  else { if (p && N.x.gr != null && N.x.gr !== arGr(p)) return arFehlt(`Die Trense hat Größe ${AR_GR[N.x.gr]}, ${p.name} braucht ${AR_GR[arGr(p)]}.`); N.raus(); if (p) { const A = arPferd(p); if (A.trense) arHof().liste.push({ id: arId(), k: "trense", gr: arGr(p), ...A.trense }); A.trense = { kl: N.x.kl, zu: N.x.zu, ...(N.x.auf ? { auf: N.x.auf } : {}), ...(N.x.rep ? { rep: 1 } : {}) }; } else arHof().liste.push(N.x); }
   speichern(); return { ok: true, text: p ? `${t} gehört jetzt ${p.name}.${N.x.s ? " Ein Sattler muss ihn noch anpassen." : ""}` : `${t} liegt jetzt im Hofbestand.` };
 }
 
@@ -201,26 +205,30 @@ function arUebBedarf(k) { const U = UEBUNG[k]; if (!U || !(U.reiten || k === "an
 const AR_DISZ_GR = { dressur: ["englisch"], springen: ["englisch"], vielseitigkeit: ["englisch"], reining: ["western"], cutting: ["western"], barrel: ["western"], pleasure: ["western"], trail: ["western"], toelt: ["gang"], runwalk: ["gang", "western", "freizeit"], fox: ["gang", "western", "freizeit"], passrennen: ["gang"], distanz: ["distanz", "freizeit", "western"] };
 const arPasst = x => !!x && !!x.pass && !x.pass.weg;
 function arWahl(p, G, disz) {
-  const L = ((p.ausr && p.ausr.saettel) || []).filter(x => x.zu > 0 && (!G.length || G.includes(AR_SATTEL[x.s].gr) || (disz === "distanz" && x.s === "vielseitigkeit")));
-  const w = x => (arPasst(x) ? 100 : 0) + (disz && AR_SATTEL[x.s].genau.includes(disz) ? 10 : 0) + x.kl; return L.sort((a, b) => w(b) - w(a))[0] || null;
+  const L = ((p.ausr && p.ausr.saettel) || []).filter(x => x.zu > 0 && !x.baum && (!x.werk || x.werk.leih) && (!G.length || G.includes(AR_SATTEL[x.s].gr) || (disz === "distanz" && x.s === "vielseitigkeit")));
+  const w = x => (x.werk ? 50 : arPasst(x) ? 100 : 0) + (disz && AR_SATTEL[x.s].genau.includes(disz) ? 10 : 0) + x.kl; const x = L.sort((a, b) => w(b) - w(a))[0] || null;
+  return x && x.werk ? { id: x.id, s: x.s, kl: 0, zu: 70, leihS: 1, pass: { tag: spiel.tag } } : x;   /* Leihsattel vom Sattler: wie „einfach“, passend, ohne Turniervorteil */
 }
 function arFehltTxt(p, G, disz) {
-  const s = arWahl(p, G, disz), t = p.ausr && p.ausr.trense && p.ausr.trense.zu > 0; if (s && t) return "";
+  const s = arWahl(p, G, disz), t = p.ausr && p.ausr.trense && p.ausr.trense.zu > 0; if (s && t) return ""; if (t && ((p.ausr && p.ausr.saettel) || []).some(x => x.werk)) return "braucht einen Sattel, seiner ist in der Werkstatt (beim Sattler)";
   const n = G.length ? AR_GR_TXT[G[0]] : "einen Sattel"; return `braucht ${!s && !t ? n + " und eine Trense" : !s ? n : "eine Trense"} (Reitsportgeschäft)`;
 }
 const arSperre = (p, k) => { const G = arUebBedarf(k); return G && arPflicht(p) ? arFehltTxt(p, G) || arPlatzSperre(p) : ""; };
 const arNennSperre = (p, P) => { const G = AR_DISZ_GR[P.disz]; return G && arPflicht(p) ? arFehltTxt(p, G, P.disz) : ""; };
-const arIstSperre = s => /\(Reitsportgeschäft\)$/.test(s || "");
+const arIstSperre = s => /\((Reitsportgeschäft|beim Sattler)\)$/.test(s || "");
 /* Beim Reiten: Lernfaktor, Wohlbefinden (einmal am Tag), merkt sich Tag und Passform */
 function arReiten(p, k) {
-  const G = arUebBedarf(k); if (!G || !arPflicht(p)) return null; const x = arWahl(p, G, { roping: "roping", barrelarbeit: "barrel" }[k]); if (!x) return null; const ok = arPasst(x);
-  p.arRitt = p.arTagR = spiel.tag; p.arPasst = ok; const w = ok ? AR_PASS.wohl[x.kl] : AR_PASS.wohlDrueckt;
+  const G = arUebBedarf(k); if (!G || !arPflicht(p)) return null; const x = arWahl(p, G, { roping: "roping", barrelarbeit: "barrel" }[k]); if (!x) return null; const ok = arPasst(x), mass = ok && arMassFuer(p, x);
+  p.arRitt = p.arTagR = spiel.tag; x.nutz = spiel.tag; p.arPasst = ok; if (mass) p.arMassR = spiel.tag; else delete p.arMassR; const w = ok ? mass ? AR_SATTLER.mass.wohl : AR_PASS.wohl[x.kl] : AR_PASS.wohlDrueckt;
   if (p.arWohl !== spiel.tag) { p.arWohl = spiel.tag; if (w) wohlAendern(p, w, ok ? "bequemer Sattel" : "Der Sattel drückt"); }
-  return { f: ok ? AR_PASS.lern[x.kl] * (AR_SATTEL[x.s].genau.includes({ roping: "roping", barrelarbeit: "barrel" }[k]) ? 1.02 : 1) : AR_PASS.lernDrueckt, txt: ok ? "" : `Der Sattel drückt – ${p.name} lernt schlechter. Lass ihn vom Sattler anpassen` };
+  return { f: ok ? AR_PASS.lern[x.kl] * (!x.leihS && AR_SATTEL[x.s].genau.includes({ roping: "roping", barrelarbeit: "barrel" }[k]) ? 1.02 : 1) : AR_PASS.lernDrueckt, txt: ok ? "" : `Der Sattel drückt – ${p.name} lernt schlechter. Lass ihn vom Sattler anpassen` };
 }
 /* Turnier: genau passender Sattel ab Klasse L bzw. Novice */
-function arTurnierF(p, P) { const G = AR_DISZ_GR[P.disz]; if (!G || !arPflicht(p)) return 1; p.arRitt = spiel.tag; const x = arWahl(p, G, P.disz); if (!x) return 1; p.arPasst = arPasst(x); return (P.stufe >= 2 || P.disz === "barrel") && arPasst(x) && AR_SATTEL[x.s].genau.includes(P.disz) ? AR_PASS.genau : 1; }
-const arRueckF = p => p.arPasst != null && spiel.tag - (p.arRitt || 0) <= 2 && arPflicht(p) ? (p.arPasst ? AR_PASS.rueckenPasst : AR_PASS.rueckenDrueckt) : p.sattelAngepasst ? .6 : 1;
+function arTurnierF(p, P) { const G = AR_DISZ_GR[P.disz]; if (!G || !arPflicht(p)) return 1; p.arRitt = spiel.tag; const x = arWahl(p, G, P.disz); if (!x) return 1; x.nutz = spiel.tag; p.arPasst = arPasst(x); const mass = arPasst(x) && arMassFuer(p, x); if (mass) p.arMassR = spiel.tag; else delete p.arMassR; return (P.stufe >= 2 || P.disz === "barrel") && !x.leihS && arPasst(x) && AR_SATTEL[x.s].genau.includes(P.disz) ? mass ? AR_SATTLER.mass.turnier : AR_PASS.genau : 1; }
+/* Maßsattel: weniger Rückenschmerz, nach einer Rückengeschichte in den letzten zwei Jahren noch weniger */
+const arMassWirkt = p => p.arMassR != null && p.arPasst && spiel.tag - p.arMassR <= tpj();
+const arMassRueck = p => (p.befundAlt || []).some(a => ["rueckenschmerz", "kissing"].includes(a.art) && spiel.tag - a.bis <= AR_SATTLER.mass.jahre * 4 * tpj()) ? AR_SATTLER.mass.rueckfall : AR_SATTLER.mass.ruecken;
+const arRueckF = p => p.arPasst != null && spiel.tag - (p.arRitt || 0) <= 2 && arPflicht(p) ? (p.arPasst ? arMassWirkt(p) ? arMassRueck(p) : AR_PASS.rueckenPasst : AR_PASS.rueckenDrueckt) : p.sattelAngepasst ? .6 : 1;
 const arUrsache = b => { const x = alleEigenenPferde().find(y => (y.p.befunde || []).includes(b)); return x && x.p.arPasst != null && arPflicht(x.p) ? (x.p.arPasst ? AR_PASS.ursachePasst : AR_PASS.ursacheDrueckt) : null; };
 /* Grund, warum ein angepasster Sattel nicht mehr passt. Ausgewachsen: frühestens nach 2 Jahreszeiten, im Wachstum höchstens einmal im Jahr. */
 function arPassGrund(p, x) {
@@ -229,32 +237,29 @@ function arPassGrund(p, x) {
   if (p.abfohlTag && p.abfohlTag > P.tag) return "fohlen"; if (Math.abs(M.fz - P.fz) >= AR_PASS.fz) return "fz"; if (Math.abs(M.kraft - P.kraft) >= AR_PASS.kraft) return "kraft";
   return spiel.tag - Math.max(P.tag, p.arRitt || 0) > tpj() ? "pause" : "";
 }
-const arAlles = p => ((p.ausr && p.ausr.saettel) || []).every(arPasst);
-function arAnpassen(p) { ((p.ausr && p.ausr.saettel) || []).forEach(x => { x.pass = arMass(p); }); if (p.arPasst != null) p.arPasst = true; }
-function arSattler(pid) {
-  if (spiel.ansehen) return arFehlt("Du siehst dir das Spiel nur an."); const p = arFinde(pid); if (!p) return arFehlt("Das Pferd ist nicht da."); if (!(p.ausr && p.ausr.saettel && p.ausr.saettel.length)) return arFehlt(`${p.name} hat noch keinen Sattel.`); if (arAlles(p)) return arFehlt("Alle Sättel passen.");
-  if (!arZahlbar(A17.sattler)) return arFehlt("Dafür reicht das Geld nicht."); if (!spiel.admin) buchen(-A17.sattler, `Sattler: ${p.name}`); p.sattelAngepasst = spiel.tag; arAnpassen(p); prot("Sattel anpassen", { p });
-  befundListe(p).filter(x => x.art === "rueckenschmerz" && rUVon(x) === "sattel").forEach(x => { x.grad = Math.max(1, x.grad - 1); }); speichern(); return { ok: true, text: `Der Sattler war da. Alle Sättel von ${p.name} passen.` };
-}
+const arAlles = p => ((p.ausr && p.ausr.saettel) || []).every(x => x.werk || arPasst(x));
+/* arSattler und alles zum Termin: sattler.js */
 /* Jeden Morgen je Hof: Passform prüfen. Brief nur, wenn das Pferd gerade geritten wird; nach einer Pause steht es beim Pferd. */
 function arTag() {
   try { arPensionFrist(); } catch (e) { console.error("Sattelkammer:", e); }
   if (!spiel.tutorial) arBereiterHinweis();
-  if (spiel.tutorial) return; if (arAn() && arEigene().some(p => reitFertig(p))) { tippMerken("sattelzeug"); if (!arStufe()) tippMerken("sattelkammer"); } arDeckenTag();
-  arEigene().forEach(p => { const L = (p.ausr && p.ausr.saettel) || []; let g = ""; L.forEach(x => { const y = arPassGrund(p, x); if (y) { x.pass.weg = y; g = g || y; } });
-    if (g && g !== "pause" && arPflicht(p) && spiel.tag - (p.arRitt || 0) <= tpj()) brief("Hofverwaltung", `${p.name}: Sattel prüfen`, `Der Sattel von <b>${esc(p.name)}</b> ${AR_PASS_TXT[g]}. Solange er drückt, lernt ${esc(p.name)} schlechter und kann Rückenschmerzen bekommen. Ein Sattler passt ihn für <b>${fmt(A17.sattler)}</b> an: in der Box unter Pferdepflege, Ausrüstung.`, { pferde: [p] }); });
+  if (spiel.tutorial) return; if (arAn() && arEigene().some(p => reitFertig(p))) { tippMerken("sattelzeug"); if (!arStufe()) tippMerken("sattelkammer"); } arDeckenTag(); arSattlerTag();
+  arEigene().forEach(p => { const L = (p.ausr && p.ausr.saettel) || []; let g = ""; let gx = null; L.forEach(x => { if (x.werk) return; const y = arPassGrund(p, x); if (y) { x.pass.weg = y; if (!g) { g = y; gx = x; } } });
+    if (g && g !== "pause" && arPflicht(p) && spiel.tag - (p.arRitt || 0) <= tpj() && !(arMeister() && ["polster", "weite", "pad"].includes((arDiagnose(p, gx) || {}).arbeit))) brief("Hofverwaltung", `${p.name}: Sattel prüfen`, `Der Sattel von <b>${esc(p.name)}</b> ${AR_PASS_TXT[g]}. Solange er drückt, lernt ${esc(p.name)} schlechter und kann Rückenschmerzen bekommen. ${(D => D && D.arbeit ? `Nötig ist: ${D.n} für <b>${fmt(D.preis)}</b>, dazu ${fmt(AR_SATTLER.anfahrt)} Anfahrt. Den Sattler {bestellst du|bestellen Sie} in der Box unter Pferdepflege, Ausrüstung.` : "")(arDiagnose(p, gx))}`, { pferde: [p] }); });
+  arHinweisTag();
 }
 /* Zu Beginn der Jahreszeit je Hof: Abnutzung */
 function arJahreszeit() {
-  if (spiel.tutorial) return; const ab = (x, H, f) => { const v = x.zu; x.zu = Math.max(0, Math.round((x.zu - 100 / (H[x.kl] * 4) * f) * 10) / 10); return v > 10 && x.zu <= 10; }, alt = [];
+  if (spiel.tutorial) return; const ab = (x, H, f) => { const v = x.zu; x.zu = Math.max(0, Math.round((x.zu - 100 / (H[x.kl] * 4) * f) * 10) / 10); if (x.auf) x.auf = Math.min(x.auf, x.zu); return v > 10 && x.zu <= 10; }, alt = [];
   arEigene().forEach(p => { const A = p.ausr; if (!A) return; const f = spiel.tag - (p.arRitt || -99) <= tpj() ? 1 : .25; (A.saettel || []).forEach(x => { if (ab(x, AR_HALT.sattel, f)) alt.push(`${arName(x)} von ${p.name}`); }); if (A.trense && ab(A.trense, AR_HALT.teil, f)) alt.push(`Trense von ${p.name}`); });
   arHof().liste.forEach(x => { if (ab(x, x.s ? AR_HALT.sattel : AR_HALT.teil, x.s || x.k === "trense" ? .25 : 1)) alt.push(arName(x)); });
   if (alt.length) brief("Hofverwaltung", "Ausrüstung bald verschlissen", `diese Teile halten nicht mehr lange:<br>${alt.map(t => "• " + esc(t)).join("<br>")}<br><br>Neues gibt es im Reitsportgeschäft.`, {});
+  arErmuedung();
 }
 /* Alles zu einem Pferd: für „Zaumzeug“ in der Box (2D) und das Fenster Ausrüstung (App) */
 function arZaum(p) {
   const f = !!p.einsteller, gr = arGr(p), L = arHof().liste, A = p.ausr || {};
-  return { tragen: arTragListe(p), fremd: f, pid: p.id, gr: AR_GR[gr], sattler: A17.sattler, passtAlles: arAlles(p), saettel: f ? [] : (A.saettel || []).map(x => ({ ...arZeile(x, p), passt: arPasst(x), txt: arPasst(x) ? "passt" : AR_PASS_TXT[x.pass ? x.pass.weg : "neu"], fuer: AR_SATTEL[x.s].fuer })),
+  return { tragen: arTragListe(p), fremd: f, pid: p.id, gr: AR_GR[gr], termin: arTermin() && arTermin().auftraege.some(a => a.pid === p.id) ? arWannTxt(arTermin().tag) : "", noetig: f ? [] : arNoetig(p).map(y => ({ n: arName(y.x), arbeit: y.D.n, grund: y.D.grund, preis: y.D.preis })), passtAlles: arAlles(p), saettel: f ? [] : (A.saettel || []).map(x => ({ ...arZeile(x, p), passt: !!x.werk || arPasst(x), txt: x.werk ? `beim Sattler, zurück ${arWannTxt(x.werk.bis)}${x.werk.leih ? ", Leihsattel ist da" : ""}` : x.baum ? "Sattelbaum gebrochen, nicht mehr reitbar" : arPasst(x) ? "passt" : AR_PASS_TXT[x.pass ? x.pass.weg : "neu"], fuer: AR_SATTEL[x.s].fuer })),
     trense: f || !A.trense ? null : arZeile(arTrense(p), p), hof: f ? [] : Object.keys(AR_TEIL).filter(k => AR_TEIL[k].wer !== "pferd" && !AR_TRAG[k]).map(k => ({ k, n: AR_TEIL[k].n, info: AR_TEIL[k].info, zahl: L.filter(x => x.k === k && x.zu > 0 && (x.gr == null || x.gr === gr)).length, bild: arBild(k, 0) })).filter(x => x.zahl) };
 }
 function arZaumHTML(p) {
@@ -262,7 +267,7 @@ function arZaumHTML(p) {
   const z = (bild, n, t, warn) => `<li style="display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid rgba(0,0,0,.08)"><span style="width:56px;flex:none">${bild}</span><span style="flex:1;min-width:0"><b>${esc(n)}</b><small style="display:block;${warn ? "color:#a33b1f;font-weight:700" : ""}">${esc(t)}</small></span></li>`;
   const tr = Z.tragen.map(x => `<li style="display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid rgba(0,0,0,.08)"><span style="width:56px;flex:none">${x.bild}</span><span style="flex:1;min-width:0"><b>${esc(x.n)}</b><small style="display:block">${esc(x.txt)}</small></span><select data-artrag="${x.k}" aria-label="${esc(x.n)}" style="padding:6px 8px;border-radius:9px;font:inherit;font-size:.85rem"><option value="">von selbst</option><option value="an"${x.modus === "an" ? " selected" : ""}>immer</option><option value="aus"${x.modus === "aus" ? " selected" : ""}>nie</option></select></li>`).join("");
   return `<ul style="list-style:none;margin:0;padding:0">${Z.saettel.map(x => z(x.bild, x.n, `${x.m} · ${x.klN} · Zustand: ${x.zuTxt} · ${x.txt}`, !x.passt)).join("") || z(arBild("vielseitigkeit", 0), "Sattel", "fehlt – ohne Sattel kein Reiten", 1)}${Z.trense ? z(Z.trense.bild, "Trense", `${Z.trense.klN} · Zustand: ${Z.trense.zuTxt}`) : z(arBild("trense", 0), "Trense", "fehlt – ohne Trense kein Reiten", 1)}${tr}${Z.hof.map(x => z(x.bild, x.n, `${x.zahl > 1 ? x.zahl + "× " : ""}im Hofbestand in passender Größe`)).join("")}</ul>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">${Z.saettel.length && !Z.passtAlles ? `<button class="knopf" id="arSattlerK">Sattler rufen · ${fmt(Z.sattler)}</button>` : ""}<button class="knopf ${Z.saettel.length && !Z.passtAlles ? "zweit" : ""}" id="arLadenK">Zum Reitsportgeschäft</button></div>`;
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">${Z.termin ? `<p class="text" style="margin:0;flex-basis:100%">🪡 Der Sattler kommt ${Z.termin}.</p>` : ""}${Z.noetig.length ? `<button class="knopf" id="arSattlerK">🪡 Sattler bestellen</button>` : ""}${Z.saettel.length ? `<button class="knopf zweit" id="arSattlerAlle">Alles beim Sattler</button>` : ""}<button class="knopf ${Z.noetig.length ? "zweit" : ""}" id="arLadenK">Zum Reitsportgeschäft</button></div>`;
 }
 /* Sattelkammer: was hängt hier? (je Pferd Sattel und Trense, dazu der Hofbestand) */
 function arKammer() {
@@ -392,7 +397,7 @@ function arKaufTxt(quelle, h) {
   return { "Händler": "Ausrüstung: keine dabei.", Auktion: "Ausrüstung: Halfter, Strick und Abschwitzdecke sind dabei.", "Gestüt": "Ausrüstung: Halfter und Strick sind dabei.", Tierschutz: "Ausrüstung: Halfter und Strick sind dabei." }[quelle] || "";
 }
 const arKaufZusatz = (quelle, h) => { const t = h ? arKaufTxt(quelle, h) : ""; return t ? " " + t : ""; };
-function arZubGeben(p, Z) { const A = arPferd(p); A.saettel.push(arNeuSattel(Z.s, Z.kl, Z.zu)); if (!A.trense) A.trense = { kl: Z.kl, zu: Z.zu }; }
+function arZubGeben(p, Z) { const A = arPferd(p); A.saettel.push({ ...arNeuSattel(Z.s, Z.kl, Z.zu), gr: arGr(p) }); if (!A.trense) A.trense = { kl: Z.kl, zu: Z.zu }; }
 /* beim Kauf: gibt die Brief-Aktion zurück, wenn Sattelzeug dazugekauft werden kann */
 function arBeimKauf(p, h, quelle) {
   const Z = h.arZub; delete p.ausr; if (spiel.tutorial) return null; if (quelle === "Auktion" && !h.rar) arHof().liste.push(arNeuTeil("abschwitz", 0, 100, arGr(p)));
@@ -405,8 +410,10 @@ function arDazu(A, ja) {
   if (!spiel.admin) buchen(-A.Z.preis, `Sattel und Trense: ${p.name}`); arZubGeben(p, A.Z); prot("Ausrüstung gekauft", { p, b: -A.Z.preis }); return (A.antwort = `Gekauft. Ein Sattler muss den Sattel noch an ${esc(p.name)} anpassen.`);
 }
 /* Verkauf: Sattel und Trense zählen zum Zubehör; bleiben sie da, liegen sie im Hofbestand */
-const arZubehoer = p => p.ausr && !p.einsteller ? [...(p.ausr.saettel || []).filter(x => x.zu > 0).map(x => [arName(x), arWert(x)]), ...(p.ausr.trense && p.ausr.trense.zu > 0 ? [["Trense", arWert(arTrense(p))]] : [])] : [];
-function arInsLager(p) { const A = p.ausr; if (!A) return; const L = arHof().liste; if (!p.einsteller) { (A.saettel || []).forEach(x => { if (x.zu > 0) { delete x.pass; L.push(x); } }); if (A.trense && A.trense.zu > 0) L.push({ id: arId(), k: "trense", gr: arGr(p), kl: A.trense.kl, zu: A.trense.zu }); } delete p.ausr; }
+const arZubehoer = p => p.ausr && !p.einsteller ? [...(p.ausr.saettel || []).filter(x => x.zu > 0 && !x.werk && !x.baum).map(x => [arName(x), arWert(x)]), ...(p.ausr.trense && p.ausr.trense.zu > 0 ? [["Trense", arWert(arTrense(p))]] : [])] : [];
+function arInsLager(p) { const A = p.ausr; if (!A) return; const L = arHof().liste; if (!p.einsteller) { (A.saettel || []).forEach(x => { if (x.zu > 0) { arGrMerken(x, p); L.push(x); } }); if (A.trense && A.trense.zu > 0) L.push({ id: arId(), k: "trense", gr: arGr(p), ...A.trense }); } delete p.ausr; }
+/* Sättel in der Werkstatt gehen beim Verkauf mit Zubehör nicht mit */
+function arWerkInsLager(p) { const S = p.ausr && p.ausr.saettel; if (!S) return; S.filter(x => x.werk).forEach(x => { arGrMerken(x, p); arHof().liste.push(x); }); p.ausr.saettel = S.filter(x => !x.werk); }
 /* Der Bereiter hat mehr Pferde, als die Sattelkammer hergibt */
 function arPlatzHinweis() {
   if (!arKammerAn()) return; const n = AR_KAMMER.plaetze[arStufe()], z = maBoxen("bereiter").map(i => spiel.boxen[i] && spiel.boxen[i].pferd).filter(p => p && reitFertig(p) && arPflicht(p)).length; if (z <= n) return; spiel.arHinw = jzJetzt();
@@ -415,5 +422,5 @@ function arPlatzHinweis() {
 /* Bereiter soll reiten, aber es fehlt etwas: ein Brief je Jahreszeit */
 function arBereiterHinweis() {
   if (!arAn() || spiel.arHinw === jzJetzt()) return; const L = maBoxen("bereiter").map(i => spiel.boxen[i] && spiel.boxen[i].pferd).filter(p => p && reitFertig(p) && arPflicht(p)).map(p => [p, arFehltTxt(p, [])]).filter(x => x[1]);
-  if (!L.length) return arPlatzHinweis(); spiel.arHinw = jzJetzt(); brief("Hofverwaltung", "Sattelzeug fehlt", `diese Pferde können nicht geritten werden:<br>${L.map(([p, t]) => `• <b>${esc(p.name)}</b> ${esc(t.replace(" (Reitsportgeschäft)", ""))}`).join("<br>")}<br><br>Sättel und Trensen gibt es im Reitsportgeschäft.`, { pferde: L.map(x => x[0]) });
+  if (!L.length) return arPlatzHinweis(); spiel.arHinw = jzJetzt(); brief("Hofverwaltung", "Sattelzeug fehlt", `diese Pferde können nicht geritten werden:<br>${L.map(([p, t]) => `• <b>${esc(p.name)}</b> ${esc(t.replace(/ \((Reitsportgeschäft|beim Sattler)\)$/, ""))}`).join("<br>")}<br><br>Sättel und Trensen gibt es im Reitsportgeschäft.`, { pferde: L.map(x => x[0]) });
 }

@@ -1,5 +1,5 @@
 // Hengst-Titel (Etappe A2, 27.11.2026): Prämienhengst, Leistungshengst, Elitehengst, Hauptprämiensieger, Islandpferde-Prämienbuch, Noriker, Friesen; dazu Körnoten Oldenburger 7,0 / Holsteiner HLP 7,8
-// Start: $env:NODE_PATH = "C:\Users\Admin\werkzeug-node\pw\node_modules"; node tests/hengsttitel-test.js   ·   MOTOR=1 prüft den Motor
+// Start: $env:NODE_PATH = "<werkzeug-node>\pw\node_modules"; node tests/hengsttitel-test.js   ·   MOTOR=1 prüft den Motor
 const { chromium } = require('playwright'); const path = require('path');
 (async () => {
   const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 1366, height: 768 } }); const errs = []; pg.on('pageerror', e => errs.push(e.message));

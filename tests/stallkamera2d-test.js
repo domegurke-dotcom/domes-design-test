@@ -1,5 +1,5 @@
 // 2.12.2026 (Dome, Nr. 5 Etappe F): Stallkamera im 2D – Symbol „Kamera“ in der Box (nur mit Boxenkamera), Blick aus der Ecke, REC/Uhrzeit, Schließen. Echte Klicks. (BILDER=<Ordner> speichert Bilder)
-// Start: NODE_PATH=C:/Users/Admin/werkzeug-node/pw/node_modules node tests/stallkamera2d-test.js
+// Start: NODE_PATH=<werkzeug-node>/pw/node_modules node tests/stallkamera2d-test.js
 const { chromium } = require('playwright'); const path = require('path'); const fs = require('fs');
 (async () => {
   const b = await chromium.launch(); const out = [], ok = (n, c, x) => { out.push((c ? '✓ ' : '✗ ') + n + (c ? '' : ' – ' + (x || ''))); };

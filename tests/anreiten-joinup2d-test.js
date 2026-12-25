@@ -1,5 +1,5 @@
 // 2.12.2026 (Frage 179, Dome): Join-up (Freiarbeit) und Anreiten im Roundpen als Entscheidungsabfolge im 2D – echte Klicks.
-// Start: NODE_PATH=C:/Users/Admin/werkzeug-node/pw/node_modules node tests/anreiten-joinup2d-test.js
+// Start: NODE_PATH=<werkzeug-node>/pw/node_modules node tests/anreiten-joinup2d-test.js
 const { chromium } = require('playwright'); const path = require('path');
 (async () => {
   const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 1366, height: 768 } }); const errs = []; pg.on('pageerror', e => errs.push(e.message));

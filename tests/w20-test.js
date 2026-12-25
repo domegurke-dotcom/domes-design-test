@@ -1,5 +1,5 @@
 // W20 (schwache Dominant-White-Form, 26.11.2026): Gen, Häufigkeiten je Rasse (Avila et al. 2022), Wirkung auf Abzeichen, Vererbung, KIT-Regel, Anzeige, alte Spielstände
-// Start: $env:NODE_PATH = "C:\Users\Admin\werkzeug-node\pw\node_modules"; node tests/w20-test.js   ·   MOTOR=1 prüft den Motor
+// Start: $env:NODE_PATH = "<werkzeug-node>\pw\node_modules"; node tests/w20-test.js   ·   MOTOR=1 prüft den Motor
 const { chromium } = require('playwright'); const path = require('path');
 (async () => {
   const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 1366, height: 768 } }); const errs = []; pg.on('pageerror', e => errs.push(e.message));
@@ -29,7 +29,7 @@ const { chromium } = require('playwright'); const path = require('path');
     [M, V].forEach(x => { x.anteile = { hannoveraner: 100 }; x.pflege = erzeugePflege(x); x.werte = x.werte || erzeugeWerte(x); genVon(x); x.gen.W20 = ['W20', 'W20']; });
     while (spiel.boxen.length < 2) spiel.boxen.push({ pferd: null });
     let gb = 0, fehler = null, allW = true; for (let i = 0; i < 20; i++) { M.traechtig = { vater: V }; try { const f = geburt({ pferd: M }, V, true); gb++; if (anzahl(f.gen, 'W20') !== 2) allW = false; } catch (e) { fehler = String(e); break; } } o.geburt = [gb, fehler, allW];
-    // KIT-Regel: W20/W20 + To → höchstens zwei Anlagen, W20 fällt zuerst weg
+    // KIT-Regel seit SAB2 (23.12.2026, McFadden 2024): eine große Form je Platz, W20 kommt dazu und bleibt
     const g3 = genNorm(Object.fromEntries(GENE.map(([k, , , rez]) => [k, [rez, rez]]))); g3.To = ['To', 'n']; g3.Sb = ['n', 'Sb']; g3.W20 = ['W20', 'W20']; const ver = kitFix(g3); o.kit3 = [ver, KIT.map(k => anzahl(g3, k)).join(), kitOk(g3)];
     const g4 = genNorm(Object.fromEntries(GENE.map(([k, , , rez]) => [k, [rez, rez]]))); g4.To = ['To', 'n']; g4.W20 = ['n', 'W20']; o.kit4 = [kitFix(g4), kitOk(g4), anzahl(g4, 'To'), anzahl(g4, 'W20')];
     // Verstärker: W20 allein zählt nicht als Weiß-Gen, mit Tobiano eine Stufe mehr
@@ -51,7 +51,7 @@ const { chromium } = require('playwright'); const path = require('path');
   ok('Fellfarbe bleibt gleich (harmlos)', r.farbeGleich === true);
   ok('Vererbung W20/n × W20/n: etwa ¼ reinerbig, ½ einfach, ¼ ohne – alle lebensfähig', Math.abs(r.erb[0] - .25) < .04 && Math.abs(r.erb[1] - .5) < .05, JSON.stringify(r.erb));
   ok('Geburt W20/W20 × W20/W20: 20 Fohlen, alle W20/W20, kein Fehler', r.geburt[0] === 20 && !r.geburt[1] && r.geburt[2] === true, JSON.stringify(r.geburt));
-  ok('KIT-Regel: To + Sb + W20/W20 → höchstens zwei Anlagen, W20 fällt zuerst weg', r.kit3[0] === true && r.kit3[2] === true && r.kit3[1] === '0,1,1,0,0', JSON.stringify(r.kit3));
+  ok('KIT-Regel: To + Sb + W20/W20 → zwei große Formen, W20 bleibt daneben (SAB2)', r.kit3[0] === false && r.kit3[2] === true && r.kit3[1] === '0,1,1,0,2', JSON.stringify(r.kit3));
   ok('KIT-Regel: To und W20 auf getrennten Plätzen bleiben beide', r.kit4[0] === false && r.kit4[1] === true && r.kit4[2] === 1 && r.kit4[3] === 1, JSON.stringify(r.kit4));
   ok('Weiß-Gene: W20 allein zählt 0, Tobiano 1, Tobiano + W20 verstärkt auf 2', r.zahl.join() === '0,1,2', r.zahl.join());
   ok('Alte Spielstände: fehlendes W20 wird neutral ergänzt', r.alt && r.alt.join() === 'n,n');

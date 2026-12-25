@@ -1,5 +1,5 @@
 // 1.12.2026 (E1, Dome „beide“): Futterwarnung einstellbar 1–10 Tage in den Hof-Einstellungen (2D und Motor), Standard 4, echter Klick.
-// Start: NODE_PATH=C:/Users/Admin/werkzeug-node/pw/node_modules node tests/futterwarnung-test.js   ·   MOTOR=1 prüft den Motor
+// Start: NODE_PATH=<werkzeug-node>/pw/node_modules node tests/futterwarnung-test.js   ·   MOTOR=1 prüft den Motor
 const { chromium } = require('playwright'); const path = require('path');
 (async () => {
   const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 1366, height: 768 } }); const errs = []; pg.on('pageerror', e => errs.push(e.message));

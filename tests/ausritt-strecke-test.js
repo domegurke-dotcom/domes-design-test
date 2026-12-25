@@ -1,5 +1,5 @@
 // W4 (2.12.2026, Dome): Ausritt als Seitenansicht über die ganze Strecke – echte Klicks: Orte → Gelände → „Strecke reiten“ → Weg wählen → Tempo-Knöpfe, Rast, Ereignis am Weg, Gabelung, Ende mit Bericht.
-// Start: NODE_PATH=C:/Users/Admin/werkzeug-node/pw/node_modules node tests/ausritt-strecke-test.js   (BILDER=<Ordner>, VIEW=390x844, WEG=<Nr>, ZEIT=<Zeitraffer, Standard 40>, ABBIEGEN=1 biegt an der ersten Gabelung ab, ORT=1 setzt den Hof nach Warendorf: Weg 0 hat dort eine Gabelung)
+// Start: NODE_PATH=<werkzeug-node>/pw/node_modules node tests/ausritt-strecke-test.js   (BILDER=<Ordner>, VIEW=390x844, WEG=<Nr>, ZEIT=<Zeitraffer, Standard 40>, ABBIEGEN=1 biegt an der ersten Gabelung ab, ORT=1 setzt den Hof nach Warendorf: Weg 0 hat dort eine Gabelung)
 const { chromium } = require('playwright'); const path = require('path'); const fs = require('fs');
 (async () => {
   const [vw, vh] = (process.env.VIEW || '1366x768').split('x').map(Number);

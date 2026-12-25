@@ -1,5 +1,5 @@
 // 2.12.2026 (Dome, Nr. 5 Etappe F): Live-Auktion in der Halle im 2D (Gestütsbesuch → „Live-Auktion in der Halle“): Auktionator mit Sprechblase, Gebote, Zuschlag, nächstes Los. Echte Klicks. (BILDER=<Ordner> speichert Bilder)
-// Start: NODE_PATH=C:/Users/Admin/werkzeug-node/pw/node_modules node tests/live-auktion2d-test.js
+// Start: NODE_PATH=<werkzeug-node>/pw/node_modules node tests/live-auktion2d-test.js
 const { chromium } = require('playwright'); const path = require('path'); const fs = require('fs');
 (async () => {
   const b = await chromium.launch(); const out = [], ok = (n, c, x) => { out.push((c ? '✓ ' : '✗ ') + n + (c ? '' : ' – ' + (x || ''))); };

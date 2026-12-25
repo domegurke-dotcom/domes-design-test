@@ -1,5 +1,5 @@
 // Paket G4 (3.12.2026): belegte Korrekturen Tinker/Tekke/Trakehner/Lusitano/Isländer.
-// Start: NODE_PATH=C:/Users/Admin/werkzeug-node/pw/node_modules node tests/g4-korrekturen-test.js   ·   MOTOR=1 prüft den Motor
+// Start: NODE_PATH=<werkzeug-node>/pw/node_modules node tests/g4-korrekturen-test.js   ·   MOTOR=1 prüft den Motor
 const { chromium } = require('playwright'); const path = require('path');
 (async () => {
   const datei = process.env.MOTOR ? path.resolve(__dirname, '..', '..', 'zuchtstall-app', 'motor', 'index.html') : path.resolve(__dirname, '..', 'index.html');

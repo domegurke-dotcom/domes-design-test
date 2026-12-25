@@ -1,5 +1,5 @@
 // 2.12.2026: Rasse Deutscher Partbred-Araber (Arabisch Partbred, Typ Spezial) – Zuordnung der Fohlen, alle Farben, Zuchtbuch, Körung mit SCID-/CA-Pflicht, Gestüt Rhön/Lindenhof, Pferdebuch, Zeichnung.
-// Start: NODE_PATH=C:/Users/Admin/werkzeug-node/pw/node_modules node tests/partbredde-test.js   ·   MOTOR=1 prüft den Motor
+// Start: NODE_PATH=<werkzeug-node>/pw/node_modules node tests/partbredde-test.js   ·   MOTOR=1 prüft den Motor
 const { chromium } = require('playwright'); const path = require('path');
 (async () => {
   const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 1366, height: 768 } }); const errs = []; pg.on('pageerror', e => errs.push(e.message)); pg.on('console', m => { if (m.type() === 'error' && !/version.json/.test(m.text())) errs.push(m.text()); });

@@ -1,5 +1,5 @@
 // 3.12.2026: Dome-Entscheidungen (Barockpinto-Farben, Lewitzer Hengstbuch II, Gestüte gestrichen, Stutenauktionen, Haflinger chf/PSSM1, Shagya E, Clydesdale UK).
-// Start: NODE_PATH=C:/Users/Admin/werkzeug-node/pw/node_modules node tests/g6-entscheidungen-test.js   ·   MOTOR=1 prüft den Motor
+// Start: NODE_PATH=<werkzeug-node>/pw/node_modules node tests/g6-entscheidungen-test.js   ·   MOTOR=1 prüft den Motor
 const { chromium } = require('playwright'); const path = require('path');
 (async () => {
   const datei = process.env.MOTOR ? path.resolve(__dirname, '..', '..', 'zuchtstall-app', 'motor', 'index.html') : path.resolve(__dirname, '..', 'index.html');

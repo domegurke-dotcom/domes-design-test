@@ -1,5 +1,5 @@
 // 2.12.2026 (Dome): Longieren im Roundpen als Seitenansicht (ohne Spielfigur) – echter Klick auf Longieren, Tempo, Handwechsel, Ende mit Bericht.
-// Start: NODE_PATH=C:/Users/Admin/werkzeug-node/pw/node_modules node tests/longe-seite-test.js   (BILDER=<Ordner> speichert Bilder)
+// Start: NODE_PATH=<werkzeug-node>/pw/node_modules node tests/longe-seite-test.js   (BILDER=<Ordner> speichert Bilder)
 const { chromium } = require('playwright'); const path = require('path'); const fs = require('fs');
 (async () => {
   const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 1366, height: 768 } }); const errs = []; pg.on('pageerror', e => errs.push(e.message));

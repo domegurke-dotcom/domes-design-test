@@ -1,5 +1,5 @@
 // Etappe R3 (28.11.2026): Zuchtregeln „wie in real“ – Fremdhengste, Welsh-Schecken, Knabstrupper, Barock Pinto, Marktpferde, Edelbluthaflinger, Quarter-Appendix, Shire-Grades.
-// Start (Bash): NODE_PATH=C:/Users/Admin/werkzeug-node/pw/node_modules node tests/zuchtregeln-r3-test.js   ·   MOTOR=1 prüft den Motor
+// Start (Bash): NODE_PATH=<werkzeug-node>/pw/node_modules node tests/zuchtregeln-r3-test.js   ·   MOTOR=1 prüft den Motor
 const { chromium } = require('playwright'); const path = require('path');
 (async () => {
   const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 1366, height: 768 } }); const errs = []; pg.on('pageerror', e => errs.push(e.message)); pg.on('console', m => { if (m.type() === 'error' && !/version.json/.test(m.text())) errs.push(m.text()); });

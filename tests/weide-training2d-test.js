@@ -1,5 +1,5 @@
 // 2.12.2026 (Frage 178, Dome): Fenster „Weide & Training“ im 2D (Orte → Weide & Training): Energie, Raus (Koppel), Training je Ort mit Schnell/Selbst. Echte Klicks. (BILDER=<Ordner> speichert ein Bild)
-// Start: NODE_PATH=C:/Users/Admin/werkzeug-node/pw/node_modules node tests/weide-training2d-test.js
+// Start: NODE_PATH=<werkzeug-node>/pw/node_modules node tests/weide-training2d-test.js
 const { chromium } = require('playwright'); const path = require('path'); const fs = require('fs');
 (async () => {
   const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 1366, height: 768 } }); const errs = []; pg.on('pageerror', e => errs.push(e.message));

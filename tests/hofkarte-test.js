@@ -1,5 +1,5 @@
 // 2.12.2026 (Dome: „die Hofkarte vom 3D-Spiel statt des Hauptmenüs, nicht Hofplan“): Hofkarte im 2D = Seitenansicht der 3D-App (iframe, Daten aus HB2D.hof), Gebäude antippbar, Schilder-Zeile mit den alten Ids; echte Klicks.
-// Start: NODE_PATH=C:/Users/Admin/werkzeug-node/pw/node_modules node tests/hofkarte-test.js   (BILDER=<Ordner>, VIEW=390x844)
+// Start: NODE_PATH=<werkzeug-node>/pw/node_modules node tests/hofkarte-test.js   (BILDER=<Ordner>, VIEW=390x844)
 const { chromium } = require('playwright'); const path = require('path');
 (async () => {
   const [vw, vh] = (process.env.VIEW || '1366x768').split('x').map(Number);

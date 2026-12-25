@@ -1,5 +1,5 @@
 // 2.12.2026: Stellengesuche in der Lokalzeitung (Pferdemarkt → Lokalzeitung) zeigen die Gesichter der Bewerber (maAva), nicht nur 👤; echter Klick.
-// Start: NODE_PATH=C:/Users/Admin/werkzeug-node/pw/node_modules node tests/zeitung-gesichter-test.js   (BILD=<Datei.png>)
+// Start: NODE_PATH=<werkzeug-node>/pw/node_modules node tests/zeitung-gesichter-test.js   (BILD=<Datei.png>)
 const { chromium } = require('playwright'); const path = require('path');
 (async () => {
   const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 1366, height: 768 } }); const errs = []; pg.on('pageerror', e => errs.push(e.message));

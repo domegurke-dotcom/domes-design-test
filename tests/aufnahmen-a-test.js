@@ -1,6 +1,6 @@
 // Aufnahmen 6/7/8 (Dome 30.11.2026), Etappe A + D16: Putzen-Häkchen, „kein Mitarbeiter“, Impf-/Zahnfälligkeit, Turnier „Nur machbare“,
 // welcher Test beim Befund, Tagesmengen-Schild nicht über dem Pfeil, Probeplatz im Hofplan, Boxenruhe bei Anhänger › Turnier.
-// Start: NODE_PATH=C:/Users/Admin/werkzeug-node/pw/node_modules node tests/aufnahmen-a-test.js [BxH] [Bilderordner]   ·   MOTOR=1 prüft den Motor
+// Start: NODE_PATH=<werkzeug-node>/pw/node_modules node tests/aufnahmen-a-test.js [BxH] [Bilderordner]   ·   MOTOR=1 prüft den Motor
 const { chromium } = require('playwright'); const path = require('path');
 const [W, H] = (process.argv[2] || '390x844').split('x').map(Number), BILD = process.argv[3] || null;
 const datei = process.env.MOTOR ? path.resolve(__dirname, '..', '..', 'zuchtstall-app', 'motor', 'index.html') : path.resolve(__dirname, '..', 'index.html');

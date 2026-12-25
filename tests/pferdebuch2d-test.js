@@ -1,5 +1,5 @@
 // 2.12.2026 (Dome, Nr. 5 Etappe E): Pferdebuch als Buch mit Lederdeckel (Seite aus der App) im 2D – Öffnen aus dem Pferdebuch-Knopf, Aufschlagen, Kapitel (u. a. Equidenpass-Diagramm), Schließen und Rücksprung. Echte Klicks. (BILDER=<Ordner> speichert Bilder)
-// Start: NODE_PATH=C:/Users/Admin/werkzeug-node/pw/node_modules node tests/pferdebuch2d-test.js
+// Start: NODE_PATH=<werkzeug-node>/pw/node_modules node tests/pferdebuch2d-test.js
 const { chromium } = require('playwright'); const path = require('path'); const fs = require('fs');
 (async () => {
   const b = await chromium.launch(); const out = [], ok = (n, c, x) => { out.push((c ? '✓ ' : '✗ ') + n + (c ? '' : ' – ' + (x || ''))); };

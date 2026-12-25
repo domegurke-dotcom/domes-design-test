@@ -1,5 +1,5 @@
 // Auftrag 27 (27.11.2026): Offenstall-Gruppen – Knopf „Fohlen-ABC: alle nacheinander“, Gruppen-Wirkung ×1,2 (Tante/Onkel/fertiges Fohlen, höchstens einmal), kein Bonus in der Einzelbox
-// Start: $env:NODE_PATH = "C:\Users\Admin\werkzeug-node\pw\node_modules"; node tests/offenstall-gruppen-test.js   ·   MOTOR=1 prüft den Motor
+// Start: $env:NODE_PATH = "<werkzeug-node>\pw\node_modules"; node tests/offenstall-gruppen-test.js   ·   MOTOR=1 prüft den Motor
 const { chromium } = require('playwright'); const path = require('path');
 (async () => { const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 1366, height: 768 } }); const errs = []; pg.on('pageerror', e => errs.push(e.message));
   await pg.addInitScript(() => localStorage.setItem('zuchtstall-boxfenster', '1'));

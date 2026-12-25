@@ -279,7 +279,7 @@ async function spiele(nr, jahre) {
         if (typeof arAn !== "function" || !arAn() || p.einsteller) return true; const A = arPferd(p), hat = n => (spiel.geld || 0) - n > polster();
         if (!A.saettel.length) { const s = arHauptSattel(p); if (!hat(AR_SATTEL[s].preis[0])) return false; const R = arKauf("sattel", s, 0, p.id); if (!R.ok) return false; merk("Sattel für " + p.name + " gekauft (" + AR_SATTEL[s].n + "): ohne Sattel kein Reiten"); }
         if (!A.trense) { if (!hat(AR_TEIL.trense.preis[0])) return false; if (!arKauf("teil", "trense", 0, p.id).ok) return false; merk("Trense für " + p.name + " gekauft"); }
-        if (!arAlles(p) && hat(A17.sattler)) { arSattler(p.id); merk("Sattler für " + p.name + ": Sattel passte nicht"); }
+        { const N = arNoetig(p), W = N.map(y => ({ pid: p.id, sid: y.x.id, arbeit: y.D.arbeit, leih: y.D.ort === "werk" && A.saettel.length < 2 ? 1 : 0 })); if (N.length && hat(arSattlerVorschau(W).summe)) { const R = arSattlerBestellen(W); if (R.ok) merk("Sattler für " + p.name + " bestellt: " + N.map(y => y.D.n + " (" + y.D.grund + ")").join(", ")); } }
         if (!arStufe() && !gebaeude().some(g => g.typ === "sattelkammer") && eigene().filter(reitFertig).length > 2 && hat(BAUTEN.sattelkammer.preis[0] + 3000)) { try { bauStarten("sattelkammer", 1); planAutoSetzen(); merk("Sattelkammer gebaut: mehr als 2 Reitpferde"); } catch (e) { } }
         return true; };
       const training = () => { if (j <= 2 || !Sx.trainAnteil) return; eigene().filter(p => !p.traechtig && !p.weide && !p.klinik && !p.turnier && !(boxVon(p) && boxVon(p).fohlen) && (p.geschlecht !== "Hengst") && zuf() < Sx.trainAnteil).forEach(p => { const az = alterJZ(p); if (az < 2) return;

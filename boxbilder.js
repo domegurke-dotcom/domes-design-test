@@ -9,10 +9,16 @@
   /* T = { bild } fertiges Bild oder { form, r, h, mitte } mit Farben "#rrggbb" (Rahmen, Holz) */
   const teil = (T, id) => { if (!T) return ""; if (T.bild) return im(T.bild); if (!da(T.form)) return "";
     return filter(id + "h", rgb(T.h), M.hell.h) + filter(id + "r", rgb(T.r), M.hell.r) + im(T.form, `filter="url(#${id}h)"`) + im(T.form + "-r", `filter="url(#${id}r)"`) + (T.mitte && da("bk/pfosten-" + T.mitte) ? im("bk/pfosten-" + T.mitte, `filter="url(#${id}r)"`) : ""); };
+  /* 25.12.2026 (Dome: „warum ist das Fenster in der Wand?“): offene Fensterläden klappen nach außen, von innen sieht man nur den Rahmen. In den gerenderten Bildern stehen sie in den Stall hinein und lagen bei der Nachbarbox auf der Trennwand.
+     Linkes Fenster und eigenes Fenster bis zum Rahmen ausgeschnitten, rechtes = linkes gespiegelt. Bei Paddocktüren nur der Flügel der linken Nachbarbox. */
+  const schnitt = (id, x, w) => `<clipPath id="${id}"><rect x="${x}" y="60" width="${w}" height="240"/></clipPath>`;
+  const oeffnung = T => { const n = T && (T.bild || T.form) || "", z = teil(T, "bbO"); if (!/-auf$/.test(n)) return z; const alt = /-k-/.test(n) ? 2.3 : 0, l = 97 + alt;
+    if (/-f\d-auf$/.test(n)) return schnitt("bbOl", -120, l) + schnitt("bbOm", 150, 94.8 + alt * .7) + `<g id="bbOff"><g clip-path="url(#bbOl)">${z}</g><g transform="translate(400,0) scale(-1,1)"><g clip-path="url(#bbOl)">${z}</g></g><g clip-path="url(#bbOm)">${z}</g></g>`;
+    return schnitt("bbOl", -120, l) + schnitt("bbOm", 100, 500) + `<g clip-path="url(#bbOl)">${z}</g><g clip-path="url(#bbOm)">${z}</g>`; };
   window.BoxBild = {
     ok: !!M, da, im,
     loch: n => (B[n] && B[n].o) || null,
-    hinten: T => im(T.rueck) + teil(T.oeff, "bbO") + im(T.dach) + im(T.boden) + (T.streu ? im(T.streu, 'transform="translate(-8,0)"') + im(T.streu, 'transform="translate(8,0)"') : ""),   /* Einstreu verschoben darunter: füllt den Spalt neben schmalen Pfosten */
+    hinten: T => im(T.rueck) + oeffnung(T.oeff) + im(T.dach) + im(T.boden) + (T.streu ? im(T.streu, 'transform="translate(-8,0)"') + im(T.streu, 'transform="translate(8,0)"') : ""),   /* Einstreu verschoben darunter: füllt den Spalt neben schmalen Pfosten */
     vorn: T => `<g>${teil(T.wandL, "bbL")}</g><g transform="translate(400,0) scale(-1,1)">${teil(T.wandR, "bbR")}</g>` + (T.streu ? im(T.streu) + (T.tief ? im(T.streu, 'transform="translate(0,-8)"') : "") : "")
   };
 })();

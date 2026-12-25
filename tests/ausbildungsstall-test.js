@@ -1,5 +1,5 @@
 // E2–E4 (30.11.2026): echte Ausbildungsställe – Daten, Annahme-Regeln, Fahrt/Preis, Lerntempo je Stufe, Obergrenze, Rechnung, „Ausgebildet bei“, alter Spielstand.
-// Start: NODE_PATH=C:/Users/Admin/werkzeug-node/pw/node_modules node tests/ausbildungsstall-test.js   ·   MOTOR=1 prüft den Motor
+// Start: NODE_PATH=<werkzeug-node>/pw/node_modules node tests/ausbildungsstall-test.js   ·   MOTOR=1 prüft den Motor
 const { chromium } = require('playwright'); const path = require('path');
 (async () => {
   const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 1366, height: 768 } }); const errs = []; pg.on('pageerror', e => errs.push(e.message));

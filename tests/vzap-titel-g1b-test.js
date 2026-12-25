@@ -1,5 +1,5 @@
 // G1b 2.12.2026: VZAP-Verbandstitel Elitehengst/Elitestute (scheckaraber, partbredde), Partbred AT ohne Titel, Haflinger-Weiß (SB1), Veredler partbred
-// Start: $env:NODE_PATH = "C:\Users\Admin\werkzeug-node\pw\node_modules"; node tests/vzap-titel-g1b-test.js   ·   MOTOR=1 prüft den Motor
+// Start: $env:NODE_PATH = "<werkzeug-node>\pw\node_modules"; node tests/vzap-titel-g1b-test.js   ·   MOTOR=1 prüft den Motor
 const { chromium } = require('playwright'); const path = require('path');
 (async () => {
   const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 1366, height: 768 } }); const errs = []; pg.on('pageerror', e => errs.push(e.message));

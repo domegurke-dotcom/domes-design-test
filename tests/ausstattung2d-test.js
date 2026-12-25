@@ -1,5 +1,5 @@
 // 2.12.2026 (E2, Dome): Boxen-Ausstattung im 2D – Dialog mit Vorschaubildern, Pakete, Teile mit Ziel-Auswahl, Trennwand-Assistent, Gasse anordnen; echte Klicks.
-// Start: NODE_PATH=C:/Users/Admin/werkzeug-node/pw/node_modules node tests/ausstattung2d-test.js   (BILDER=<Ordner>, VIEW=390x844)
+// Start: NODE_PATH=<werkzeug-node>/pw/node_modules node tests/ausstattung2d-test.js   (BILDER=<Ordner>, VIEW=390x844)
 const { chromium } = require('playwright'); const path = require('path');
 (async () => {
   const [vw, vh] = (process.env.VIEW || '1366x768').split('x').map(Number);

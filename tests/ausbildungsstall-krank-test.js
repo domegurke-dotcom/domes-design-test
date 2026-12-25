@@ -1,5 +1,5 @@
 // Gruppe 3 (2.12.2026): Krankheit im Ausbildungsstall (Brief, Tierarzt extra, Heilung), Kalender-Eintrag Hinbringen, Stufen-Eintrag, Info, Wissenskarte. MOTOR=1 prüft den Motor.
-// Start: NODE_PATH=C:/Users/Admin/werkzeug-node/pw/node_modules node tests/ausbildungsstall-krank-test.js
+// Start: NODE_PATH=<werkzeug-node>/pw/node_modules node tests/ausbildungsstall-krank-test.js
 const { chromium } = require('playwright'); const path = require('path');
 const datei = process.env.MOTOR ? path.resolve(__dirname, '..', '..', 'zuchtstall-app', 'motor', 'index.html') : path.resolve(__dirname, '..', 'index.html');
 const R = [], ok = (n, v, d) => R.push((v ? '✓ ' : '✗ ') + n + (v || d == null ? '' : ' – ' + d));

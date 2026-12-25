@@ -1,5 +1,5 @@
 // E7 (30.11.2026): „Lohnt sich das?“ – Simulation je Stufe (★ bis ★★★★), 3 Pferde (schwach / durchschnittlich / talentiert), 8 Jahreszeiten = 56 Spieltage.
-// Start: NODE_PATH=C:/Users/Admin/werkzeug-node/pw/node_modules node tests/ausbildungsstall-simulation.js [MOTOR=1]  – gibt eine Markdown-Tabelle aus (Richtwerte 80/190/300/400 und echte Medianpreise 100/115/160/–)
+// Start: NODE_PATH=<werkzeug-node>/pw/node_modules node tests/ausbildungsstall-simulation.js [MOTOR=1]  – gibt eine Markdown-Tabelle aus (Richtwerte 80/190/300/400 und echte Medianpreise 100/115/160/–)
 const { chromium } = require('playwright'); const path = require('path');
 (async () => {
   const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 1366, height: 768 } }); const errs = []; pg.on('pageerror', e => errs.push(e.message));

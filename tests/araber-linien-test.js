@@ -1,5 +1,5 @@
 // Etappe R5 (29.11.2026): Araber-Linien – Verteilung, Vererbung, Straight Egyptian / Egyptian Related, Erbkrankheiten je Linie, Pferdebuch, Pride of Poland, Marbach.
-// Start: NODE_PATH=C:/Users/Admin/werkzeug-node/pw/node_modules node tests/araber-linien-test.js   ·   MOTOR=1 prüft den Motor
+// Start: NODE_PATH=<werkzeug-node>/pw/node_modules node tests/araber-linien-test.js   ·   MOTOR=1 prüft den Motor
 const { chromium } = require('playwright'); const path = require('path');
 (async () => {
   const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 1366, height: 768 } }); const errs = []; pg.on('pageerror', e => errs.push(e.message)); pg.on('console', m => { if (m.type() === 'error' && !/version.json/.test(m.text())) errs.push(m.text()); });

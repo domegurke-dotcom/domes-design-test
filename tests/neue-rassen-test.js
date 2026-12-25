@@ -1,5 +1,5 @@
 // Westfale, Connemara-Pony, Welsh Pony (26.11.2026): sind sie in allen Rassentabellen eingetragen? Gene, HWSD (Connemara), WFFS (Westfale), Verband/Körung, Pferde erzeugen, Marktwert.
-// Start (PowerShell): $env:NODE_PATH = "C:\Users\Admin\werkzeug-node\pw\node_modules"; node tests/neue-rassen-test.js   ·   MOTOR=1 prüft den Motor
+// Start (PowerShell): $env:NODE_PATH = "<werkzeug-node>\pw\node_modules"; node tests/neue-rassen-test.js   ·   MOTOR=1 prüft den Motor
 const { chromium } = require('playwright'); const path = require('path');
 (async () => {
   const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 1366, height: 768 } }); const errs = []; pg.on('pageerror', e => errs.push(e.message));

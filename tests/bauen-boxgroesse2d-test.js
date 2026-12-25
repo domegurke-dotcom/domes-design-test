@@ -1,5 +1,5 @@
 // 2.12.2026 (E2, Dome): Neu bauen im 2D – Boxgröße A–C, Pony-Stall P1–P3, Winkel-Anordnung, leerer neuer Stall (ohne Ausstattung kein Einzug), Selbstbau läuft über die Nächte; Gasse anordnen; echte Klicks.
-// Start: NODE_PATH=C:/Users/Admin/werkzeug-node/pw/node_modules node tests/bauen-boxgroesse2d-test.js   (BILDER=<Ordner>)
+// Start: NODE_PATH=<werkzeug-node>/pw/node_modules node tests/bauen-boxgroesse2d-test.js   (BILDER=<Ordner>)
 const { chromium } = require('playwright'); const path = require('path');
 (async () => {
   const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 1366, height: 768 } }); const errs = []; pg.on('pageerror', e => errs.push(e.message));

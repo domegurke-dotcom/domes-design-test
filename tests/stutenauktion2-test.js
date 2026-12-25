@@ -1,5 +1,5 @@
 // Stutenauktion Teil 2 (Dome 26.11.2026 „beide bauen“): Welsh Cob (WPCS Builth Wells, Herbst, Verkauf + Kauf mit Fahrtkosten) und Araber (Pride of Poland, Sommer, nur Kauf)
-// Start (PowerShell): $env:NODE_PATH = "C:\Users\Admin\werkzeug-node\pw\node_modules"; node tests/stutenauktion2-test.js   ·   MOTOR=1 prüft den Motor
+// Start (PowerShell): $env:NODE_PATH = "<werkzeug-node>\pw\node_modules"; node tests/stutenauktion2-test.js   ·   MOTOR=1 prüft den Motor
 const { chromium } = require('playwright'); const path = require('path');
 (async () => {
   const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 1366, height: 768 } }); const errs = []; pg.on('pageerror', e => errs.push(e.message));

@@ -1,5 +1,5 @@
 // 2.12.2026 (Frage 178, Dome): Hofbuch als Buch im 2D (Handy → Hof → Hofbuch): Register, Lieblinge, Tagebuch-Notiz, Hof, Wissen, Erfolge. Echte Klicks. (BILDER=<Ordner> speichert Bilder)
-// Start: NODE_PATH=C:/Users/Admin/werkzeug-node/pw/node_modules node tests/hofbuch2d-test.js
+// Start: NODE_PATH=<werkzeug-node>/pw/node_modules node tests/hofbuch2d-test.js
 const { chromium } = require('playwright'); const path = require('path'); const fs = require('fs');
 (async () => {
   const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 1366, height: 768 } }); const errs = []; pg.on('pageerror', e => errs.push(e.message));

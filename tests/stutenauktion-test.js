@@ -1,5 +1,5 @@
 // Stutenauktion (Dome 21./22.11.2026): Anmeldung per Brief (echte Klicks, Mindestpreis), Vorauswahl, Versteigerung mit Gebühren, Rücknahme, Absage, Kauf im Pferdemarkt mit Käufergebühr
-// Start (PowerShell): $env:NODE_PATH = "C:\Users\Admin\werkzeug-node\pw\node_modules"; node tests/stutenauktion-test.js   ·   MOTOR=1 prüft den Motor
+// Start (PowerShell): $env:NODE_PATH = "<werkzeug-node>\pw\node_modules"; node tests/stutenauktion-test.js   ·   MOTOR=1 prüft den Motor
 const { chromium } = require('playwright'); const path = require('path');
 (async () => {
   const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 1366, height: 768 } }); const errs = []; pg.on('pageerror', e => errs.push(e.message));

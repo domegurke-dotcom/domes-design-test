@@ -1,5 +1,5 @@
 // Etappe H (28.11.2026): neue Rassen KWPN, Selle Français, Lusitano, Reitpony, Orlow-Traber – Tabellen, 200 Pferde je Rasse, Zuchtverband, Pferdebuch, Rassenansicht, Gestüt, Seitenfehler.
-// Start (Bash): NODE_PATH=C:/Users/Admin/werkzeug-node/pw/node_modules node tests/rassen-h-test.js   ·   MOTOR=1 prüft den Motor   ·   RASSEN=kwpn,selle nimmt nur diese
+// Start (Bash): NODE_PATH=<werkzeug-node>/pw/node_modules node tests/rassen-h-test.js   ·   MOTOR=1 prüft den Motor   ·   RASSEN=kwpn,selle nimmt nur diese
 const { chromium } = require('playwright'); const path = require('path');
 (async () => {
   const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 1366, height: 768 } }); const errs = []; pg.on('pageerror', e => errs.push(e.message)); pg.on('console', m => { if (m.type() === 'error') { if (!/version.json/.test(m.text())) errs.push('console: ' + m.text()); }; });

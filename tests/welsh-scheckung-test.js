@@ -1,6 +1,6 @@
 // Welsh-Scheckung (27.11.2026, Dome): Zuchtprogramm Welsh Ponys und Cobs (Rheinisches Pferdestammbuch 02/2025): Farben „alle Farben, ausgenommen Tobiano und Overo-Scheckung“.
 // Folge im Spiel: Rassemerkmal „Scheckung“ = schwerer Verstoß; Stuten nicht eintragbar (zuvor Anhang), Hengste nicht gekört, Marktwert × RM_ZAHL.wertSchwer.
-// Start (PowerShell): $env:NODE_PATH = "C:\Users\Admin\werkzeug-node\pw\node_modules"; node tests/welsh-scheckung-test.js   ·   MOTOR=1 prüft den Motor
+// Start (PowerShell): $env:NODE_PATH = "<werkzeug-node>\pw\node_modules"; node tests/welsh-scheckung-test.js   ·   MOTOR=1 prüft den Motor
 const { chromium } = require('playwright'); const path = require('path');
 (async () => {
   const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 1366, height: 768 } }); const errs = []; pg.on('pageerror', e => errs.push(e.message));

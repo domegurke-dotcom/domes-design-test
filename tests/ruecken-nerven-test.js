@@ -24,7 +24,7 @@ const { chromium } = require('playwright'); const path = require('path');
   const bild = async (name, sel) => { if (!process.env.BILDER_ORDNER) return; await pg.evaluate(s => { const k = document.querySelector(s || '[data-a17], [data-opklinik], [data-bftest]'); if (k) k.scrollIntoView({ block: 'center' }); }, sel); await pg.waitForTimeout(100); await pg.screenshot({ path: path.join(process.env.BILDER_ORDNER, name + '.png'), fullPage: false }); };
 
   // 1) Rückenschmerzen: erster Schritt nach dem Abtasten ist immer Lahmheit + Sattel; Sattel passt nicht → Sattler
-  let r = await pg.evaluate(() => { const [P, b] = neu(0, 'rueckenschmerz', 2); b.rU = 'sattel'; akte(0); return { g: untGruppe(b), name: befundSicht(P, b).name, t: testAngebot(P, b).n }; });
+  let r = await pg.evaluate(() => { const [P, b] = neu(0, 'rueckenschmerz', 2); b.rU = 'sattel'; arPferd(P).saettel.push(arNeuSattel('dressur', 1, 90, P)); akte(0); return { g: untGruppe(b), name: befundSicht(P, b).name, t: testAngebot(P, b).n }; });
   ok('Rückenschmerz: Gruppe „ruecken“, erst nur Anzeichen, Schritt 1 Abtasten', r.g === 'ruecken' && r.name === 'Rückenschmerzen' && /abtasten/i.test(r.t), JSON.stringify(r));
   await testKlick(0, 'rueckenschmerz');
   r = await pg.evaluate(() => { const P = spiel.boxen[0].pferd, b = bf(0, 'rueckenschmerz'); return testAngebot(P, b).n; });
@@ -34,9 +34,10 @@ const { chromium } = require('playwright'); const path = require('path');
   r = await pg.evaluate(() => { const b = bf(0, 'rueckenschmerz'); return { klar: b.geklaert, u: b.ursache, knopf: !!document.querySelector('[data-a17="sattel"]'), brief: /Sattel/.test(letzterBrief().text || '') }; });
   ok('Geklärt: schlecht passender Sattel, Karte „Sattel anpassen“', r.klar && /Sattel/.test(r.u) && r.knopf && r.brief, JSON.stringify(r));
   let g0 = await pg.evaluate(() => spiel.geld);
-  await klick('[data-a17="sattel"]');
-  r = await pg.evaluate(g0 => { const P = spiel.boxen[0].pferd, b = bf(0, 'rueckenschmerz'); P.behHeute = { tag: spiel.tag - 1, a: {} }; return { s: P.sattelAngepasst === spiel.tag, geld: g0 - spiel.geld, w: behandlungsWert(P, b).wert }; }, g0);
-  ok('Klick „Sattel anpassen“: 120 €, hilft der Heilung', r.s && Math.abs(r.geld - 120) < .01 && r.w > 0.15, JSON.stringify(r));
+  await klick('[data-a17="sattel"]'); await pg.click('#dlgKnoepfe button:first-child'); await pg.waitForTimeout(150);
+  r = await pg.evaluate(g0 => { const P = spiel.boxen[0].pferd, b = bf(0, 'rueckenschmerz'); P.behHeute = { tag: spiel.tag - 1, a: {} }; const best = !!arTermin(), w0 = behandlungsWert(P, b).wert, S = P.ausr.saettel; P.ausr.saettel = []; const wOhne = behandlungsWert(P, b).wert; akte(0); const txtOhne = /keinen Sattel/.test(document.body.textContent); P.ausr.saettel = S; arTermin().tag = spiel.tag; arSattlerKommt(); akte(0); return { best, s: P.sattelAngepasst === spiel.tag, w0, wOhne, txtOhne, w: behandlungsWert(P, b).wert }; }, g0);
+  ok('Sattler bestellen: er kommt, passt an, das hilft der Heilung', r.best && r.s && r.w > 0.15 && r.w > r.w0, JSON.stringify(r));
+  ok('Pferd ohne Sattel: nichts drückt mehr, die Karte sagt es', r.wOhne >= r.w0 && r.txtOhne, JSON.stringify(r));
   r = await pg.evaluate(() => { const [P, b] = neu(13, 'rueckenschmerz', 2); b.rU = 'lahm'; b.uStufe = 1; lahmStufeErgebnis(P, b); return { lahm: befundListe(P).some(x => x.art === 'lahmheit' && x.diagnose) }; });
   ok('Lahmheit als eigentliche Ursache: Lahmheits-Befund kommt dazu', r.lahm, JSON.stringify(r));
 

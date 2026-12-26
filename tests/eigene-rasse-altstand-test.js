@@ -1,0 +1,13 @@
+// Eigene Rasse: ein alter Spielstand (ohne die neuen Felder) lädt fehlerfrei, läuft mehrere Nächte und öffnet „Meine Rasse“. MOTOR=1 = Motor der App.
+const { chromium } = require("playwright"), path = require("path");
+(async () => {
+  const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1366, height: 768 } }); let rot = 0; p.setDefaultTimeout(8000);
+  const ok = (n, x, i) => { console.log((x ? "✓ " : "✗ ") + n + (x || i == null ? "" : " – " + JSON.stringify(i).slice(0, 500))); if (!x) rot++; }; p.on("pageerror", e => ok("Seitenfehler", false, e.message));
+  const url = "file:///" + path.join(__dirname, "..", process.env.MOTOR ? "../zuchtstall-app/motor" : "", "index.html").replace(/\\/g, "/"); await p.goto(url); await p.waitForTimeout(800);
+  await p.click("#smNeu"); await p.fill("#chName", "Test"); await p.click("#chLos"); await p.waitForTimeout(150); await p.click("#dlgKnoepfe button"); await p.click('[data-immo="pension"]'); await p.fill("#kaufName", "Testhof"); await p.click("#dlgKnoepfe button:first-child"); await p.waitForTimeout(300);
+  const FELD = ["eigeneRassen", "eigenRasseNr", "rassePlan", "rasseEntwurf", "rasseHinweis", "rasseHinweisAus", "traumpferde", "traumNr", "tpGesagt", "zuchtHilfe", "tippWarte"];
+  const vor = await p.evaluate((F) => { spiel.stufenAn = false; const q = neuesPferd({ rasse: "haflinger", geschlecht: "Stute", alter: 6, name: "Alma" }); q.pflege = erzeugePflege(q); spiel.boxen[0].pferd = q; spiel.boxen[0].tot = false; F.forEach(k => delete spiel[k]); spiel.boxen.forEach(x => { if (x.pferd) delete x.pferd.zv; }); speichernJetzt(); const S = lesen("zuchtstall-v2"); return F.filter(k => k in (S || {})); }, FELD); ok("gespeichert ohne die neuen Felder", !vor.length, vor);
+  await p.evaluate(() => { speicherSperre = true; }); await p.goto(url); await p.waitForTimeout(800); const wt = await p.$("#smWeiter"); ok("Weiterspielen wird angeboten", !!wt); if (wt) await wt.click(); await p.waitForTimeout(700);
+  const r = await p.evaluate(() => { const o = { da: !!spiel.boxen[0].pferd && spiel.boxen[0].pferd.name }, t = spiel.tag; spiel.stufenAn = false; for (let i = 0; i < 9; i++) { naechsteNacht(); } o.tage = spiel.tag - t; try { const S = mraApp("start", null); o.start = !!S && !S.fehler; } catch (e) { o.start = e.message; } o.rassen = (spiel.eigeneRassen || []).length; speichernJetzt(); return o; });
+  ok("Pferd noch da", r.da === "Alma", r); ok("neun Nächte ohne Fehler", r.tage === 9, r); ok("„Meine Rasse“ öffnet leer", r.start === true && r.rassen === 0, r);
+  await b.close(); console.log(rot ? "FEHLER: " + rot : "alles ok"); process.exit(rot ? 1 : 0); })();

@@ -367,7 +367,7 @@ const KOPF_STIL = 1.2;
 const KOPF_REAL = { poa: .385,  mustang: .375,  tennessee: .375, foxtrotter: .365, morgan: .36,  reitpony: .375, orlow: .37, lusitano: .37, selle: .375, kwpn: .37, araber: .35, partbred: .36, partbredde: .36, edelblutpferd: .365, araberpinto: .35, scheckaraber: .35, shagya: .35, angloaraber: .355, tekke: .36, vollblut: .36, traber: .37, franztraber: .37, standardbred: .38, quarter: .36, marwari: .36, trakehner: .365, hannoveraner: .37, holsteiner: .37, oldenburger: .37, andalusier: .37, lipizzaner: .37,
   knabstrupper: .37, appaloosa: .365, paint: .36, lewitzer: .39, barockpinto: .38, noriker: .40, rdk: .40 /* Etappe C: geschätzt, Kaltblutkopf relativ groß */, friese: .38, welshcob: .38, haflinger: .39, edelhaflinger: .38, araberhaflinger: .37, fjord: .39, isi: .39, fell: .39, dales: .39, tinker: .39, shire: .40, clydesdale: .40, shetty: .45, sportpferd: .37, westfale: .37, connemara: .385, welshpony: .37, welsha: .38, welshc: .385 };
 RASSEN.forEach(r => { if (KOPF_REAL[r.id]) r.k.head = Math.round(KOPF_REAL[r.id] * KOPF_STIL * 1000) / 1000; });
-const rasseById = id => RASSEN.find(r => r.id === id);
+const rasseById = id => RASSEN.find(r => r.id === id) || (typeof ezrRasse === "function" ? ezrRasse(id) : undefined);   /* eigene Rassen: eigenrasse.js */
 
 // ---------- Hilfsfunktionen ----------
 const f = n => (Math.round(n * 10) / 10).toString();

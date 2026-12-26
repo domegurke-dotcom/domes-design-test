@@ -595,7 +595,8 @@
     else if (rah === 'raute') s += '<path d="M50 4 L96 50 L50 96 L4 50 Z" ' + rs + '/>';
     else if (rah === 'quadrat') s += '<rect x="8" y="8" width="84" height="84" rx="3" ' + rs + '/>';
     var gr = ini.length > 2 ? 22 : 27;
-    if (ini) s += '<g transform="translate(50,' + (rah === 'schild' ? 34 : 38) + ') scale(1.1)">' + sym[1] + '</g>' + buchstabe(50, rah === 'schild' ? 74 : 80, ini, rah === 'schild' ? gr - 3 : gr);
+    if (ini && rah === 'raute' && hb.eng) s += '<g transform="translate(50,35) scale(.85)">' + sym[1] + '</g>' + buchstabe(50, 70, ini, 18);   /* eigene Rasse: Buchstaben bleiben in der Raute */
+    else if (ini) s += '<g transform="translate(50,' + (rah === 'schild' ? 34 : 38) + ') scale(1.1)">' + sym[1] + '</g>' + buchstabe(50, rah === 'schild' ? 74 : 80, ini, rah === 'schild' ? gr - 3 : gr);
     else s += '<g transform="translate(50,' + (rah === 'schild' ? 50 : 50) + ') scale(1.7)">' + sym[1] + '</g>';
     return s;
   };
@@ -1199,4 +1200,9 @@
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + (br ? z.breit + '" data-breit="1' : '0 0 100 100') + '"' + (o.gross ? ' width="' + (br ? Math.round(o.gross * 3.4) : o.gross) + '" height="' + o.gross + '"' : '') + (o.klasse ? ' class="' + o.klasse + '"' : '') + ' style="color:' + (o.farbe || "currentColor") + (o.grund ? ';--brandGrund:' + o.grund : '') + (br ? ';width:' + Math.round(o.gross * 3.4) + 'px' : '') + '" role="img" aria-label="Brandzeichen">' + z.svg + '</svg>'; };
   window.brandNamen = function (id, o) { o = o || {}; var r = lvAlt.namen(id, o), z = o.variante ? null : zeichenVon(id, o), k; if (!z) return r; for (k in z.info) r[k] = z.info[k]; r.beleg = z.beleg || "ja"; r.pferdZeichen = !!z.herk; r.hofLeer = false; return r; };
   window.brandLeer = function (id, o) { var z = (o && o.variante) ? null : zeichenVon(id, o); return z ? !z.svg : lvAlt.leer(id, o); };
+  /* Eigene Rasse (E5, 26.12.2026): Zeichen, das der Spieler selbst zusammengestellt hat – kommt als o.p.eigen = { brand, name } vom Spiel (aneBrandDaten) */
+  var eigAlt = { svg: window.brandSvg, namen: window.brandNamen, leer: window.brandLeer }, eigIst = function (id) { return /^eigen[0-9]+$/.test(id || ""); }, eigVon = function (o) { return o && o.p && o.p.eigen && o.p.eigen.brand ? o.p.eigen : null; };
+  window.brandSvg = function (id, o) { if (!eigIst(id)) return eigAlt.svg(id, o); o = o || {}; var e = eigVon(o); return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"' + (o.gross ? ' width="' + o.gross + '" height="' + o.gross + '"' : '') + (o.klasse ? ' class="' + o.klasse + '"' : '') + ' style="color:' + (o.farbe || "currentColor") + (o.grund ? ';--brandGrund:' + o.grund : '') + '" role="img" aria-label="Brandzeichen">' + (e ? hofBrandInhalt(e.brand) : '') + '</svg>'; };
+  window.brandLeer = function (id, o) { return eigIst(id) ? !eigVon(o) : eigAlt.leer(id, o); };
+  window.brandNamen = function (id, o) { if (!eigIst(id)) return eigAlt.namen(id, o); var e = eigVon(o); return { bez: e ? e.name : 'Eigene Rasse', beleg: e ? 'ja' : 'keines', sicher: 'ja', gebiet: 'deine Rasse', stelle: e ? 'linker Hinterschenkel' : 'kein Zeichen', art: 'Heißbrand, freiwillig', wer: 'Pferde im Stutbuch und Hengstbuch', ort: 'nein', ortText: 'das Zeichen ist überall gleich', verband: e ? 'Zuchtverband ' + e.name : '', zeichenText: 'Dieses Zeichen hast du selbst für deine Rasse ausgesucht.', frueher: 'Früher erkannte man am Brandzeichen, woher ein Pferd kommt. Heute genügt meist ein Chip.', quelle: 'von dir gestaltet' }; };
 })();
